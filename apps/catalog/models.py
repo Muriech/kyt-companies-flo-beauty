@@ -93,20 +93,17 @@ class Product(models.Model):
 
     description = models.TextField(blank=True)
 
-    # Original uploaded product image
     image = models.ImageField(
         upload_to="products/%Y/%m/",
         blank=True,
         validators=[validate_product_image]
     )
 
-    # Separate optimized WebP image
     optimized_image = models.ImageField(
         upload_to="products/optimized/",
         blank=True
     )
 
-    # Online product image URL
     image_url = models.URLField(
         "Online product image URL",
         max_length=1000,
@@ -350,13 +347,11 @@ class ProductImage(models.Model):
         related_name="gallery"
     )
 
-    # Original gallery image
     image = models.ImageField(
         upload_to="products/%Y/%m/",
         validators=[validate_product_image]
     )
 
-    # Separate optimized WebP gallery image
     optimized_image = models.ImageField(
         upload_to="products/optimized/",
         blank=True

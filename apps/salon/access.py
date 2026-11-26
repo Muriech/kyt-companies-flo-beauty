@@ -11,9 +11,6 @@ from django.urls import reverse
 from .models import SalonMembership, SalonProfile
 
 
-# ============================================================
-# ACTIVE SALON
-# ============================================================
 
 def get_active_salon():
     return (
@@ -24,9 +21,6 @@ def get_active_salon():
     )
 
 
-# ============================================================
-# SALON MEMBERSHIP
-# ============================================================
 
 def get_salon_membership(user, salon=None):
     if not user or not user.is_authenticated:
@@ -50,9 +44,6 @@ def get_salon_membership(user, salon=None):
     )
 
 
-# ============================================================
-# KYT COMPANIES SUPER ADMIN
-# ============================================================
 
 def is_authorized_super_admin(user):
     """
@@ -83,9 +74,6 @@ def is_authorized_super_admin(user):
     return user.email.strip().lower() == configured_email
 
 
-# ============================================================
-# FLO SALON SUPER ADMIN
-# ============================================================
 
 def is_salon_super_admin(user, salon=None):
     """
@@ -114,9 +102,6 @@ def is_salon_super_admin(user, salon=None):
     )
 
 
-# ============================================================
-# SALON PERMISSION CHECK
-# ============================================================
 
 def has_salon_permission(user, code, salon=None):
     """
@@ -136,7 +121,6 @@ def has_salon_permission(user, code, salon=None):
     ):
         return False
 
-    # KyT Super Admin has complete platform access.
     if is_authorized_super_admin(user):
         return True
 
@@ -145,11 +129,9 @@ def has_salon_permission(user, code, salon=None):
     if not membership:
         return False
 
-    # FLO Salon Super Admin has complete salon access only.
     if membership.is_salon_super_admin:
         return True
 
-    # Ordinary Salon staff must have an assigned role.
     if not membership.role_id:
         return False
 
@@ -158,9 +140,6 @@ def has_salon_permission(user, code, salon=None):
     ).exists()
 
 
-# ============================================================
-# SALON STAFF ACCESS DECORATOR
-# ============================================================
 
 def salon_required(perm=None, any_of=None):
     """
@@ -202,14 +181,12 @@ def salon_required(perm=None, any_of=None):
                 and membership.is_salon_super_admin
             )
 
-            # Users must have an authorized route into FLO Salon.
             if not membership and not authorized_super_admin:
                 return HttpResponseForbidden(
                     "This account does not have an active "
                     "FLO Salon membership."
                 )
 
-            # Ordinary members must have an assigned role.
             if (
                 membership
                 and not membership.role_id
@@ -224,7 +201,6 @@ def salon_required(perm=None, any_of=None):
             request.salon = salon
             request.salon_membership = membership
 
-            # Enforce password change before accessing the workspace.
             salon_password_url = reverse(
                 "salon:change_password"
             )
@@ -240,13 +216,11 @@ def salon_required(perm=None, any_of=None):
                 )
                 return redirect("salon:change_password")
 
-            # Check individual permission.
             if perm and not has_salon_permission(
                 user, perm, salon
             ):
                 raise PermissionDenied
 
-            # Check whether at least one permission is available.
             if any_of and not any(
                 has_salon_permission(user, code, salon)
                 for code in any_of
@@ -260,9 +234,6 @@ def salon_required(perm=None, any_of=None):
     return decorator
 
 
-# ============================================================
-# FLO SALON STAFF ADMINISTRATION
-# ============================================================
 
 def salon_super_admin_required(view):
     """
@@ -316,7 +287,6 @@ def salon_super_admin_required(view):
         request.salon = salon
         request.salon_membership = membership
 
-        # Enforce temporary password changes here as well.
         salon_password_url = reverse(
             "salon:change_password"
         )
@@ -336,9 +306,6 @@ def salon_super_admin_required(view):
 
     return wrapper
 
-# ============================================================
-# KYT COMPANIES SUPER ADMIN ONLY
-# ============================================================
 
 def kyt_super_admin_required(view):
     """
@@ -396,9 +363,6 @@ def kyt_super_admin_required(view):
 
     return wrapper
 
-# ============================================================
-# KYT COMPANIES SUPER ADMIN ONLY
-# ============================================================
 
 def kyt_super_admin_required(view):
     """

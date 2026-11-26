@@ -75,7 +75,7 @@ REG = {"full_name": "Amina Wanjiku", "phone": "0712 345 678", "email": "Amina@Ex
         self.assertRedirects(r, "/account/reset/done/")
         u.refresh_from_db()
         self.assertTrue(u.check_password("BrandNew#Pass9"))
-        self.assertContains(self.client.get(path, follow=True), "invalid or has expired")  # token cannot be reused
+        self.assertContains(self.client.get(path, follow=True), "invalid or has expired")
 
     def test_staff_get_no_public_reset_email(self):
         s = self.make_staff()

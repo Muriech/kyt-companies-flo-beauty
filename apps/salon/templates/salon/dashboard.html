@@ -30,7 +30,6 @@
             color: var(--text);
         }
 
-        /* TOP NAVIGATION */
 
         .topbar {
             background: var(--purple);
@@ -91,7 +90,6 @@
             margin: 35px auto;
         }
 
-        /* WELCOME SECTION */
 
         .welcome {
             margin-bottom: 28px;
@@ -117,7 +115,6 @@
             font-size: 13px;
         }
 
-        /* STATISTICS */
 
         .stats {
             display: grid;
@@ -152,7 +149,6 @@
             color: var(--purple);
         }
 
-        /* GENERAL SECTIONS */
 
         .section {
             margin-top: 30px;
@@ -173,7 +169,6 @@
             line-height: 1.7;
         }
 
-        /* SECTION BUTTONS */
 
         .section-button {
             display: inline-block;
@@ -201,7 +196,6 @@
             border-left: 5px solid var(--pink);
         }
 
-        /* FOOTER */
 
         .footer {
             text-align: center;
@@ -210,7 +204,6 @@
             font-size: 12px;
         }
 
-        /* RESPONSIVE */
 
         @media (max-width: 600px) {
             .container {
@@ -238,7 +231,6 @@
 
 <body>
 
-    <!-- HEADER -->
 
     <header class="topbar">
 
@@ -264,7 +256,6 @@
 
     <main class="container">
 
-        <!-- WELCOME -->
 
         <section class="welcome">
 
@@ -285,7 +276,6 @@
 
         </section>
 
-        <!-- DASHBOARD STATISTICS -->
 
         <section class="stats">
 
@@ -330,7 +320,6 @@
             </div>
 
         </section>
-        <!-- CUSTOMER DIRECTORY STATISTICS -->
         
         {% if is_salon_super_admin or is_kyt_super_admin %}
         <div class="stats" style="margin-top: 18px;">
@@ -343,7 +332,6 @@
             </div>
         </div>
         {% endif %}
-        <!-- PROFILE AND BRANDING -->
 
         {% if is_salon_super_admin or is_kyt_super_admin %}
         <section class="section branding-section">
@@ -362,7 +350,6 @@
 
         </section>
         {% endif %}
-<!-- SERVICES MANAGEMENT -->
 
 {% if is_salon_super_admin or is_kyt_super_admin %}
 <section class="section" style="border-left: 5px solid #54216f;">
@@ -386,7 +373,6 @@
 
 </section>
 {% endif %}
-<!-- HAIRSTYLE MANAGEMENT -->
 
 {% if is_salon_super_admin or is_kyt_super_admin %}
 <section class="section" style="border-left: 5px solid #9b477d;">
@@ -409,7 +395,6 @@
 
 </section>
 {% endif %}
-<!-- GALLERY MANAGEMENT -->
 
 {% if is_salon_super_admin or is_kyt_super_admin %}
 <section class="section" style="border-left: 5px solid #c084fc;">
@@ -433,7 +418,6 @@
 </section>
 {% endif %}
 
-        <!-- PROMOTION MANAGEMENT -->
         
         {% if is_salon_super_admin or is_kyt_super_admin %}
         <section class="section" style="border-left: 5px solid #d94691;">
@@ -458,11 +442,9 @@
         </section>
         {% endif %}
 
-        <!-- WEBSITE CONTENT -->
 
         {% if is_salon_super_admin or is_kyt_super_admin %}
         <section class="section content-section">
-<!-- CUSTOMER REVIEWS MANAGEMENT -->
 
 {% if is_salon_super_admin or is_kyt_super_admin %}
 <section class="section" style="border-left: 5px solid #c9a45c;">
@@ -500,7 +482,6 @@
         </section>
         {% endif %}
 
-        <!-- SALON OPERATIONS -->
 
         <section class="section">
 
@@ -520,7 +501,6 @@
 
     </main>
 
-    <!-- FOOTER -->
 
     <footer class="footer">
         FLO Salon – Powered by KyT COMPANIES

@@ -21,7 +21,6 @@ from .forms import CustomerCreateForm, CustomerForm, RoleForm, SetPasswordForm, 
 User = get_user_model()
 
 
-# ------------------------------------------------------------------ customers
 
 @staff_required("customers.view")
 def customers(request):
@@ -83,7 +82,6 @@ def customer_reset_password(request, pk):
     return redirect("dashboard:customer_edit", pk=pk)
 
 
-# ------------------------------------------------------------------ staff users
 
 def _guard_target(request, target):
     """Nobody may edit the Super Admin unless they are one."""
@@ -275,7 +273,6 @@ def staff_delete(request, pk):
     return redirect("dashboard:staff_list")
 
 
-# ------------------------------------------------------------------ roles
 
 @staff_required("roles.manage")
 def roles(request):

@@ -73,7 +73,7 @@ class SecurityTests(Base):
             return "ok"
         with __import__("unittest").mock.patch.object(services, "_call", fake):
             services.admin_reply(packer, "sales?", [])
-        self.assertNotIn("Sales (paid orders)", captured["system"])       # packer lacks reports.sales
+        self.assertNotIn("Sales (paid orders)", captured["system"])
         self.assertIn("Orders by status", captured["system"])
         with __import__("unittest").mock.patch.object(services, "_call", fake):
             services.customer_reply(self.make_customer(), "tell me about rose cream", [])
@@ -135,7 +135,7 @@ class ProductManagementTests(Base):
         self.login_staff(stock_mgr)
         self.client.post(f"/dashboard/products/{p.pk}/", self.data(retail_price="1"))
         p.refresh_from_db()
-        self.assertEqual(p.retail_price, Decimal("500"))      # silently ignored: field is disabled for this user
+        self.assertEqual(p.retail_price, Decimal("500"))
 
     def test_stock_adjust_never_negative_and_logged(self):
         self.client.post("/dashboard/products/new/", self.data())
@@ -184,7 +184,7 @@ class ProductManagementTests(Base):
         self.client.post(f"/dashboard/customers/{c.pk}/password/", {"password": "Another#Pass77"})
         c.refresh_from_db()
         self.assertTrue(c.check_password("Another#Pass77"))
-        self.assertEqual(self.client.get(f"/dashboard/customers/{get_user_model().objects.get(email='boss@example.com').pk}/").status_code, 404)  # staff are not customers
+        self.assertEqual(self.client.get(f"/dashboard/customers/{get_user_model().objects.get(email='boss@example.com').pk}/").status_code, 404)
 
     def test_reviews_only_for_delivered_buyers_and_moderated(self):
         p, v = self.make_product("Rev", "RV1")
@@ -220,7 +220,7 @@ class ConcurrencyTests(TransactionTestCase):
                 results.append("ok")
             except InsufficientStock:
                 results.append("sold_out")
-            except Exception as e:  # noqa
+            except Exception as e:
                 errors.append(repr(e))
             finally:
                 connection.close()
@@ -252,7 +252,7 @@ class ConcurrencyTests(TransactionTestCase):
                 out.append("ok")
             except OrderError:
                 out.append("fail")
-            except Exception as e:  # noqa
+            except Exception as e:
                 out.append(repr(e))
             finally:
                 connection.close()

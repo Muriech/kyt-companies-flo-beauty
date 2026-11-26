@@ -66,9 +66,6 @@ def claim_guest_orders(request, user):
         ).update(user=user)
 
 
-# ------------------------------------------------------------------
-# Customer registration
-# ------------------------------------------------------------------
 
 @ratelimit("register", limit=10, window=3600)
 def register(request):
@@ -124,9 +121,6 @@ def register(request):
     )
 
 
-# ------------------------------------------------------------------
-# Customer login
-# ------------------------------------------------------------------
 
 @ratelimit("login", limit=15, window=300)
 def customer_login(request):
@@ -202,9 +196,6 @@ def customer_login(request):
     )
 
 
-# ------------------------------------------------------------------
-# Customer logout
-# ------------------------------------------------------------------
 
 @require_POST
 def customer_logout(request):
@@ -222,9 +213,6 @@ def customer_logout(request):
     return redirect("catalog:home")
 
 
-# ------------------------------------------------------------------
-# Staff login: password + email OTP
-# ------------------------------------------------------------------
 
 def _send_otp(user, resend_count=0):
 
@@ -265,8 +253,6 @@ def staff_login(request):
             "Staff login is available only through the shared staff workspace."
         )
 
-    # Allow an authenticated user to submit credentials again
-    # when switching between KyT and FLO Salon workspaces.
     form = LoginForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -286,7 +272,6 @@ def staff_login(request):
             user = None
             selected_workspace = None
 
-            # First check the existing KyT/staff password.
             if "@" in ident:
 
                 user = authenticate(
@@ -302,7 +287,6 @@ def staff_login(request):
                 and user_allowed_in_workspace(user, workspace)
             ):
 
-                # Salon-only staff retain their existing password.
                 if is_salon_only_staff(user):
                     selected_workspace = "salon"
 
@@ -313,8 +297,6 @@ def staff_login(request):
 
                 user = None
 
-            # If the normal password did not authenticate, check
-            # the separate FLO Salon Super Admin credential.
             if user is None and "@" in ident:
 
                 salon_user = User.objects.filter(
@@ -410,7 +392,6 @@ def staff_login(request):
             "Staff login is available only through the shared staff workspace."
         )
 
-    # Already authenticated staff go to their appropriate dashboard.
     if (
         request.user.is_authenticated
         and user_allowed_in_workspace(request.user, workspace)
@@ -494,9 +475,6 @@ def staff_login(request):
     )
 
 
-# ------------------------------------------------------------------
-# Pending staff account validation
-# ------------------------------------------------------------------
 
 
 def _pending_user(request):
@@ -586,9 +564,6 @@ def _pending_user(request):
     return user
 
 
-# ------------------------------------------------------------------
-# Staff OTP verification
-# ------------------------------------------------------------------
 
 
 @ratelimit("staff-otp", limit=20, window=300)
@@ -625,17 +600,14 @@ def staff_otp(request):
 
         if result == "ok":
 
-            # End any previously authenticated workspace session.
             logout(request)
 
-            # Authenticate the user after successful OTP verification.
             login(
                 request,
                 user,
                 backend=BACKEND,
             )
 
-            # Lock this authenticated session to the selected workspace.
             request.session["active_staff_workspace"] = target_workspace
 
             now = time.time()
@@ -744,7 +716,6 @@ def staff_otp(request):
                 user,
             )
 
-            # Direct staff to the correct temporary-password page.
             if user.must_change_password:
 
                 messages.warning(
@@ -756,7 +727,6 @@ def staff_otp(request):
                     staff_password_destination(user)
                 )
 
-            # Direct staff to their appropriate dashboard.
             return redirect(
                 staff_destination_for_user(user)
             )
@@ -789,9 +759,6 @@ def staff_otp(request):
     )
 
 
-# ------------------------------------------------------------------
-# Staff OTP resend
-# ------------------------------------------------------------------
 
 @ratelimit("staff-otp-resend", limit=5, window=900)
 @require_POST
@@ -848,9 +815,6 @@ def staff_otp_resend(request):
     return redirect("accounts:staff_otp")
 
 
-# ------------------------------------------------------------------
-# Staff logout
-# ------------------------------------------------------------------
 
 @require_POST
 def staff_logout(request):

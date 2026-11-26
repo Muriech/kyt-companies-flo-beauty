@@ -218,8 +218,6 @@ CRUDS = [
 ]
 
 
-# ------------------------------------------------------------------
-# Settings & integrations
 
 
 @staff_required("settings.manage")
@@ -318,9 +316,6 @@ def website_customization_view(request):
     )
 
 
-# ------------------------------------------------------------------
-# Dedicated About Us editor
-# Super Admin only through settings.manage permission.
 
 
 @staff_required("settings.manage")
@@ -365,8 +360,6 @@ def about_page_edit(request):
     )
 
 
-# ------------------------------------------------------------------
-# Audit log
 
 
 @staff_required("audit.view")
@@ -390,8 +383,6 @@ def audit_log(request):
     )
 
 
-# ------------------------------------------------------------------
-# Report date range
 
 
 def _range(request):
@@ -421,8 +412,6 @@ def _range(request):
     )
 
 
-# ------------------------------------------------------------------
-# Sales report
 
 
 @staff_required("reports.sales")
@@ -532,8 +521,6 @@ def report_sales(request):
     )
 
 
-# ------------------------------------------------------------------
-# Stock report
 
 
 @staff_required("reports.inventory")
@@ -596,8 +583,6 @@ def report_stock(request):
     )
 
 
-# ------------------------------------------------------------------
-# Financial report
 
 
 @staff_required("reports.financial")

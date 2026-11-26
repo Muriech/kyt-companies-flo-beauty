@@ -1,8 +1,4 @@
 
-/* =====================================================
-   FLO BEAUTY — ADMIN DASHBOARD
-   Burgundy, blush pink and clean white theme
-   ===================================================== */
 
 :root {
     --flo-burgundy: #641b35;
@@ -17,7 +13,6 @@
     --flo-shadow: 0 4px 18px rgba(65, 20, 40, .06);
 }
 
-/* General page */
 html {
     min-height: 100%;
 }
@@ -39,7 +34,6 @@ a:hover {
     color: var(--flo-burgundy);
 }
 
-/* Sidebar */
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -120,7 +114,6 @@ a:hover {
     border-color: rgba(255,255,255,.35);
 }
 
-/* Main content */
 .content {
     min-height: 100vh;
     margin-left: 255px;
@@ -133,7 +126,6 @@ a:hover {
     border-bottom: 1px solid var(--flo-border);
 }
 
-/* Headings */
 .content h1,
 .content h2,
 .content h3,
@@ -151,7 +143,6 @@ a:hover {
     margin-bottom: 14px;
 }
 
-/* Cards and dashboard statistics */
 .card {
     border: 1px solid var(--flo-border);
     border-radius: 12px;
@@ -186,7 +177,6 @@ a:hover {
     overflow-wrap: anywhere;
 }
 
-/* Tables */
 .table-responsive {
     overflow-x: auto;
     border: 1px solid var(--flo-border);
@@ -230,7 +220,6 @@ a:hover {
     text-decoration: none;
 }
 
-/* Forms */
 .form-control,
 .form-select {
     min-height: 42px;
@@ -262,7 +251,6 @@ textarea.form-control {
     border-color: var(--flo-burgundy);
 }
 
-/* Buttons */
 .btn {
     border-radius: 8px;
     font-size: 13px;
@@ -292,7 +280,6 @@ textarea.form-control {
     color: white;
 }
 
-/* Labels and alerts */
 .badge {
     padding: 6px 9px;
     border-radius: 6px;
@@ -319,7 +306,6 @@ textarea.form-control {
     color: #28613a;
 }
 
-/* Pagination */
 .pagination .page-link {
     border-color: var(--flo-border);
     color: var(--flo-burgundy);
@@ -331,7 +317,6 @@ textarea.form-control {
     color: white;
 }
 
-/* Staff creation and editing forms */
 .staff-page {
     max-width: 1200px;
 }
@@ -387,7 +372,6 @@ textarea.form-control {
     cursor: pointer;
 }
 
-/* Mobile layout */
 @media (max-width: 991.98px) {
     .sidebar {
         transform: translateX(-100%);
@@ -430,7 +414,6 @@ textarea.form-control {
     }
 }
 
-/* Printing */
 @media print {
     .sidebar,
     .no-print,

@@ -5,7 +5,6 @@ from . import views
 app_name = "salon"
 
 urlpatterns = [
-    # Public FLO Salon website
     path(
         "website/whatsapp/",
         views.salon_whatsapp_redirect,
@@ -19,19 +18,16 @@ urlpatterns = [
         name="website_post_detail",
     ),
 
-    # Super Admin-only article preview
     path(
         "posts/<int:post_id>/preview/",
         views.salon_post_preview,
         name="post_preview",
     ),
 
-    # Salon dashboard
     path("dashboard/", views.dashboard, name="dashboard"),
     path("settings/", views.profile_edit, name="profile_edit"),
     path("password/", views.change_password, name="change_password"),
 
-    # FLO Salon Services Management
     path("services/", views.service_list, name="service_list"),
     path("services/create/", views.service_create, name="service_create"),
     path(
@@ -45,7 +41,6 @@ urlpatterns = [
         name="service_delete",
     ),
 
-    # FLO Salon Hairstyle Management
     path("hairstyles/", views.hairstyle_list, name="hairstyle_list"),
     path("hairstyles/create/", views.hairstyle_create, name="hairstyle_create"),
     path(
@@ -59,7 +54,6 @@ urlpatterns = [
         name="hairstyle_delete",
     ),
 
-    # FLO Salon Gallery Management
     path("gallery/", views.gallery_list, name="gallery_list"),
     path("gallery/create/", views.gallery_create, name="gallery_create"),
     path(
@@ -73,7 +67,6 @@ urlpatterns = [
         name="gallery_delete",
     ),
 
-    # FLO Salon Promotion Management
     path("promotions/", views.promotion_list, name="promotion_list"),
     path("promotions/create/", views.promotion_create, name="promotion_create"),
     path(
@@ -87,7 +80,6 @@ urlpatterns = [
         name="promotion_delete",
     ),
 
-    # FLO Salon Customer Review Management
     path("reviews/", views.review_list, name="review_list"),
     path(
         "reviews/<int:review_id>/status/<str:status>/",
@@ -95,7 +87,6 @@ urlpatterns = [
         name="review_update_status",
     ),
 
-    # FLO Salon Customer Directory
     path(
         "customers/",
         views.salon_customer_list,
@@ -117,11 +108,9 @@ urlpatterns = [
         name="customer_delete",
     ),
 
-    # Salon staff management
     path("staff/", views.staff_list, name="staff_list"),
     path("staff/create/", views.staff_create, name="staff_create"),
 
-    # Staff account and role management
     path(
         "staff/<int:membership_id>/role/",
         views.staff_change_role,
@@ -133,7 +122,6 @@ urlpatterns = [
         name="staff_toggle_active",
     ),
 
-    # KyT Super Admin only: Salon Super Admin appointments
     path(
         "staff/<int:membership_id>/appoint-super-admin/",
         views.appoint_salon_super_admin,
@@ -145,7 +133,6 @@ urlpatterns = [
         name="remove_salon_super_admin",
     ),
 
-    # FLO Salon website post management
     path("posts/", views.salon_post_list, name="post_list"),
     path("posts/create/", views.salon_post_create, name="post_create"),
     path("posts/<int:post_id>/edit/", views.salon_post_edit, name="post_edit"),
@@ -153,7 +140,6 @@ urlpatterns = [
     path("posts/<int:post_id>/unpublish/", views.salon_post_unpublish, name="post_unpublish"),
     path("posts/<int:post_id>/delete/", views.salon_post_delete, name="post_delete"),
 
-    # Session monitoring
     path("session/status/", views.session_status, name="session_status"),
     path("session/keepalive/", views.session_keepalive, name="session_keepalive"),
 ]

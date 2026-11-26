@@ -17,7 +17,6 @@ class Base(TestCase):
         cache.clear()
         BusinessSettings.load()
 
-    # ---- factories
     def make_product(self, name="Rose Cream", sku="RC1", retail="1000", wholesale="800", min_ws=6, stock=20, cat="Skincare", **kw):
         category, _ = Category.objects.get_or_create(name=cat)
         p = Product.objects.create(name=name, sku=sku, category=category, retail_price=Decimal(retail),
@@ -42,6 +41,7 @@ class Base(TestCase):
     def login_staff(self, user):
         self.client.force_login(user, backend="apps.accounts.backends.EmailOrPhoneBackend")
         s = self.client.session
+        s["active_staff_workspace"] = "kyt"
         s["staff_login_at"] = time.time()
         s["staff_last_activity"] = time.time()
         s.save()

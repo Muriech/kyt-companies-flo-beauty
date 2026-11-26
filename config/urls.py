@@ -22,5 +22,4 @@ urlpatterns = [
     path("health/", core_views.health, name="health"),
     path("<slug:slug>/", core_views.page, name="page"),
 ]
-# Product images: served by Django here; in production Nginx serves /media/ directly (see deploy/nginx.conf).
 urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})] if settings.DEBUG else []

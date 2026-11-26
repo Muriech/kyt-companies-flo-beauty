@@ -14,7 +14,7 @@ def send_email(to, subject, body):
         return
     try:
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [to], fail_silently=False)
-    except Exception:  # never break an order because email failed
+    except Exception:
         log.exception("Email to %s failed", to)
 
 

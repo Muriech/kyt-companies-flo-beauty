@@ -95,7 +95,6 @@ TEMPLATES = [{
     ]},
 }]
 
-# ---- Database: PostgreSQL only in production -------------------------------
 _db_url = env("DATABASE_URL") or "postgres://{u}:{p}@{h}:{port}/{n}".format(
     u=env("POSTGRES_USER", "flo"), p=env("POSTGRES_PASSWORD", "flo"),
     h=env("POSTGRES_HOST", "localhost"), port=env("POSTGRES_PORT", "5432"), n=env("POSTGRES_DB", "flo_beauty"))
@@ -139,7 +138,6 @@ MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 DATA_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
-# ---- Cache / Redis ---------------------------------------------------------
 REDIS_URL = env("REDIS_URL", "")
 if not DEBUG and not REDIS_URL:
     raise ImproperlyConfigured(
@@ -152,11 +150,10 @@ if REDIS_URL:
 else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
-# ---- Sessions & security ---------------------------------------------------
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # customers: 14 days. Staff are cut off sooner by StaffSessionMiddleware.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 CSRF_COOKIE_HTTPONLY = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
@@ -169,10 +166,10 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
-STAFF_SESSION_MAX_SECONDS = 60 * 60       # absolute limit: 60 minutes
-STAFF_IDLE_TIMEOUT_SECONDS = 10 * 30      # inactivity limit: 29 minutes
-STAFF_IDLE_WARNING_SECONDS = 2 * 60       # warn 2 minutes before idle logout
-PASSWORD_RESET_TIMEOUT = 3600  # customer reset links last 1 hour
+STAFF_SESSION_MAX_SECONDS = 60 * 60
+STAFF_IDLE_TIMEOUT_SECONDS = 10 * 30
+STAFF_IDLE_WARNING_SECONDS = 2 * 60
+PASSWORD_RESET_TIMEOUT = 3600
 OTP_EXPIRY_SECONDS = 5 * 60
 OTP_MAX_ATTEMPTS = 4
 OTP_MAX_RESENDS = 3
@@ -180,7 +177,6 @@ OTP_MAX_RESENDS = 3
 OTP_ISSUE_WINDOW_SECONDS = 15 * 60
 OTP_MAX_ISSUES = 3
 
-# ---- Email -----------------------------------------------------------------
 if env("EMAIL_HOST"):
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = env("EMAIL_HOST")
@@ -189,29 +185,28 @@ if env("EMAIL_HOST"):
     EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
     EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 else:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # prints emails in the log (dev only)
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", env("EMAIL_HOST_USER", "") or "no-reply@TyKCompanies.co.ke")
 SITE_URL = env("SITE_URL", "http://localhost:8000")
 
-# ---- Integrations (all optional until configured) ----------------------------
 MPESA = {
     "ENVIRONMENT": env("MPESA_ENVIRONMENT", "sandbox"),
     "CONSUMER_KEY": env("MPESA_CONSUMER_KEY", ""),
     "CONSUMER_SECRET": env("MPESA_CONSUMER_SECRET", ""),
     "SHORTCODE": env("MPESA_SHORTCODE", ""),
     "PASSKEY": env("MPESA_PASSKEY", ""),
-    "CALLBACK_URL": env("MPESA_CALLBACK_URL", ""),   # public https URL ending in /payments/mpesa/callback/<secret>/
+    "CALLBACK_URL": env("MPESA_CALLBACK_URL", ""),
     "CALLBACK_SECRET": env("MPESA_CALLBACK_SECRET", ""),
-    "TRANSACTION_TYPE": env("MPESA_TRANSACTION_TYPE", "CustomerPayBillOnline"),  # use CustomerBuyGoodsOnline for a Till
+    "TRANSACTION_TYPE": env("MPESA_TRANSACTION_TYPE", "CustomerPayBillOnline"),
 }
-GOOGLE_MAPS_API_KEY = env("GOOGLE_MAPS_API_KEY", "")              # server key for Routes API
-GOOGLE_MAPS_BROWSER_KEY = env("GOOGLE_MAPS_BROWSER_KEY", "")      # separate, referrer-restricted key for the website map
+GOOGLE_MAPS_API_KEY = env("GOOGLE_MAPS_API_KEY", "")
+GOOGLE_MAPS_BROWSER_KEY = env("GOOGLE_MAPS_BROWSER_KEY", "")
 AI_API_KEY = env("AI_API_KEY", "")
 AI_MODEL = env("AI_MODEL", "claude-sonnet-5-5")
 AI_API_URL = env("AI_API_URL", "https://api.anthropic.com/v1/messages")
 
 CELERY_BROKER_URL = REDIS_URL or "memory://"
-CELERY_TASK_ALWAYS_EAGER = not REDIS_URL   # without Redis, background tasks run inline so nothing breaks
+CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
 CELERY_TASK_SERIALIZER = "json"
 CELERY_BEAT_SCHEDULE = {
     "expire-unpaid-orders": {"task": "apps.orders.tasks.expire_unpaid_orders_task", "schedule": 300},

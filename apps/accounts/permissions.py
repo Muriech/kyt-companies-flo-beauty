@@ -7,7 +7,6 @@ database (Role <-> Permission, User <-> Permission) and is edited by the Super A
 from django.db import transaction
 
 
-# (codename, label, group, super_only)
 PERMISSIONS = [
     ("users.view", "View staff accounts", "Staff & Users", False),
     ("users.create", "Create staff accounts", "Staff & Users", False),
@@ -143,7 +142,6 @@ DEFAULT_ROLES = {
 def sync_permissions_and_roles(sender=None, **kwargs):
     from .models import Permission, Role
 
-    # Register or update all declared permissions.
     for code, label, group, _ in PERMISSIONS:
         Permission.objects.update_or_create(
             codename=code,
@@ -153,12 +151,10 @@ def sync_permissions_and_roles(sender=None, **kwargs):
             }
         )
 
-    # Remove permissions that are no longer declared.
     Permission.objects.exclude(
         codename__in=PERMISSION_CODES
     ).delete()
 
-    # Create default roles when they do not already exist.
     for name, (desc, codes) in DEFAULT_ROLES.items():
         role, created = Role.objects.get_or_create(
             name=name,
@@ -168,7 +164,6 @@ def sync_permissions_and_roles(sender=None, **kwargs):
             }
         )
 
-        # Only populate permissions when creating a new default role.
         if created and codes:
             role.permissions.set(
                 Permission.objects.filter(codename__in=codes)

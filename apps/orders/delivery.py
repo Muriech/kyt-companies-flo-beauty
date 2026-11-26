@@ -145,8 +145,6 @@ def find_destination(county, town):
         )
     )
 
-    # 1. County-wide matching.
-    # County-wide rules take priority over town aliases.
     for destination in destinations:
         if not destination.is_county_wide:
             continue
@@ -156,7 +154,6 @@ def find_destination(county, town):
         if normalized_county in county_aliases:
             return destination
 
-    # 2. Exact town alias matching.
     for destination in destinations:
         if destination.is_fallback or destination.is_county_wide:
             continue
@@ -166,7 +163,6 @@ def find_destination(county, town):
         if normalized_town in town_aliases:
             return destination
 
-    # 3. Fallback for destinations without another matching zone.
     fallback = next(
         (
             destination
@@ -212,7 +208,6 @@ def quote(
         request or road-distance calculation is required.
     """
 
-    # Collection is independent of delivery availability.
     if delivery_method == "collection":
         return {
             "fee": Decimal("0.00"),
@@ -227,7 +222,6 @@ def quote(
 
     settings_obj = BusinessSettings.load()
 
-    # Global suspension applies only to new delivery orders.
     _check_global_suspension(settings_obj)
 
     if not county:
@@ -236,10 +230,8 @@ def quote(
     if not town:
         raise DeliveryError("Please enter your town.")
 
-    # Resolve the destination, including inactive and suspended matches.
     destination = find_destination(county, town)
 
-    # Do not allow a disabled destination to fall through to another tariff.
     _check_destination_availability(destination)
 
     return {

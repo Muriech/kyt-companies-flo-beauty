@@ -7,4 +7,4 @@ class SalonConfig(AppConfig):
     verbose_name = "FLO Salon"
 
     def ready(self):
-        from . import signals  # noqa: F401
+        from . import signals

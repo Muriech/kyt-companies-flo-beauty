@@ -49,7 +49,6 @@ def product_create(request):
         with transaction.atomic():
             p = form.save()
 
-            # Generate optimized WebP copy while preserving original.
             if p.image:
                 optimize_product_image(p)
 
@@ -403,11 +402,9 @@ def product_image_add(request, pk):
             position=p.gallery.count(),
         )
 
-        # Generate a separate optimized WebP gallery image.
         if optimize_product_image(gallery_image):
             added += 1
         else:
-            # The original image is still saved if optimization fails.
             added += 1
             messages.warning(
                 request,
@@ -443,7 +440,6 @@ def product_image_delete(request, pk, image_pk):
         product_id=pk,
     )
 
-    # Delete original and optimized files from storage.
     if img.image:
         img.image.delete(save=False)
 

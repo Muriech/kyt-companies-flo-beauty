@@ -198,8 +198,6 @@ class StaffOTP(models.Model):
         )
 
         with transaction.atomic():
-            # Lock this account so concurrent OTP requests
-            # cannot bypass the account-wide limit.
             User.objects.select_for_update().get(pk=user.pk)
 
             recent_issues = cls.objects.filter(
@@ -210,7 +208,6 @@ class StaffOTP(models.Model):
             if recent_issues >= settings.OTP_MAX_ISSUES:
                 raise StaffOTPRateLimitExceeded
 
-            # Invalidate all previous unused codes.
             cls.objects.filter(
                 user_id=user.pk,
                 used=False,

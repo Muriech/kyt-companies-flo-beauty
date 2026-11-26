@@ -22,7 +22,7 @@ def ambassador_for_session(session, buyer=None):
         return None
     amb = Ambassador.objects.filter(slug=slug, status=Ambassador.APPROVED).select_related("user").first()
     if amb is None or (buyer is not None and getattr(buyer, "pk", None) == amb.user_id):
-        return None  # no commission on your own purchases
+        return None
     return amb
 
 

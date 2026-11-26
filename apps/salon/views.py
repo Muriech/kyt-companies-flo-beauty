@@ -54,9 +54,6 @@ from .models import (
 User = get_user_model()
 
 
-# ============================================================
-# FLO SALON DASHBOARD
-# ============================================================
 
 @salon_required("salon.dashboard.view")
 def dashboard(request):
@@ -134,9 +131,6 @@ def dashboard(request):
     )
 
 
-# ============================================================
-# STAFF PASSWORD MANAGEMENT
-# ============================================================
 
 @salon_required()
 def change_password(request):
@@ -179,9 +173,6 @@ def change_password(request):
     )
 
 
-# ============================================================
-# STAFF SESSION MANAGEMENT
-# ============================================================
 
 @salon_required()
 def session_status(request):
@@ -217,10 +208,6 @@ def session_keepalive(request):
     })
 
 
-# ============================================================
-# FLO SALON STAFF DIRECTORY
-# KYT SUPER ADMIN OR FLO SALON SUPER ADMIN
-# ============================================================
 
 @salon_super_admin_required
 def staff_list(request):
@@ -246,7 +233,6 @@ def staff_list(request):
             | Q(role__name__icontains=search)
         )
 
-    # Only roles belonging to this FLO Salon are displayed.
     salon_roles = SalonRole.objects.filter(
         salon=salon,
     ).order_by("name")
@@ -272,10 +258,8 @@ def staff_list(request):
 
         "can_manage_staff": kyt_admin or salon_admin,
 
-        # Appointment and removal controls are KyT-only.
         "can_manage_salon_admins": kyt_admin,
 
-        # Used by the template to protect the primary administrator.
         "primary_admin_email": os.environ.get(
             "FLO_ADMIN_EMAIL", ""
         ).strip().lower(),
@@ -291,10 +275,6 @@ def staff_list(request):
     )
 
 
-# ============================================================
-# CREATE ORDINARY FLO SALON STAFF
-# KYT SUPER ADMIN OR FLO SALON SUPER ADMIN
-# ============================================================
 
 @salon_super_admin_required
 def staff_create(request):
@@ -359,10 +339,6 @@ def staff_create(request):
     )
 
 
-# ============================================================
-# CHANGE AN ORDINARY STAFF MEMBER'S SALON ROLE
-# KYT SUPER ADMIN OR FLO SALON SUPER ADMIN
-# ============================================================
 
 @require_POST
 @salon_super_admin_required
@@ -415,10 +391,6 @@ def staff_change_role(request, membership_id):
     return redirect("salon:staff_list")
 
 
-# ============================================================
-# ACTIVATE OR DEACTIVATE ORDINARY SALON STAFF MEMBERSHIP
-# KYT SUPER ADMIN OR FLO SALON SUPER ADMIN
-# ============================================================
 
 @require_POST
 @salon_super_admin_required
@@ -480,10 +452,6 @@ def staff_toggle_active(request, membership_id):
     return redirect("salon:staff_list")
 
 
-# ============================================================
-# APPOINT FLO SALON SUPER ADMIN
-# KYT SUPER ADMIN ONLY
-# ============================================================
 
 @require_POST
 @kyt_super_admin_required
@@ -538,11 +506,6 @@ def appoint_salon_super_admin(request, membership_id):
     return redirect("salon:staff_list")
 
 
-# ============================================================
-# REMOVE FLO SALON SUPER ADMIN AUTHORITY
-# KYT SUPER ADMIN ONLY
-# PRIMARY ADMINISTRATOR IS PROTECTED
-# ============================================================
 
 @require_POST
 @kyt_super_admin_required
@@ -602,10 +565,6 @@ def remove_salon_super_admin(request, membership_id):
     return redirect("salon:staff_list")
 
 
-# ============================================================
-# FLO SALON WEBSITE POST MANAGEMENT
-# FLO SALON SUPER ADMIN ONLY
-# ============================================================
 
 @salon_super_admin_required
 def salon_post_list(request):
@@ -775,9 +734,6 @@ def salon_post_delete(request, post_id):
     return redirect("salon:post_list")
 
 
-# ============================================================
-# PUBLIC FLO SALON WEBSITE
-# ============================================================
 
 def salon_website_home(request):
     salon = get_object_or_404(SalonProfile, is_active=True)
@@ -863,7 +819,6 @@ def salon_website_home(request):
 def salon_whatsapp_redirect(request):
     salon = get_object_or_404(SalonProfile, is_active=True)
 
-    # Keep only digits in the saved WhatsApp number.
     whatsapp_number = "".join(
         char for char in salon.whatsapp_number if char.isdigit()
     )
@@ -980,9 +935,6 @@ def salon_post_preview(request, post_id):
         "preview_mode": True,
     })
 
-# ============================================================
-# FLO SALON PROFILE AND BRANDING
-# ============================================================
 
 @salon_super_admin_required
 def profile_edit(request):
@@ -1013,9 +965,6 @@ def profile_edit(request):
         },
     )
 
-# ============================================================
-# FLO SALON SERVICES MANAGEMENT
-# ============================================================
 
 @salon_super_admin_required
 def service_list(request):
@@ -1137,9 +1086,6 @@ def service_delete(request, service_id):
         },
     )
 
-# ============================================================
-# FLO SALON HAIRSTYLE MANAGEMENT
-# ============================================================
 
 @salon_super_admin_required
 def hairstyle_list(request):
@@ -1263,9 +1209,6 @@ def hairstyle_delete(request, hairstyle_id):
         },
     )
 
-# ============================================================
-# FLO SALON GALLERY MANAGEMENT
-# ============================================================
 
 @salon_super_admin_required
 def gallery_list(request):
@@ -1390,9 +1333,6 @@ def gallery_delete(request, gallery_id):
             "gallery_image": gallery_image,
         },
     )
-# ============================================================
-# FLO SALON PROMOTION MANAGEMENT
-# ============================================================
 
 @salon_super_admin_required
 def promotion_list(request):
@@ -1516,9 +1456,6 @@ def promotion_delete(request, promotion_id):
         },
     )
 
-# ============================================================
-# FLO SALON CUSTOMER REVIEW MANAGEMENT
-# ============================================================
 
 @salon_super_admin_required
 def review_list(request):
@@ -1604,10 +1541,6 @@ def review_update_status(request, review_id, status):
 
     return redirect("salon:review_list")
 
-# ============================================================
-# FLO SALON CUSTOMER DIRECTORY
-# KYT SUPER ADMIN OR FLO SALON SUPER ADMIN ONLY
-# ============================================================
 
 @salon_super_admin_required
 def salon_customer_list(request):

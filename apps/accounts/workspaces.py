@@ -24,7 +24,6 @@ def workspace_for_request(request):
     host = _host(request.get_host().split(":")[0])
     path = request.path or "/"
 
-    # Shared staff workspace, including FLO Salon.
     if (
         path.startswith("/staff/")
         or path.startswith("/dashboard/")
@@ -130,7 +129,6 @@ def staff_destination_for_user(user):
     if get_salon_membership(user):
         return "salon:dashboard"
 
-    # Preserve the existing default for other staff accounts.
     return "dashboard:home"
 
 

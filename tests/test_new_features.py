@@ -122,7 +122,7 @@ class AmbassadorTests(Base):
         self.login_staff(mgr)
         self.assertEqual(self.client.get(f"/dashboard/ambassadors/{self.amb.pk}/").status_code, 200)
         self.client.post(f"/dashboard/ambassadors/{self.amb.pk}/payout/", {"amount": 1, "method": "mpesa", "reference": "Z"})
-        self.assertEqual(Payout.objects.count(), 0)      # manage != payout
+        self.assertEqual(Payout.objects.count(), 0)
 
     def test_commission_over_50_percent_rejected(self):
         self.login_staff(self.boss)
@@ -139,7 +139,7 @@ class AmbassadorTests(Base):
 class ShopFeatureTests(Base):
     def test_wishlist_toggle_and_privacy(self):
         p, v = self.make_product()
-        self.assertEqual(self.client.post(f"/wishlist/toggle/{p.pk}/").status_code, 302)   # guests are sent to log in
+        self.assertEqual(self.client.post(f"/wishlist/toggle/{p.pk}/").status_code, 302)
         self.assertEqual(Wishlist.objects.count(), 0)
         u = self.make_customer(); self.client.force_login(u)
         self.client.post(f"/wishlist/toggle/{p.pk}/")
@@ -194,7 +194,7 @@ class ShopFeatureTests(Base):
         self.assertEqual([m.to for m in mail.outbox], [["wait@example.com"]])
         with self.captureOnCommitCallbacks(execute=True):
             change_stock(v.pk, -5, "adjustment"); change_stock(v.pk, 5, "received")
-        self.assertEqual(len(mail.outbox), 1)          # not emailed again
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_recently_viewed(self):
         a, _ = self.make_product("A Product", "A1"); b, _ = self.make_product("B Product", "B1")

@@ -157,32 +157,26 @@ class WebsiteCustomizationForm(BS, forms.ModelForm):
     class Meta:
         model = BusinessSettings
         fields = [
-            # Business identity and contact details
             "business_name", "tagline", "address", "phone",
             "email", "opening_hours",
             "whatsapp_number", "facebook_url", "instagram_url",
             "tiktok_url",
 
-            # Logo, favicon and brand colours
             "logo", "favicon", "primary_color", "accent_color",
             "background_color", "text_color", "footer_color",
 
-            # Header and location bar
             "show_location_bar", "location_bar_text",
             "show_business_phone_in_header",
 
-            # Homepage hero
             "show_hero", "hero_title", "hero_subtitle",
             "hero_image", "show_hero_buttons",
             "hero_button_text", "hero_secondary_button_text",
 
-            # Homepage highlights
             "show_highlights",
             "highlight_1_title", "highlight_1_text",
             "highlight_2_title", "highlight_2_text",
             "highlight_3_title", "highlight_3_text",
 
-            # Homepage sections
             "show_categories", "categories_heading",
             "show_sale_section", "sale_heading",
             "sale_badge_text", "sale_link_text",
@@ -192,7 +186,6 @@ class WebsiteCustomizationForm(BS, forms.ModelForm):
             "show_recent_section", "recent_heading",
             "show_newest_section", "newest_heading",
 
-            # Newsletter and footer
             "show_newsletter", "newsletter_heading",
             "newsletter_text", "newsletter_button_text",
             "show_whatsapp_button", "show_social_links",
