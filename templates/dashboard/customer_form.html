@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Customer{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{% if customer %}{{ customer.full_name }}{% else %}Add customer{% endif %}</h1>
+<div class="row g-3"><div class="col-lg-6"><form method="post" class="bg-white rounded-3 p-3">{% csrf_token %}{% include "site/_form.html" %}{% if not customer or can_edit %}<button class="btn btn-rose">Save</button>{% endif %}</form></div>
+{% if customer %}<div class="col-lg-6">{% if can_reset %}<form method="post" action="{% url 'dashboard:customer_reset_password' customer.pk %}" class="bg-white rounded-3 p-3 mb-3">{% csrf_token %}<h2 class="h6">Reset password</h2>{% include "site/_form.html" with form=pw_form %}<button class="btn btn-outline-danger btn-sm">Set new password</button></form>{% endif %}
+{% if orders %}<div class="bg-white rounded-3 p-3"><h2 class="h6">Recent orders</h2>{% for o in orders %}<div><a href="{% url 'dashboard:order_detail' o.number %}">{{ o.number }}</a> · {{ o.total|kes }} · {{ o.get_status_display }}</div>{% endfor %}</div>{% endif %}</div>{% endif %}</div>
+
+{% endblock %}

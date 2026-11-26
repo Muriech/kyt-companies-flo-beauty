@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Sale · {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="hero p-4 mb-4"><h1 class="h2">Sale</h1>{% if ends_at %}<div>Deals end <span data-countdown="{{ ends_at|date:'c' }}"></span></div>{% endif %}</div>
+<div class="row g-3">{% for p in page %}{% include "shop/_card.html" %}{% empty %}<div class="col-12"><div class="alert alert-light">No sale items right now. Check back soon!</div></div>{% endfor %}</div>
+{% if page.paginator.num_pages > 1 %}<div class="mt-3 text-center">{% if page.has_previous %}<a class="btn btn-outline-rose btn-sm" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %} {% if page.has_next %}<a class="btn btn-outline-rose btn-sm" href="?page={{ page.next_page_number }}">Next</a>{% endif %}</div>{% endif %}
+<script>document.querySelectorAll('[data-countdown]').forEach(function(el){var end=new Date(el.dataset.countdown).getTime();function t(){var d=end-Date.now();if(d<=0){el.textContent='now';return}var h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);el.textContent='in '+(h>47?Math.floor(h/24)+' days':h+'h '+m+'m')}t();setInterval(t,30000)});</script>
+
+{% endblock %}

@@ -1,0 +1,232 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if form.instance.pk %}Edit Promotion{% else %}Create Promotion{% endif %} | FLO Salon</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f7f3f8;
+            font-family: Arial, sans-serif;
+            color: #302238;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(60, 25, 75, .08);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #54216f, #9b477d);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: .9;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input:not([type="checkbox"]),
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ded4e3;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #88458f;
+            box-shadow: 0 0 0 3px rgba(136, 69, 143, .1);
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        .help {
+            color: #786d7d;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .error {
+            color: #bd263c;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #6d327e;
+            color: white;
+        }
+
+        .secondary {
+            background: #eee8f1;
+            color: #54216f;
+        }
+
+        .messages {
+            padding: 12px;
+            background: #f0e8f5;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1>{% if form.instance.pk %}Edit Promotion{% else %}Create New Promotion{% endif %}</h1>
+            <p>Manage discounts and special offers for FLO Salon customers.</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="messages">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="field">
+                <label for="{{ form.title.id_for_label }}">Promotion title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.description.id_for_label }}">Description</label>
+                {{ form.description }}
+                {% for error in form.description.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.image.id_for_label }}">Promotion image</label>
+                {{ form.image }}
+                {% if form.instance.image %}
+                <p class="help">Current image: {{ form.instance.image.name }}</p>
+                {% endif %}
+                {% for error in form.image.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.discount_type.id_for_label }}">Discount type</label>
+                {{ form.discount_type }}
+                {% for error in form.discount_type.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.discount_value.id_for_label }}">Discount value</label>
+                {{ form.discount_value }}
+                <p class="help">For percentage discounts enter a value up to 100. For fixed discounts enter the amount
+                    in KSh.</p>
+                {% for error in form.discount_value.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.starts_at.id_for_label }}">Promotion starts</label>
+                {{ form.starts_at }}
+                {% for error in form.starts_at.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.ends_at.id_for_label }}">Promotion ends</label>
+                {{ form.ends_at }}
+                {% for error in form.ends_at.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label>
+                    {{ form.is_active }}
+                    Active promotion
+                </label>
+                <p class="help">Uncheck this to disable the promotion without deleting it.</p>
+                {% for error in form.is_active.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn primary">Save Promotion</button>
+                <a href="{% url 'salon:promotion_list' %}" class="btn secondary">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+</body>
+
+</html>

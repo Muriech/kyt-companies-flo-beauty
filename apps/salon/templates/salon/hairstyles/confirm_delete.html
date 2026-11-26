@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Hairstyle | FLO Salon</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f8f5fa;
+            color: #302238;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 60px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(50, 20, 60, .07);
+            text-align: center;
+        }
+
+        .warning {
+            color: #b32626;
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #48204f;
+        }
+
+        .hairstyle-name {
+            font-weight: bold;
+            color: #71356f;
+            font-size: 20px;
+        }
+
+        .hairstyle-image {
+            max-width: 180px;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 12px auto;
+            display: block;
+        }
+
+        .notice {
+            background: #fff0f0;
+            color: #8c2525;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete {
+            background: #b32626;
+            color: white;
+        }
+
+        .cancel {
+            background: #eee7f0;
+            color: #48204f;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+
+            <div class="warning">⚠</div>
+
+            <h1>Delete Salon Hairstyle?</h1>
+
+            <p>Are you sure you want to delete this hairstyle?</p>
+
+            <p class="hairstyle-name">{{ hairstyle.name }}</p>
+
+            {% if hairstyle.image %}
+            <img src="{{ hairstyle.image.url }}" alt="{{ hairstyle.name }}" class="hairstyle-image">
+            {% endif %}
+
+            <div class="notice">
+                This action is permanent. The hairstyle will be removed from
+                FLO Salon's hairstyle records.
+            </div>
+
+            <div class="actions">
+                <form method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn delete">
+                        Yes, Delete Hairstyle
+                    </button>
+                </form>
+
+                <a href="{% url 'salon:hairstyle_list' %}" class="btn cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,368 @@
+/* =========================================================
+   KyT COMPANIES - LUXURY MODEL WELCOME ANIMATION
+   Theme: Purple | Magenta | White | Gold
+   ========================================================= */
+
+.kyt-topbar {
+    position: relative;
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    overflow: hidden;
+    background: linear-gradient(90deg, #390c32, #581044, #390c32);
+    border-top: 2px solid #d4af37;
+    border-bottom: 1px solid rgba(255, 215, 0, .4);
+    color: #fff;
+    z-index: 10;
+}
+
+.kyt-topbar-inner {
+    position: relative;
+    height: 38px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.kyt-location {
+    color: #ffd700;
+    font-size: 15px;
+    z-index: 5;
+}
+
+/* =========================================================
+   ANIMATION AREA
+   ========================================================= */
+
+.kyt-mini-welcome {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* =========================================================
+   FEMALE MODEL PORTRAITS
+   ========================================================= */
+
+.kyt-mini-model {
+    position: relative;
+    display: block;
+    width: 29px;
+    height: 34px;
+    flex-shrink: 0;
+    object-fit: cover;
+    object-position: center 25%;
+    border: 1px solid #d4af37;
+    border-radius: 50% 50% 5px 5px;
+    box-shadow: 0 0 9px rgba(255, 215, 0, .45);
+    opacity: 0;
+}
+
+.kyt-mini-left {
+    animation: kytModelLeft 7s ease-in-out infinite;
+}
+
+.kyt-mini-right {
+    animation: kytModelRight 7s ease-in-out infinite;
+}
+
+/* Left model */
+
+@keyframes kytModelLeft {
+
+    0%,
+    5% {
+        opacity: 0;
+        transform: translateX(-65px) scale(.65);
+    }
+
+    20%,
+    65% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+
+    82%,
+    100% {
+        opacity: 0;
+        transform: translateX(-65px) scale(.65);
+    }
+}
+
+/* Right model */
+
+@keyframes kytModelRight {
+
+    0%,
+    5% {
+        opacity: 0;
+        transform: translateX(65px) scale(.65);
+    }
+
+    20%,
+    65% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+
+    82%,
+    100% {
+        opacity: 0;
+        transform: translateX(65px) scale(.65);
+    }
+}
+
+/* =========================================================
+   MAIN BRAND MESSAGE
+   ========================================================= */
+
+.kyt-mini-text {
+    display: inline-block;
+    color: #fff;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    opacity: 0;
+    animation: kytWelcomeText 7s ease-in-out infinite;
+}
+
+.kyt-mini-text strong {
+    color: #ffd700;
+    font-size: 14px;
+    text-shadow: 0 0 9px rgba(255, 215, 0, .65);
+}
+
+@keyframes kytWelcomeText {
+
+    0%,
+    12% {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    25%,
+    68% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    83%,
+    100% {
+        opacity: 0;
+        transform: translateY(-9px);
+    }
+}
+
+/* =========================================================
+   LUXURY TAGLINE
+   ========================================================= */
+
+.kyt-mini-slogan {
+    position: absolute;
+    color: #ffd700;
+    font-family: Georgia, serif;
+    font-size: 10px;
+    font-style: italic;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    opacity: 0;
+    animation: kytSlogan 7s ease-in-out infinite;
+}
+
+@keyframes kytSlogan {
+
+    0%,
+    35% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    48%,
+    68% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    83%,
+    100% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+/* =========================================================
+   CONTACT DETAILS
+   ========================================================= */
+
+.kyt-topbar-contact {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.kyt-topbar-contact a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.kyt-topbar-contact a:hover {
+    color: #ffd700;
+}
+
+/* =========================================================
+   GOLD LIGHT EFFECT
+   ========================================================= */
+
+.kyt-topbar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -30%;
+    width: 20%;
+    height: 2px;
+    background: linear-gradient(90deg,
+            transparent,
+            #ffd700,
+            transparent);
+    animation: kytGoldLight 5s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes kytGoldLight {
+    from {
+        left: -30%;
+    }
+
+    to {
+        left: 110%;
+    }
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 991px) {
+    .kyt-mini-slogan {
+        display: none;
+    }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 576px) {
+    .kyt-topbar {
+        height: 40px;
+        min-height: 40px;
+    }
+
+    .kyt-topbar-inner {
+        justify-content: center;
+    }
+
+    .kyt-location,
+    .kyt-topbar-contact {
+        display: none;
+    }
+
+    .kyt-mini-welcome {
+        gap: 7px;
+    }
+
+    .kyt-mini-model {
+        width: 25px;
+        height: 31px;
+    }
+
+    .kyt-mini-text {
+        font-size: 10px;
+        letter-spacing: .7px;
+    }
+
+    .kyt-mini-text strong {
+        font-size: 12px;
+    }
+
+    .kyt-mini-slogan {
+        display: none;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .kyt-topbar *,
+    .kyt-topbar *::before,
+    .kyt-topbar *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .kyt-mini-model,
+    .kyt-mini-text {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+
+/* kyt-welcome-cleanup: keep the welcome strip clear and readable */
+.kyt-mini-welcome {
+    gap: 10px;
+}
+
+.kyt-mini-model {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+}
+
+.kyt-mini-text {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+    white-space: nowrap;
+}
+
+.kyt-mini-slogan {
+    display: none !important;
+}
+
+@media (max-width: 576px) {
+    .kyt-mini-welcome {
+        gap: 7px;
+    }
+
+    .kyt-mini-model {
+        width: 23px;
+        height: 28px;
+    }
+
+    .kyt-mini-text {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .kyt-mini-text strong {
+        font-size: 11px;
+    }
+}
+

@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}{% block title %}Contact · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:760px"><h1 class="h3 section-title">Contact us</h1>
+<p><i class="bi bi-geo-alt text-rose"></i> {{ site.address|linebreaksbr }}</p>
+{% if site.phone %}<p><i class="bi bi-telephone text-rose"></i> <a href="tel:{{ site.phone }}">{{ site.phone }}</a></p>{% endif %}
+{% if site.email %}<p><i class="bi bi-envelope text-rose"></i> <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+{% if site.whatsapp_link %}<p><i class="bi bi-whatsapp text-rose"></i> <a href="{{ site.whatsapp_link }}" target="_blank" rel="noopener">Chat on WhatsApp</a></p>{% endif %}
+{% if site.opening_hours %}<p><i class="bi bi-clock text-rose"></i> {{ site.opening_hours }}</p>{% endif %}
+<a class="btn btn-outline-rose" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kimathi+House+Nairobi+CBD">View on Google Maps</a></div>{% endblock %}

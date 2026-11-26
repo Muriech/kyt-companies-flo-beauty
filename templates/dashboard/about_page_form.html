@@ -1,0 +1,456 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}Edit About Us{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-building me-2"></i>
+                About Us Editor
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage the public About Us page for KyT COMPANIES.
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard:website_customization' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Website Customization
+        </a>
+
+    </div>
+
+
+    <!-- EDITOR INFORMATION -->
+    <div class="alert alert-info rounded-3 mb-4">
+        <i class="bi bi-info-circle me-2"></i>
+        Changes saved here will appear automatically on your public
+        About Us page. You do not need to edit website code again.
+    </div>
+
+
+    <!-- FORM -->
+    <form method="post"
+          enctype="multipart/form-data"
+          class="about-editor">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <!-- BASIC INFORMATION -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-card-heading me-2 text-primary"></i>
+                    1. Page Introduction
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Page Title
+                    </label>
+
+                    {{ form.title }}
+
+                    {% for error in form.title.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Introduction
+                    </label>
+
+                    {{ form.introduction }}
+
+                    <div class="form-text">
+                        Write a welcoming introduction to KyT COMPANIES.
+                    </div>
+
+                    {% for error in form.introduction.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- WHO WE ARE -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-people me-2 text-primary"></i>
+                    2. Who We Are
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <label class="form-label fw-semibold">
+                    Who We Are Content
+                </label>
+
+                {{ form.who_we_are }}
+
+                <div class="form-text">
+                    Introduce your company, what it does and who it serves.
+                </div>
+
+                {% for error in form.who_we_are.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+
+        <!-- OUR STORY -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-book me-2 text-primary"></i>
+                    3. Our Story
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <label class="form-label fw-semibold">
+                    Our Story Content
+                </label>
+
+                {{ form.our_story }}
+
+                <div class="form-text">
+                    Share how the company started, its journey and achievements.
+                </div>
+
+                {% for error in form.our_story.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+
+        <!-- MISSION AND VISION -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-bullseye me-2 text-primary"></i>
+                    4. Mission and Vision
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Our Mission
+                    </label>
+
+                    {{ form.mission }}
+
+                    {% for error in form.mission.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Our Vision
+                    </label>
+
+                    {{ form.vision }}
+
+                    {% for error in form.vision.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- WHY CHOOSE US -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-star me-2 text-primary"></i>
+                    5. Why Choose KyT COMPANIES
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <label class="form-label fw-semibold">
+                    Why Choose Us Content
+                </label>
+
+                {{ form.why_choose_us }}
+
+                <div class="form-text">
+                    Explain what makes your company different and valuable to customers.
+                </div>
+
+                {% for error in form.why_choose_us.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+
+        <!-- CORE VALUES -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-gem me-2 text-primary"></i>
+                    6. Our Core Values
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <label class="form-label fw-semibold">
+                    Core Values
+                </label>
+
+                {{ form.core_values }}
+
+                <div class="form-text">
+                    Describe the principles that guide your company.
+                </div>
+
+                {% for error in form.core_values.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+
+        <!-- BEAUTY PHILOSOPHY -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-flower1 me-2 text-primary"></i>
+                    7. Our Beauty Philosophy
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <label class="form-label fw-semibold">
+                    Beauty Philosophy
+                </label>
+
+                {{ form.beauty_philosophy }}
+
+                <div class="form-text">
+                    Share your company's approach to beauty, skincare and customer confidence.
+                </div>
+
+                {% for error in form.beauty_philosophy.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+
+        <!-- CLOSING MESSAGE -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-heart me-2 text-primary"></i>
+                    8. Closing Message
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <label class="form-label fw-semibold">
+                    Closing Message
+                </label>
+
+                {{ form.closing_message }}
+
+                <div class="form-text">
+                    Finish your About Us page with a welcoming message to customers.
+                </div>
+
+                {% for error in form.closing_message.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+
+        <!-- IMAGES -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-images me-2 text-primary"></i>
+                    9. About Us Images
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <!-- HERO IMAGE -->
+                <div class="mb-5">
+
+                    <label class="form-label fw-semibold">
+                        Main About Us Image
+                    </label>
+
+                    {% if page.hero_image %}
+                        <div class="mb-3">
+                            <img src="{{ page.hero_image.url }}"
+                                 alt="Current About Us image"
+                                 class="img-fluid rounded-3 border"
+                                 style="max-height: 250px; object-fit: cover;">
+
+                            <div class="form-text mt-2">
+                                Current main image.
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {{ form.hero_image }}
+
+                    <div class="form-text">
+                        Upload the main image displayed at the top of your About Us page.
+                    </div>
+
+                    {% for error in form.hero_image.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- STORY IMAGE -->
+                <div>
+
+                    <label class="form-label fw-semibold">
+                        Our Story Image
+                    </label>
+
+                    {% if page.story_image %}
+                        <div class="mb-3">
+                            <img src="{{ page.story_image.url }}"
+                                 alt="Current company story image"
+                                 class="img-fluid rounded-3 border"
+                                 style="max-height: 250px; object-fit: cover;">
+
+                            <div class="form-text mt-2">
+                                Current story image.
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {{ form.story_image }}
+
+                    <div class="form-text">
+                        Upload an image to accompany your company's story.
+                    </div>
+
+                    {% for error in form.story_image.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- SAVE BUTTONS -->
+        <div class="card shadow-sm border-0 rounded-4 mb-5">
+
+            <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <a href="{% url 'dashboard:website_customization' %}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-save me-2"></i>
+                    Save About Us Page
+                </button>
+
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+
+<style>
+.about-editor .form-control,
+.about-editor input:not([type="checkbox"]):not([type="radio"]),
+.about-editor textarea,
+.about-editor select {
+    width: 100%;
+    border: 1px solid #dee2e6;
+    border-radius: 9px;
+    padding: 11px 13px;
+}
+
+.about-editor textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.about-editor input[type="file"] {
+    padding: 10px;
+    background: #f8f9fa;
+}
+
+.about-editor .card {
+    overflow: hidden;
+}
+
+.about-editor .card-header {
+    border-bottom: 1px solid #eee;
+}
+</style>
+
+{% endblock %}

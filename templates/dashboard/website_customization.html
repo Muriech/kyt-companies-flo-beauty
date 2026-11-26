@@ -1,0 +1,310 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block title %}Website customization{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 mb-1">Website customization</h1>
+        <p class="text-muted mb-0">
+            Manage your KyT COMPANIES website without editing code.
+        </p>
+    </div>
+
+    <a href="{% url 'catalog:home' %}" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+        <i class="bi bi-box-arrow-up-right"></i> View website
+    </a>
+</div>
+
+<!-- SECTION 8: WEBSITE CONTENT MANAGEMENT -->
+<div class="bg-white rounded-3 p-3 p-md-4 mb-4">
+
+    <h2 class="h5 mb-1">8. Website content</h2>
+
+    <p class="text-muted small">
+        Edit the information pages, Beauty Tips articles and homepage banners displayed on your public website.
+    </p>
+
+    <h3 class="h6 mt-3">Information pages</h3>
+
+    <div class="list-group mb-3">
+
+        {% for item in content_pages %}
+        <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+            <span class="fw-semibold">{{ item.label }}</span>
+
+            {% if item.label == "About Us" %}
+            <a href="{% url 'dashboard:about_page_edit' %}" class="btn btn-sm btn-outline-primary">
+                {% if item.page %}
+                <i class="bi bi-pencil-square"></i> Edit About Us
+                {% else %}
+                <i class="bi bi-plus-circle"></i> Create About Us
+                {% endif %}
+            </a>
+            {% elif item.page %}
+            <a href="{% url 'dashboard:page_edit' item.page.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil-square"></i> Edit page
+            </a>
+            {% else %}
+            <span class="text-muted small">Page record not found</span>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <h3 class="h6">Beauty Tips</h3>
+
+    <p class="text-muted small">
+        Create, edit, publish or unpublish beauty tips and articles.
+    </p>
+
+    <a href="{% url 'dashboard:article_list' %}" class="btn btn-outline-primary me-2 mb-2">
+        <i class="bi bi-journal-text"></i> Manage Beauty Tips
+    </a>
+
+    <h3 class="h6 mt-3">Homepage banners</h3>
+
+    <p class="text-muted small">
+        Manage the promotional banners displayed on your homepage.
+    </p>
+
+    <a href="{% url 'dashboard:banner_list' %}" class="btn btn-outline-primary mb-2">
+        <i class="bi bi-images"></i> Manage banners
+    </a>
+
+</div>
+
+<!-- GENERAL WEBSITE CUSTOMIZATION FORM -->
+<form method="post" enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <!-- SECTION 1: BUSINESS IDENTITY -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">1. Business identity and contact details</h2>
+
+        <p class="text-muted small">
+            Your business name, description, address and contact information.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "business_name" or field.name == "tagline" or field.name == "address" or field.name == "phone" or field.name == "email" or field.name == "opening_hours" or field.name == "whatsapp_number" or field.name == "facebook_url" or field.name == "instagram_url" or field.name == "tiktok_url" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SECTION 2: BRANDING -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">2. Logo, favicon and brand colours</h2>
+
+        <p class="text-muted small">
+            Upload your brand images and choose the website colour palette.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "logo" or field.name == "favicon" or field.name == "primary_color" or field.name == "accent_color" or field.name == "background_color" or field.name == "text_color" or field.name == "footer_color" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SECTION 3: HEADER -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">3. Header and location bar</h2>
+
+        <p class="text-muted small">
+            Control the information displayed at the top of your website.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "show_location_bar" or field.name == "location_bar_text" or field.name == "show_business_phone_in_header" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SECTION 4: HOMEPAGE HERO -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">4. Homepage hero</h2>
+
+        <p class="text-muted small">
+            Customize the main banner, headline, description, background image and buttons.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "show_hero" or field.name == "hero_title" or field.name == "hero_subtitle" or field.name == "hero_image" or field.name == "show_hero_buttons" or field.name == "hero_button_text" or field.name == "hero_secondary_button_text" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SECTION 5: HOMEPAGE HIGHLIGHTS -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">5. Homepage highlights</h2>
+
+        <p class="text-muted small">
+            Edit the three service highlights displayed on the homepage.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "show_highlights" or field.name == "highlight_1_title" or field.name == "highlight_1_text" or field.name == "highlight_2_title" or field.name == "highlight_2_text" or field.name == "highlight_3_title" or field.name == "highlight_3_text" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SECTION 6: HOMEPAGE SECTIONS -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">6. Homepage sections and headings</h2>
+
+        <p class="text-muted small">
+            Choose which product sections appear and edit their headings and link labels.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "show_categories" or field.name == "categories_heading" or field.name == "show_sale_section" or field.name == "sale_heading" or field.name == "sale_badge_text" or field.name == "sale_link_text" or field.name == "show_featured_section" or field.name == "featured_heading" or field.name == "show_wholesale_section" or field.name == "wholesale_heading" or field.name == "wholesale_link_text" or field.name == "show_recent_section" or field.name == "recent_heading" or field.name == "show_newest_section" or field.name == "newest_heading" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SECTION 7: NEWSLETTER AND FOOTER -->
+    <div class="bg-white rounded-3 p-3 p-md-4 mb-3">
+
+        <h2 class="h5 mb-1">7. Newsletter, WhatsApp and footer</h2>
+
+        <p class="text-muted small">
+            Control newsletter content, social links and the floating WhatsApp button.
+        </p>
+
+        {% for field in form %}
+        {% if field.name == "show_newsletter" or field.name == "newsletter_heading" or field.name == "newsletter_text"         or field.name == "newsletter_button_text" or field.name == "show_whatsapp_button" or field.name ==         "show_social_links" %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <div class="form-text">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <!-- SAVE BUTTONS -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <button type="submit" class="btn btn-rose btn-lg">
+            <i class="bi bi-check-circle"></i>
+            Save website customization
+        </button>
+
+        <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-lg">
+            Cancel
+        </a>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+
+
+
+
+

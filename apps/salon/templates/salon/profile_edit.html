@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLO Salon | Profile &amp; Branding</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f7f5fa;
+            color: #292332;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            background: #54216f;
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0 0 6px;
+            color: #eadcf2;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, .05);
+        }
+
+        .card h2 {
+            color: #54216f;
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input:not([type="checkbox"]),
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d9d2df;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .help {
+            display: block;
+            color: #756b7d;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .error {
+            color: #c62828;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .current-image {
+            max-width: 180px;
+            max-height: 130px;
+            display: block;
+            margin: 10px 0;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button,
+        .back-link {
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #d94691;
+            color: white;
+        }
+
+        button:hover {
+            background: #bd347b;
+        }
+
+        .back-link {
+            background: #eee8f2;
+            color: #54216f;
+        }
+
+        .messages {
+            padding: 13px;
+            background: #e8f5e9;
+            color: #256029;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        /* WEEKLY OPENING HOURS */
+        .hours-intro {
+            color: #756b7d;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .day-row {
+            display: grid;
+            grid-template-columns: 120px 1fr 1fr 110px;
+            gap: 14px;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee8f2;
+        }
+
+        .day-name {
+            color: #54216f;
+            font-weight: bold;
+        }
+
+        .time-field label {
+            font-size: 12px;
+            color: #756b7d;
+            margin-bottom: 6px;
+        }
+
+        .time-field input {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .closed-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #756b7d;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .closed-option input {
+            margin: 0;
+            accent-color: #54216f;
+            flex-shrink: 0;
+        }
+
+        .hours-note {
+            background: #f7f1fa;
+            border-radius: 8px;
+            padding: 13px;
+            color: #66536f;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 700px) {
+            .day-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                padding: 17px 0;
+            }
+
+            .day-name {
+                grid-column: 1 / -1;
+                font-size: 16px;
+            }
+
+            .closed-option {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 18px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            button,
+            .back-link {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1>FLO Salon</h1>
+            <p>Profile, Website Information &amp; Branding Settings</p>
+            <p>Powered by KyT COMPANIES</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="messages">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <!-- SALON INFORMATION -->
+            <div class="card">
+                <h2>Salon Information</h2>
+
+                {% for field in form %}
+                {% if field.name == "name" or field.name == "tagline" or field.name == "description" %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <small class="help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                    <div class="error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- CONTACT AND LOCATION -->
+            <div class="card">
+                <h2>Contact &amp; Location</h2>
+
+                {% for field in form %}
+                {% if field.name == "address" or field.name == "city" or field.name == "country" or field.name == "phone" or field.name == "whatsapp_number" or field.name == "email" %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <small class="help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                    <div class="error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- LOGO AND COVER IMAGE -->
+            <div class="card">
+                <h2>Logo &amp; Cover Image</h2>
+
+                {% for field in form %}
+                {% if field.name == "logo" or field.name == "cover_image" %}
+                <div class="field">
+                    {{ field.label_tag }}
+
+                    {% if field.value %}
+                    <img class="current-image" src="{{ field.value.url }}" alt="Current {{ field.label }}">
+                    {% endif %}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                    <div class="error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- WEBSITE AND SOCIAL MEDIA -->
+            <div class="card">
+                <h2>Website &amp; Social Media</h2>
+
+                {% for field in form %}
+                {% if field.name == "website_url" or field.name == "instagram_url" or field.name == "facebook_url" or field.name == "tiktok_url" %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                    <div class="error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- OPENING HOURS -->
+            <div class="card">
+                <h2>Weekly Opening Hours</h2>
+
+                <p class="hours-intro">
+                    Set the opening and closing times for each day.
+                    Tick Closed if the salon does not operate on that day.
+                </p>
+
+                {{ form.opening_hours }}
+
+                {% for error in form.opening_hours.errors %}
+                <div class="error">{{ error }}</div>
+                {% endfor %}
+
+                {% for day in "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"|cut:" "|make_list %}
+                {% endfor %}
+
+                <div class="day-row">
+                    <div class="day-name">Monday</div>
+                    <div class="time-field">
+                        <label for="{{ form.monday_opening.id_for_label }}">Opening time</label>
+                        {{ form.monday_opening }}
+                        {% for error in form.monday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.monday_closing.id_for_label }}">Closing time</label>
+                        {{ form.monday_closing }}
+                        {% for error in form.monday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.monday_closed }} Closed</label>
+                </div>
+
+                <div class="day-row">
+                    <div class="day-name">Tuesday</div>
+                    <div class="time-field">
+                        <label for="{{ form.tuesday_opening.id_for_label }}">Opening time</label>
+                        {{ form.tuesday_opening }}
+                        {% for error in form.tuesday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.tuesday_closing.id_for_label }}">Closing time</label>
+                        {{ form.tuesday_closing }}
+                        {% for error in form.tuesday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.tuesday_closed }} Closed</label>
+                </div>
+
+                <div class="day-row">
+                    <div class="day-name">Wednesday</div>
+                    <div class="time-field">
+                        <label for="{{ form.wednesday_opening.id_for_label }}">Opening time</label>
+                        {{ form.wednesday_opening }}
+                        {% for error in form.wednesday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.wednesday_closing.id_for_label }}">Closing time</label>
+                        {{ form.wednesday_closing }}
+                        {% for error in form.wednesday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.wednesday_closed }} Closed</label>
+                </div>
+
+                <div class="day-row">
+                    <div class="day-name">Thursday</div>
+                    <div class="time-field">
+                        <label for="{{ form.thursday_opening.id_for_label }}">Opening time</label>
+                        {{ form.thursday_opening }}
+                        {% for error in form.thursday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.thursday_closing.id_for_label }}">Closing time</label>
+                        {{ form.thursday_closing }}
+                        {% for error in form.thursday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.thursday_closed }} Closed</label>
+                </div>
+
+                <div class="day-row">
+                    <div class="day-name">Friday</div>
+                    <div class="time-field">
+                        <label for="{{ form.friday_opening.id_for_label }}">Opening time</label>
+                        {{ form.friday_opening }}
+                        {% for error in form.friday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.friday_closing.id_for_label }}">Closing time</label>
+                        {{ form.friday_closing }}
+                        {% for error in form.friday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.friday_closed }} Closed</label>
+                </div>
+
+                <div class="day-row">
+                    <div class="day-name">Saturday</div>
+                    <div class="time-field">
+                        <label for="{{ form.saturday_opening.id_for_label }}">Opening time</label>
+                        {{ form.saturday_opening }}
+                        {% for error in form.saturday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.saturday_closing.id_for_label }}">Closing time</label>
+                        {{ form.saturday_closing }}
+                        {% for error in form.saturday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.saturday_closed }} Closed</label>
+                </div>
+
+                <div class="day-row">
+                    <div class="day-name">Sunday</div>
+                    <div class="time-field">
+                        <label for="{{ form.sunday_opening.id_for_label }}">Opening time</label>
+                        {{ form.sunday_opening }}
+                        {% for error in form.sunday_opening.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="time-field">
+                        <label for="{{ form.sunday_closing.id_for_label }}">Closing time</label>
+                        {{ form.sunday_closing }}
+                        {% for error in form.sunday_closing.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <label class="closed-option">{{ form.sunday_closed }} Closed</label>
+                </div>
+
+                <div class="hours-note">
+                    <strong>Note:</strong> If a day is marked Closed, its opening and closing times will not be used.
+                    If the day is open, enter both times.
+                </div>
+            </div>
+
+            <!-- WEBSITE STATUS -->
+            <div class="card">
+                <h2>Website Status</h2>
+
+                {% for field in form %}
+                {% if field.name == "is_active" %}
+                <div class="field">
+                    {{ field }}
+                    {{ field.label_tag }}
+
+                    {% for error in field.errors %}
+                    <div class="error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="actions">
+                <button type="submit">Save Salon Settings</button>
+
+                <a class="back-link" href="{% url 'salon:dashboard' %}">
+                    Back to Dashboard
+                </a>
+            </div>
+
+        </form>
+    </div>
+</body>
+
+</html>

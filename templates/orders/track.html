@@ -1,0 +1,7 @@
+{% extends "site/base.html" %}{% block title %}Track order{% endblock %}
+{% block content %}<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:560px"><h1 class="h4 section-title">Track your order</h1>
+<form method="post">{% csrf_token %}{% if error %}<div class="alert alert-warning">{{ error }}</div>{% endif %}
+<div class="mb-3"><label class="form-label" for="number">Order number</label><input id="number" name="number" class="form-control" placeholder="FLO-A1B2C3" required></div>
+<div class="mb-3"><label class="form-label" for="phone">Phone number used for the order</label><input id="phone" name="phone" class="form-control" required></div>
+<button class="btn btn-rose w-100">Track</button></form>
+{% if order %}<hr><h2 class="h6">{{ order.number }} · {{ order.get_status_display }}</h2>{% include "orders/_timeline.html" %}{% endif %}</div>{% endblock %}

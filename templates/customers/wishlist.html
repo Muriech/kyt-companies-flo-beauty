@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Wishlist · {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="row g-4"><div class="col-md-3">{% include "customers/_nav.html" %}</div><div class="col-md-9"><h1 class="h4 section-title mb-3">My wishlist</h1><div class="row g-3">{% for p in items %}{% include "shop/_card.html" %}{% empty %}<p class="text-muted">Tap the heart on any product to save it here.</p>{% endfor %}</div></div></div>
+
+{% endblock %}

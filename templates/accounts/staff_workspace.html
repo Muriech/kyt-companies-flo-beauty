@@ -1,0 +1,32 @@
+{% extends "site/base.html" %}
+{% block title %}Staff workspace{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-4 p-4 mx-auto shadow-sm" style="max-width:460px">
+    <h1 class="h4 section-title">
+        <i class="bi bi-shield-lock"></i> Staff & Admin Login
+    </h1>
+    <p class="small text-muted">
+        Enter your assigned staff email address. We will direct you to your correct workspace.
+    </p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="staff-email" class="form-label">Staff email address</label>
+            <input
+                type="email"
+                name="email"
+                id="staff-email"
+                class="form-control"
+                placeholder="Enter your staff email"
+                autocomplete="username"
+                required
+            >
+        </div>
+        <button type="submit" class="btn btn-rose w-100">
+            Continue <i class="bi bi-arrow-right"></i>
+        </button>
+    </form>
+</div>
+{% endblock %}

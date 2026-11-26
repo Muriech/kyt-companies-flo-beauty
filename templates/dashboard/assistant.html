@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}{% block title %}AI assistant{% endblock %}
+{% block content %}<h1 class="h4 mb-3">AI assistant</h1><p class="help">Ask about sales, orders and stock. It only sees what your permissions allow, and it only uses real figures from your system.</p>
+<div class="bg-white rounded-3 p-3" style="max-width:760px"><div id="alog" style="height:320px;overflow:auto" class="mb-2"></div>
+<form id="aform" class="d-flex gap-2">{% csrf_token %}<input id="ain" class="form-control" maxlength="400" placeholder="e.g. How were sales this week? What is low on stock?"><button class="btn btn-rose">Ask</button></form></div>{% endblock %}
+{% block scripts %}<script>
+(function(){var log=document.getElementById('alog'),f=document.getElementById('aform'),i=document.getElementById('ain'),h=[];
+function csrf(){var m=document.cookie.match(/csrftoken=([^;]+)/);return m?m[1]:''}
+function add(c,t){var d=document.createElement('div');d.className='p-2 mb-1 rounded '+c;d.style.whiteSpace='pre-wrap';d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+f.addEventListener('submit',function(e){e.preventDefault();var q=i.value.trim();if(!q)return;i.value='';add('bg-light',q);var w=add('border','…');
+fetch("{% url 'assistant:admin_ask' %}",{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},credentials:'same-origin',body:JSON.stringify({message:q,history:h})}).then(function(r){return r.json()}).then(function(d){w.textContent=d.reply||d.error;if(d.reply)h.push({role:'user',content:q},{role:'assistant',content:d.reply})})})})();
+</script>{% endblock %}

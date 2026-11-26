@@ -1,0 +1,131 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Promotion | FLO Salon</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f7f3f8;
+            font-family: Arial, sans-serif;
+            color: #302238;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 70px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(60, 25, 75, .08);
+            text-align: center;
+        }
+
+        .icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff0f0;
+            color: #c0394b;
+            border-radius: 50%;
+            font-size: 32px;
+        }
+
+        h1 {
+            color: #54216f;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #716676;
+            line-height: 1.6;
+        }
+
+        .promotion-name {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f7f1fa;
+            border-radius: 9px;
+            color: #54216f;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #eee8f1;
+            color: #54216f;
+        }
+
+        .delete {
+            background: #c0394b;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="icon">!</div>
+
+        <h1>Delete Promotion?</h1>
+
+        <p>
+            Are you sure you want to permanently delete this promotion?
+            This action cannot be undone.
+        </p>
+
+        <div class="promotion-name">
+            {{ promotion.title }}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="actions">
+                <a href="{% url 'salon:promotion_list' %}" class="btn cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn delete">
+                    Yes, Delete Promotion
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</body>
+
+</html>

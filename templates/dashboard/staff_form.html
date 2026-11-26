@@ -1,0 +1,188 @@
+
+{% extends "dashboard/base.html" %}
+{% load flo %}
+
+{% block title %}Staff member{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0 staff-page">
+
+    <h1 class="h3 mb-4">
+        {% if member %}Edit staff member: {{ member.full_name }}{% else %}Add staff member{% endif %}
+    </h1>
+
+    {% if temp %}
+        <div class="alert alert-warning">
+            <strong>Save these login details. They are shown only once.</strong>
+            <div class="mt-2">Login email: <code>{{ temp.email }}</code></div>
+            <div>Temporary password: <code>{{ temp.password }}</code></div>
+            <div class="small mt-2">The staff member must choose their own password at first login.</div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+        <div class="col-12 {% if member %}col-xl-8{% endif %}">
+
+            <form method="post" class="bg-white rounded-3 shadow-sm p-3 p-md-4">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <h2 class="h5 mb-3">Personal information</h2>
+
+                {% for field in form %}
+                    {% if field.name == "full_name" or field.name == "email" or field.name == "phone" or field.name == "password" %}
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text|safe }}</div>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if form.roles %}
+                    <hr class="my-4">
+
+                    <h2 class="h5 mb-2">Assign roles</h2>
+                    <p class="text-muted small mb-3">
+                        Select the role or roles this staff member should have.
+                        Their permissions will come from the selected roles.
+                    </p>
+
+                    {% if form.roles.errors %}
+                        <div class="alert alert-danger">{{ form.roles.errors }}</div>
+                    {% endif %}
+
+                    <div class="staff-role-list">
+                        {% for checkbox in form.roles %}
+                            <div class="staff-role-option">
+                                {{ checkbox.tag }}
+                                <label for="{{ checkbox.id_for_label }}">
+                                    {{ checkbox.choice_label }}
+                                </label>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted">No roles have been created yet.</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if member and can_extra_permissions %}
+                    <hr class="my-4">
+
+                    <h2 class="h5 mb-2">Extra permissions</h2>
+                    <p class="text-muted small mb-3">
+                        These permissions are added on top of the assigned roles.
+                        Only grant permissions this person needs.
+                    </p>
+
+                    <div class="row g-3">
+                        {% for group, permissions in perms_by_group.items %}
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <h3 class="h6 mb-3">{{ group }}</h3>
+
+                                    {% for permission in permissions %}
+                                        <div class="form-check mb-2">
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                name="perm"
+                                                value="{{ permission.codename }}"
+                                                id="p{{ permission.pk }}"
+                                                {% if permission.codename in extra %}checked{% endif %}
+                                            >
+                                            <label class="form-check-label" for="p{{ permission.pk }}">
+                                                {{ permission.label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    {% if not member or can_edit %}
+                        <button type="submit" class="btn btn-rose px-4">
+                            <i class="bi bi-check-circle me-1"></i> Save staff member
+                        </button>
+                    {% endif %}
+
+                    <a href="{% url 'dashboard:staff_list' %}" class="btn btn-outline-secondary px-4">
+                        Back to staff
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+        {% if member %}
+            <div class="col-12 col-xl-4">
+
+                <div class="bg-white rounded-3 shadow-sm p-3 mb-3">
+                    <h2 class="h5 mb-3">Current permissions</h2>
+
+                    {% if effective == '*' or '*' in effective %}
+                        <span class="badge bg-dark">Everything (Super Admin)</span>
+                    {% else %}
+                        {% for code in effective %}
+                            <span class="badge bg-light text-dark border mb-1">{{ code }}</span>
+                        {% empty %}
+                            <p class="text-muted small mb-0">No permissions assigned yet. Assign a role.</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                {% if can_suspend %}
+                    <form method="post" action="{% url 'dashboard:staff_toggle' member.pk %}" class="bg-white rounded-3 shadow-sm p-3 mb-3">
+                        {% csrf_token %}
+                        <h2 class="h6 mb-3">Account status</h2>
+                        <button type="submit" class="btn btn-sm {% if member.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                            {% if member.is_active %}Suspend account{% else %}Activate account{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if can_reset %}
+                    <form method="post" action="{% url 'dashboard:staff_reset_password' member.pk %}" class="bg-white rounded-3 shadow-sm p-3 mb-3">
+                        {% csrf_token %}
+                        <h2 class="h6 mb-3">Reset password</h2>
+                        {% include "site/_form.html" with form=pw_form %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Reset password</button>
+                    </form>
+                {% endif %}
+
+                {% if recent %}
+                    <div class="bg-white rounded-3 shadow-sm p-3">
+                        <h2 class="h6 mb-3">Recent activity</h2>
+                        {% for activity in recent %}
+                            <div class="small border-bottom py-2">
+                                {{ activity.created_at|date:"j M Y H:i" }} &middot; {{ activity.action }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

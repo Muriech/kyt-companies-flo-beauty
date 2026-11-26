@@ -1,0 +1,177 @@
+﻿{% extends "site/base.html" %}
+{% load flo %}
+
+{% block title %}The Beauty Journal · {{ site.business_name }}{% endblock %}
+{% block desc %}Beauty inspiration, expert tips, product guides and everyday rituals from {{ site.business_name }}.{% endblock %}
+
+{% block head %}
+<style>
+.journal-hero {
+    background: linear-gradient(135deg, #f4e9df, #fbf6f0 65%, #ead9c8);
+    border-radius: 1.5rem;
+    padding: clamp(2.5rem, 7vw, 5rem) 1.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+}
+.journal-eyebrow {
+    color: #a17b50;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.journal-hero h1 {
+    color: #382a27;
+    font-family: Georgia, serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    margin: .8rem 0;
+}
+.journal-hero p {
+    color: #77645b;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.8;
+}
+.journal-card {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #eee5dc;
+    border-radius: 1rem;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.journal-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 35px rgba(56,42,39,.10);
+}
+.journal-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+}
+.journal-placeholder {
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4eee8;
+    color: #b49a82;
+    font-size: 3rem;
+}
+.journal-card-body {
+    padding: 1.4rem;
+}
+.journal-date {
+    color: #a17b50;
+    font-size: .75rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.journal-card h2 {
+    color: #382a27;
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin: .65rem 0;
+}
+.journal-excerpt {
+    color: #776f69;
+    font-size: .9rem;
+    line-height: 1.75;
+}
+.journal-read {
+    color: #967044;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.journal-pagination .page-link {
+    color: #80603e;
+    border-color: #eadfd4;
+    padding: .65rem 1rem;
+}
+.journal-pagination .active .page-link {
+    background: #80603e;
+    border-color: #80603e;
+    color: #fff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="journal-hero">
+    <div class="journal-eyebrow">The {{ site.business_name }} Edit</div>
+    <h1>The Beauty Journal</h1>
+    <p>
+        A considered collection of beauty inspiration, expert advice,
+        product discoveries and little rituals that make every day feel special.
+    </p>
+</section>
+
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <div class="journal-eyebrow">Read · Discover · Glow</div>
+        <h2 class="section-title h3 mt-2 mb-0">Latest stories</h2>
+    </div>
+    <span class="small text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+</div>
+
+<div class="row g-4">
+    {% for a in page %}
+    <div class="col-md-6 col-lg-4">
+        <a class="text-decoration-none" href="{% url 'core:article' a.slug %}">
+            <article class="journal-card">
+                {% if a.image %}
+                    <img src="{{ a.image.url }}" class="journal-image"
+                         loading="lazy" alt="{{ a.title }}">
+                {% else %}
+                    <div class="journal-placeholder">
+                        <i class="bi bi-flower1"></i>
+                    </div>
+                {% endif %}
+                <div class="journal-card-body">
+                    <div class="journal-date">{{ a.published_at|date:"j F Y" }}</div>
+                    <h2>{{ a.title }}</h2>
+                    <p class="journal-excerpt mb-3">
+                        {{ a.excerpt|default:"Discover more in this story from our Beauty Journal."|truncatewords:25 }}
+                    </p>
+                    <span class="journal-read">READ THE STORY <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </article>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-journal-richtext display-3" style="color:#c5ad96"></i>
+        <h2 class="h4 mt-3">Beautiful stories are on their way</h2>
+        <p class="text-muted">Our Beauty Journal will be updated soon. Please visit again.</p>
+        <a href="{% url 'catalog:shop' %}" class="btn btn-outline-rose mt-2">Explore the shop</a>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav class="journal-pagination mt-5" aria-label="Beauty Journal pages">
+    <ul class="pagination justify-content-center flex-wrap">
+        {% if page.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page.previous_page_number }}">Previous</a>
+        </li>
+        {% endif %}
+
+        {% for number in page.paginator.page_range %}
+        <li class="page-item {% if page.number == number %}active{% endif %}">
+            <a class="page-link" href="?page={{ number }}">{{ number }}</a>
+        </li>
+        {% endfor %}
+
+        {% if page.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

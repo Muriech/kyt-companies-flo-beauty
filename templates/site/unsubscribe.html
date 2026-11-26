@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Unsubscribe · {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:480px"><h1 class="h4">Unsubscribe</h1><p>Stop emails to <strong>{{ sub.email }}</strong>?</p><form method="post">{% csrf_token %}<button class="btn btn-rose">Yes, unsubscribe</button></form></div>
+
+{% endblock %}

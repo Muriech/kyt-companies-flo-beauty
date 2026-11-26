@@ -1,0 +1,59 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Django
+staticfiles/
+media/
+*.log
+
+# Database files
+*.sqlite3
+*.db
+
+# Backups and private data
+backups/
+security_backup_*/
+*.bak
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Additional local environments and backup files
+tony/
+*.backup
+
+# Old recovery and editing backup files
+*.backup*
+*.bak*
+*.security_backup*
+*.before_*
+*.before-*
+*.pre-*
+*.broken-backup*
+*.damaged
+*.incomplete-*
+**/backup/
+
+# Additional backup filename patterns
+*-backup*
+*.staff-backup

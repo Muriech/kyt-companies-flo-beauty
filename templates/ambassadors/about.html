@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Brand ambassadors · {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:760px"><h1 class="h3 section-title">Become a {{ site.business_name }} ambassador</h1>
+<p>Are you a stylist, makeup artist, salon owner or beauty creator? Share your personal link with your clients and followers, and earn a commission on every order it brings in.</p>
+<ol><li>Create a customer account and apply.</li><li>We review your application and approve you.</li><li>Share your personal link. Orders placed through it are tracked automatically.</li><li>Once an order is delivered and paid, your commission is earned. We pay out to your M-Pesa.</li></ol>
+{% if enabled %}{% if user.is_authenticated %}<a class="btn btn-rose" href="{% url 'ambassadors:apply' %}">Apply now</a>{% else %}<a class="btn btn-rose" href="{% url 'accounts:register' %}?next={% url 'ambassadors:apply' %}">Create account and apply</a> <a class="btn btn-outline-rose" href="{% url 'accounts:login' %}?next={% url 'ambassadors:apply' %}">I have an account</a>{% endif %}{% else %}<div class="alert alert-info">Applications are closed at the moment.</div>{% endif %}</div>
+
+{% endblock %}

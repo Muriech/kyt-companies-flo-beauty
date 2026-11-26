@@ -1,0 +1,4 @@
+<ul class="timeline">{% for s in steps %}<li class="{% if s.done %}done{% endif %}"><strong>{{ s.label }}</strong>{% if s.at %}<br><small class="text-muted">{{ s.at|date:"j M Y, H:i" }}</small>{% endif %}</li>{% endfor %}</ul>
+{% if order.status == 'cancelled' %}<div class="alert alert-secondary">This order was cancelled.</div>{% endif %}
+{% if order.courier_info %}<div class="small"><i class="bi bi-truck"></i> {{ order.courier_info }}</div>{% endif %}
+{% if maps_link %}<a class="small" target="_blank" rel="noopener" href="{{ maps_link }}"><i class="bi bi-geo-alt"></i> View delivery location on Google Maps</a>{% endif %}

@@ -1,0 +1,254 @@
+
+{% load static flo %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard{% endblock %} &middot; {{ site.business_name }}</title>
+    <meta name="robots" content="noindex">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="sidebar" aria-label="Main menu">
+
+    <div class="brand">
+        FLO BEAUTY<br>
+        <small class="opacity-50">
+            {% if is_rider_workspace %}
+                Rider Workspace
+            {% elif user.is_super_admin %}
+                Super Admin
+            {% else %}
+                Staff Workspace
+            {% endif %}
+        </small>
+    </div>
+
+    <div class="sidebar-menu">
+
+        {% if is_rider_workspace %}
+
+            <div class="grp">Deliveries</div>
+
+            <a href="{% url 'dashboard:rider_home' %}">
+                <i class="bi bi-truck"></i> My Deliveries
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'dashboard:home' %}">
+                <i class="bi bi-speedometer2"></i> Overview
+            </a>
+
+            {% if user_perms|has_perm:"orders.view" %}
+                <div class="grp">Sales</div>
+                <a href="{% url 'dashboard:orders' %}">
+                    <i class="bi bi-bag-check"></i> Orders
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"payments.view" %}
+                <a href="{% url 'dashboard:payments' %}">
+                    <i class="bi bi-cash-coin"></i> Payments
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"customers.view" %}
+                <a href="{% url 'dashboard:customers' %}">
+                    <i class="bi bi-people"></i> Customers
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"products.view" or user_perms|has_perm:"inventory.view" %}
+                <div class="grp">Products</div>
+            {% endif %}
+
+            {% if user_perms|has_perm:"products.view" %}
+                <a href="{% url 'dashboard:products' %}">
+                    <i class="bi bi-box"></i> Products
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"categories.manage" %}
+                <a href="{% url 'dashboard:category_list' %}">
+                    <i class="bi bi-tags"></i> Categories
+                </a>
+                <a href="{% url 'dashboard:brand_list' %}">
+                    <i class="bi bi-award"></i> Brands
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"inventory.view" %}
+                <a href="{% url 'dashboard:inventory' %}">
+                    <i class="bi bi-clipboard-data"></i> Stock
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"promotions.manage" or user_perms|has_perm:"reviews.moderate" or user_perms|has_perm:"content.manage" or user_perms|has_perm:"ambassadors.manage" %}
+                <div class="grp">Marketing</div>
+            {% endif %}
+
+            {% if user_perms|has_perm:"promotions.manage" %}
+                <a href="{% url 'dashboard:coupon_list' %}">
+                    <i class="bi bi-ticket-perforated"></i> Coupons
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"reviews.moderate" %}
+                <a href="{% url 'dashboard:reviews' %}">
+                    <i class="bi bi-star"></i> Reviews
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"ambassadors.manage" %}
+                <a href="{% url 'dashboard:ambassadors' %}">
+                    <i class="bi bi-stars"></i> Ambassadors
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"promotions.manage" %}
+                <a href="{% url 'dashboard:subscribers' %}">
+                    <i class="bi bi-envelope-heart"></i> Newsletter
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"content.manage" %}
+                <a href="{% url 'dashboard:banner_list' %}">
+                    <i class="bi bi-images"></i> Homepage banners
+                </a>
+                <a href="{% url 'dashboard:article_list' %}">
+                    <i class="bi bi-journal-richtext"></i> Blog
+                </a>
+                <a href="{% url 'dashboard:page_list' %}">
+                    <i class="bi bi-file-text"></i> Website pages
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"reports.sales" or user_perms|has_perm:"reports.inventory" or user_perms|has_perm:"reports.financial" %}
+                <div class="grp">Reports</div>
+            {% endif %}
+
+            {% if user_perms|has_perm:"reports.sales" %}
+                <a href="{% url 'dashboard:report_sales' %}">
+                    <i class="bi bi-graph-up"></i> Sales
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"reports.inventory" %}
+                <a href="{% url 'dashboard:report_stock' %}">
+                    <i class="bi bi-boxes"></i> Stock value
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"reports.financial" %}
+                <a href="{% url 'dashboard:report_finance' %}">
+                    <i class="bi bi-bank"></i> Money in / out
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"users.view" or user_perms|has_perm:"roles.manage" or user_perms|has_perm:"settings.manage" or user_perms|has_perm:"delivery.configure" or user_perms|has_perm:"audit.view" or user_perms|has_perm:"ai.admin" %}
+                <div class="grp">Admin</div>
+            {% endif %}
+
+            {% if user_perms|has_perm:"users.view" %}
+                <a href="{% url 'dashboard:staff_list' %}">
+                    <i class="bi bi-person-badge"></i> Staff
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"roles.manage" %}
+                <a href="{% url 'dashboard:roles' %}">
+                    <i class="bi bi-shield-check"></i> Roles &amp; permissions
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"delivery.configure" %}
+                <a href="{% url 'dashboard:destination_list' %}">
+                    <i class="bi bi-truck"></i> Delivery destinations &amp; fees
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"settings.manage" %}
+                <a href="{% url 'dashboard:settings' %}">
+                    <i class="bi bi-gear"></i> Business settings
+                </a>
+                <a href="{% url 'dashboard:website_customization' %}">
+                    <i class="bi bi-palette"></i> Website customization
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"audit.view" %}
+                <a href="{% url 'dashboard:audit' %}">
+                    <i class="bi bi-journal-text"></i> Audit log
+                </a>
+            {% endif %}
+
+            {% if user_perms|has_perm:"ai.admin" %}
+                <a href="{% url 'dashboard:assistant' %}">
+                    <i class="bi bi-stars"></i> AI assistant
+                </a>
+            {% endif %}
+
+        {% endif %}
+
+        <div class="grp">Me</div>
+
+        <a href="{% url 'dashboard:change_password' %}">
+            <i class="bi bi-key"></i> My password
+        </a>
+
+        <a href="{% url 'catalog:home' %}" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i> View website
+        </a>
+
+    </div>
+
+    <div class="sidebar-footer">
+        <form method="post" action="{% url 'accounts:staff_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-light w-100">
+                <i class="bi bi-box-arrow-right"></i> Sign out
+            </button>
+        </form>
+    </div>
+
+</nav>
+
+<div class="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <button id="menu-toggle" class="btn btn-outline-secondary d-lg-none" aria-label="Menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="ms-auto small text-muted">{{ user.full_name }}</div>
+    </div>
+
+    {% for m in messages %}
+        <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ m }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+
+</div>
+
+<div id="session-warning" class="d-none position-fixed bottom-0 end-0 m-3 p-3 bg-warning rounded-3 shadow"
+     style="z-index:2000;max-width:320px" role="alert">
+    <strong>You will be signed out soon</strong>
+    <div>Time left: <span id="session-left"></span></div>
+    <button id="stay-btn" class="btn btn-sm btn-dark mt-2">Stay signed in</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

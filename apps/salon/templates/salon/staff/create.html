@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add FLO Salon Staff | KyT COMPANIES</title>
+    <style>
+        :root {
+            --purple: #54216f;
+            --pink: #d94691;
+            --gold: #c9a45c;
+            --background: #f7f5fa;
+            --text: #292332;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .topbar {
+            background: var(--purple);
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand { font-size: 21px; font-weight: bold; }
+        .brand small {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            margin-top: 5px;
+            color: #eadcf1;
+        }
+
+        .topbar a { color: white; }
+
+        .container {
+            width: min(720px, 92%);
+            margin: 40px auto;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #eee8f2;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(50, 20, 70, .04);
+        }
+
+        h1, h2 { color: var(--purple); }
+
+        .intro {
+            color: #756b7d;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .field { margin-bottom: 19px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #44384d;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd4e5;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #ead3e8;
+            border-color: var(--pink);
+        }
+
+        .help {
+            font-size: 12px;
+            color: #756b7d;
+            margin-top: 6px;
+        }
+
+        .error {
+            color: #b42318;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 8px;
+            border: 0;
+            background: var(--pink);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .secondary {
+            background: var(--purple);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .notice {
+            padding: 18px;
+            background: #f5eff9;
+            border-left: 4px solid var(--gold);
+            border-radius: 8px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .success {
+            padding: 20px;
+            background: #e7f7ed;
+            border: 1px solid #b8e4c5;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .password {
+            display: block;
+            padding: 15px;
+            background: white;
+            border: 1px dashed var(--purple);
+            border-radius: 8px;
+            margin: 12px 0;
+            font-family: monospace;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #83798a;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        FLO SALON
+        <small>Powered by KyT COMPANIES</small>
+    </div>
+
+    <div>
+        <a href="{% url 'salon:staff_list' %}">Staff Directory</a>
+        &nbsp; | &nbsp;
+        <form method="post" action="{% url 'accounts:staff_logout' %}" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" style="background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer;">
+        Sign out
+    </button>
+</form>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+
+        {% if created_user %}
+
+            <h1>Staff Account Created</h1>
+
+            <p>
+                The FLO Salon staff account for
+                <strong>{{ created_user.full_name }}</strong>
+                has been created successfully.
+            </p>
+
+            <div class="success">
+                <h2>Temporary Login Details</h2>
+
+                <p><strong>Email:</strong> {{ created_user.email }}</p>
+
+                <p><strong>Temporary password:</strong></p>
+
+                <span class="password" id="temporaryPassword">{{ temporary_password }}</span>
+
+                <button
+                    class="button secondary"
+                    type="button"
+                    onclick="copyPassword()"
+                >
+                    Copy Temporary Password
+                </button>
+
+                <p class="help">
+                    Provide these credentials securely to the staff member.
+                    This temporary password is displayed only on this page.
+                </p>
+            </div>
+
+            <div class="notice">
+                The staff member must change their password after their first
+                successful login. Their access is restricted to the FLO Salon
+                workspace and permissions assigned to their salon role.
+            </div>
+
+            <div class="actions">
+                <a class="button" href="{% url 'salon:staff_create' %}">
+                    Add Another Staff Member
+                </a>
+
+                <a class="button secondary" href="{% url 'salon:staff_list' %}">
+                    View Staff Directory
+                </a>
+            </div>
+
+        {% else %}
+
+            <h1>Add FLO Salon Staff</h1>
+
+            <p class="intro">
+                Create a staff account using the existing KyT COMPANIES
+                staff authentication system. Assign the appropriate FLO Salon
+                role to control access to salon operations.
+            </p>
+
+            <div class="notice">
+                Staff accounts are created by the authorized KyT COMPANIES
+                Super Admin. Existing customer accounts cannot be converted
+                through this form.
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="help">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                        <div class="error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="actions">
+                    <button class="button" type="submit">
+                        Create Staff Account
+                    </button>
+
+                    <a class="button secondary"
+                       href="{% url 'salon:staff_list' %}">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    FLO Salon – Powered by KyT COMPANIES
+</footer>
+
+<script>
+function copyPassword() {
+    const password = document.getElementById("temporaryPassword").textContent;
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(password).then(() => {
+            alert("Temporary password copied.");
+        });
+    } else {
+        const field = document.createElement("textarea");
+        field.value = password;
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand("copy");
+        field.remove();
+        alert("Temporary password copied.");
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete FLO Salon Gallery Photo</title>
+<style>
+    .gallery-delete-page {
+        max-width: 650px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    .gallery-delete-card {
+        background: white;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, .1);
+        text-align: center;
+    }
+
+    .gallery-delete-header {
+        background: linear-gradient(135deg, #54216f, #9b477d);
+        color: white;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .gallery-delete-preview {
+        max-width: 260px;
+        max-height: 220px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin: 15px auto;
+    }
+
+    .gallery-delete-button {
+        background: #c0392b;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .gallery-cancel-button {
+        display: inline-block;
+        background: #eee;
+        color: #333;
+        padding: 12px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-left: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="gallery-delete-page">
+
+    <div class="gallery-delete-header">
+        <h1>FLO Salon</h1>
+        <h2>Delete Gallery Photo</h2>
+        <small>Powered by KyT COMPANIES</small>
+    </div>
+
+    <div class="gallery-delete-card">
+
+        <h2>Are you sure?</h2>
+
+        <p>
+            You are about to permanently delete this gallery photo.
+        </p>
+
+        {% if gallery_image.image %}
+        <img src="{{ gallery_image.image.url }}" class="gallery-delete-preview" alt="Gallery photo to delete">
+        {% endif %}
+
+        {% if gallery_image.caption %}
+        <p><strong>{{ gallery_image.caption }}</strong></p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="gallery-delete-button">
+                Yes, Delete Photo
+            </button>
+
+            <a href="{% url 'salon:gallery_list' %}" class="gallery-cancel-button">
+                Cancel
+            </a>
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

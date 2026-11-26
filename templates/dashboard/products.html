@@ -1,0 +1,80 @@
+
+{% extends "dashboard/base.html" %}{% load flo %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+  <h1 class="h4">Products</h1>
+  {% if user_perms|has_perm:"products.create" %}
+    <a class="btn btn-rose" href="{% url 'dashboard:product_create' %}">
+      <i class="bi bi-plus-lg"></i> Add product
+    </a>
+  {% endif %}
+</div>
+
+<form class="d-flex gap-2 mb-3">
+  <input name="q" value="{{ q }}" class="form-control" placeholder="Search by name or SKU">
+  <button class="btn btn-outline-secondary">Search</button>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Product</th>
+        <th>SKU</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in page %}
+      <tr>
+        <td style="width:56px">
+          {% if p.image_url %}
+            <img src="{{ p.image_url }}" width="44" height="44" class="rounded" style="object-fit:cover" alt="{{ p.name }}">
+          {% elif p.image %}
+            <img src="{% if p.optimized_image %}{{ p.optimized_image.url }}{% else %}{{ p.image.url }}{% endif %}" width="44" height="44" class="rounded" style="object-fit:cover" alt="{{ p.name }}">
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'dashboard:product_edit' p.pk %}">{{ p.name }}</a>
+          <div class="help">{{ p.category.name }}</div>
+        </td>
+        <td>{{ p.sku }}</td>
+        <td>
+          {{ p.retail_price|kes }}
+          {% if p.wholesale_price %}
+            <div class="help">WS {{ p.wholesale_price|kes }}</div>
+          {% endif %}
+        </td>
+        <td>{{ p.total_stock|default:0 }}</td>
+        <td>
+          {% if p.is_active %}
+            <span class="badge bg-success">Visible</span>
+          {% else %}
+            <span class="badge bg-secondary">Hidden</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-muted p-4">No products yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-3">
+  {% if page.has_previous %}
+    <a class="btn btn-sm btn-outline-secondary" href="?q={{ q }}&page={{ page.previous_page_number }}">Previous</a>
+  {% endif %}
+  <span class="small text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a class="btn btn-sm btn-outline-secondary" href="?q={{ q }}&page={{ page.next_page_number }}">Next</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Brands · {{ site.business_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 section-title mb-3">Shop by brand</h1><div class="row g-3">{% for b in brands %}<div class="col-6 col-md-3"><a class="text-decoration-none" href="{% url 'catalog:brand' b.slug %}"><div class="bg-white rounded-4 p-3 text-center h-100">{% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" style="max-height:70px;max-width:100%">{% else %}<div class="fs-1 text-rose"><i class="bi bi-award"></i></div>{% endif %}<div class="fw-semibold text-dark mt-2">{{ b.name }}</div><div class="small text-muted">{{ b.n }} product{{ b.n|pluralize }}</div></div></a></div>{% empty %}<p class="text-muted">No brands yet.</p>{% endfor %}</div>
+
+{% endblock %}

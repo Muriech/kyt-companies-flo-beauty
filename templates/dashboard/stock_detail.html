@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Stock{% endblock %}
+{% block content %}
+<h1 class="h4">{{ v }} <small class="text-muted">{{ v.sku }}</small></h1><p class="fs-4">In stock: <strong>{{ v.stock_qty }}</strong></p>
+<div class="row g-3"><div class="col-lg-4">{% if form %}<form method="post" class="bg-white rounded-3 p-3">{% csrf_token %}<h2 class="h6">Add or correct stock</h2>{% include "site/_form.html" %}<button class="btn btn-rose">Update stock</button></form>{% endif %}</div>
+<div class="col-lg-8"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>When</th><th>Type</th><th>Change</th><th>Balance</th><th>Reference / note</th><th>By</th></tr></thead><tbody>{% for m in movements %}<tr><td>{{ m.created_at|date:"j M H:i" }}</td><td>{{ m.get_kind_display }}</td><td class="{% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity }}</td><td>{{ m.balance_after }}</td><td>{{ m.reference }} {{ m.note }}</td><td>{{ m.user.full_name|default:"system" }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+
+{% endblock %}

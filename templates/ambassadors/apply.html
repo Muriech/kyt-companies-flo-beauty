@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Apply · {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:560px"><h1 class="h4 section-title">Ambassador application</h1><form method="post" novalidate>{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose">Submit application</button></form></div>
+
+{% endblock %}

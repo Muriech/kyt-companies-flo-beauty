@@ -1,0 +1,30 @@
+{% extends "site/base.html" %}{% load flo %}
+{% block title %}Your cart · {{ site.business_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 section-title mb-3">Your cart</h1>
+{% if not lines %}<div class="bg-white rounded-4 p-5 text-center"><i class="bi bi-bag fs-1 text-muted"></i><p class="mt-2">Your cart is empty.</p><a class="btn btn-rose" href="{% url 'catalog:shop' %}">Start shopping</a></div>
+{% else %}
+<div class="row g-4"><div class="col-lg-8">
+{% for l in lines %}<div class="bg-white rounded-4 p-3 mb-2"><div class="d-flex gap-3">
+  {% if l.variant.product.image %}<img src="{% if l.variant.product.optimized_image %}{{ l.variant.product.optimized_image.url }}{% else %}{{ l.variant.product.image.url }}{% endif %}" width="80" height="80" class="rounded-3" style="object-fit:cover" alt="">{% endif %}
+  <div class="flex-grow-1"><a class="fw-semibold text-decoration-none text-dark" href="{{ l.variant.product.get_absolute_url }}">{{ l.variant }}</a>
+    <div class="small">{{ l.unit|kes }} each {% if l.is_wholesale %}<span class="badge badge-ws">Wholesale price</span>{% elif l.variant.base_wholesale %}<span class="small text-muted">· wholesale from {{ l.variant.product.min_wholesale_qty }} units</span>{% endif %}</div>
+    {% if l.problem %}<div class="text-danger small fw-semibold">{{ l.problem }}. Please reduce the quantity or remove it.</div>{% endif %}
+    <div class="d-flex gap-2 mt-2 align-items-center">
+      <form method="post" action="{% url 'orders:cart_update' %}" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="variant_id" value="{{ l.variant.pk }}"><label class="visually-hidden" for="q{{ l.variant.pk }}">Quantity</label><input id="q{{ l.variant.pk }}" type="number" min="1" name="qty" value="{{ l.qty }}" class="form-control form-control-sm" style="width:80px"><button class="btn btn-sm btn-outline-secondary">Update</button></form>
+      <form method="post" action="{% url 'orders:cart_remove' %}">{% csrf_token %}<input type="hidden" name="variant_id" value="{{ l.variant.pk }}"><button class="btn btn-sm btn-link text-danger">Remove</button></form></div></div>
+  <div class="fw-bold">{{ l.total|kes }}</div></div></div>{% endfor %}
+<form method="post" action="{% url 'orders:cart_clear' %}">{% csrf_token %}<button class="btn btn-sm btn-link text-muted">Clear cart</button></form></div>
+<div class="col-lg-4"><div class="bg-white rounded-4 p-3">
+  <h2 class="h6">Coupon</h2>
+  {% if coupon_code and s.coupon %}<div class="d-flex justify-content-between align-items-center"><span class="badge bg-success">{{ coupon_code }} applied</span><form method="post" action="{% url 'orders:coupon_remove' %}">{% csrf_token %}<button class="btn btn-sm btn-link">Remove</button></form></div>
+  {% else %}<form method="post" action="{% url 'orders:coupon_apply' %}" class="d-flex gap-1">{% csrf_token %}<input name="code" class="form-control" placeholder="Enter code" aria-label="Coupon code"><button class="btn btn-outline-rose">Apply</button></form>{% endif %}
+  <hr><div class="d-flex justify-content-between"><span>Subtotal</span><span>{{ s.subtotal|kes }}</span></div>
+  {% if s.discount %}<div class="d-flex justify-content-between text-success"><span>Discount</span><span>-{{ s.discount|kes }}</span></div>{% endif %}
+  {% if s.tax %}<div class="d-flex justify-content-between"><span>Tax</span><span>{{ s.tax|kes }}</span></div>{% endif %}
+  <div class="small text-muted mt-1">Delivery is calculated at checkout (free in Nairobi and for shop collection).</div>
+  <hr><div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>{{ s.total|kes }}</span></div>
+  {% if s.has_problem %}<button class="btn btn-secondary w-100 mt-3" disabled>Fix stock problems to continue</button>{% else %}<a class="btn btn-rose w-100 mt-3" href="{% url 'orders:checkout' %}">Checkout</a>{% endif %}
+  {% if not user.is_authenticated %}<div class="small text-center mt-2"><a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}">Log in</a> or continue as a guest.</div>{% endif %}
+</div></div></div>{% endif %}
+{% endblock %}

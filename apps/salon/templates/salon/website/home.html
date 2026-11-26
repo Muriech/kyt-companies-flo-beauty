@@ -1,0 +1,392 @@
+﻿{% extends "salon/website/base.html" %}
+
+{% block title %}{{ salon.name }} | Beauty & Hair Services{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">Beauty &amp; Style &amp; Confidence</div>
+
+        <h1>{{ salon.tagline|default:"Your beauty, our passion." }}</h1>
+
+        <p>
+            {{ salon.description|default:"Welcome to FLO Salon. Discover our services, styles and latest beauty
+            updates." }}
+        </p>
+
+        <a class="btn" href="#services">Explore Our Services</a>
+
+        {% if salon.whatsapp_number %}
+        <a class="btn btn-outline" href="{% url 'salon:whatsapp_redirect' %}">
+            Book on WhatsApp
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<main class="container">
+
+    <!-- SERVICES -->
+    <section class="section" id="services">
+
+        <div class="section-heading">
+            <span class="eyebrow">What we offer</span>
+            <h2>Our Beauty Services</h2>
+            <p>Explore the services available at {{ salon.name }}.</p>
+        </div>
+
+        {% if services %}
+        <div class="grid">
+
+            {% for service in services %}
+            <article class="card">
+
+                {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                {% endif %}
+
+                <div class="card-content">
+
+                    <span class="tag">{{ service.get_category_display }}</span>
+
+                    <h3>{{ service.name }}</h3>
+
+                    <p class="muted">
+                        {{ service.description|truncatewords:24 }}
+                    </p>
+
+                    <p class="price">
+                        From KSh {{ service.price_from|floatformat:2 }}
+                    </p>
+
+                    {% if service.duration_minutes %}
+                    <small class="muted">
+                        {{ service.duration_minutes }} minutes
+                    </small>
+                    {% endif %}
+
+                    <!-- SERVICE WHATSAPP BOOKING BUTTON -->
+                    {% if salon.whatsapp_number %}
+                    <div style="margin-top: 14px;">
+
+                        <a href="{% url 'salon:whatsapp_redirect' %}?type=service&amp;id={{ service.id }}"
+                            aria-label="Book {{ service.name }} on WhatsApp" style="
+                               display: inline-flex;
+                               align-items: center;
+                               justify-content: center;
+                               gap: 7px;
+                               padding: 8px 13px;
+                               border: 1px solid #25D366;
+                               border-radius: 20px;
+                               color: #128C45;
+                               background: #ffffff;
+                               text-decoration: none;
+                               font-size: 13px;
+                               font-weight: 600;
+                               transition: background 0.2s ease;
+                           ">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="currentColor" aria-hidden="true">
+
+                                <path
+                                    d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.47 0 .12 5.35.12 11.93c0 2.1.55 4.15 1.6 5.96L.02 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.47-8.42ZM12.06 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.98.99-3.63-.24-.37a9.85 9.85 0 1 1 8.37 4.61Zm5.41-7.38c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.46-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.5 1.69.64.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" />
+                            </svg>
+
+                            Book on WhatsApp
+
+                        </a>
+
+                    </div>
+                    {% endif %}
+                    <!-- END SERVICE WHATSAPP BUTTON -->
+
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="empty">
+            Our services will be listed here soon.
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- PROMOTIONS -->
+    {% if promotions %}
+    <section class="section promotion">
+
+        <div class="section-heading">
+            <span class="eyebrow">Special offers</span>
+            <h2>Current Promotions</h2>
+        </div>
+
+        <div class="grid">
+
+            {% for promotion in promotions %}
+            <article class="card">
+
+                {% if promotion.image %}
+                <img src="{{ promotion.image.url }}" alt="{{ promotion.title }}">
+                {% endif %}
+
+                <div class="card-content">
+
+                    <h3>{{ promotion.title }}</h3>
+
+                    <p class="muted">
+                        {{ promotion.description }}
+                    </p>
+
+                    <p class="price">
+                        {% if promotion.discount_type == "percent" %}
+                        {{ promotion.discount_value|floatformat:0 }}% OFF
+                        {% else %}
+                        KSh {{ promotion.discount_value|floatformat:2 }} OFF
+                        {% endif %}
+                    </p>
+
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- HAIRSTYLES -->
+    <section class="section">
+
+        <div class="section-heading">
+            <span class="eyebrow">Style inspiration</span>
+            <h2>Featured Hairstyles</h2>
+        </div>
+
+        {% if hairstyles %}
+        <div class="grid">
+
+            {% for hairstyle in hairstyles %}
+            <article class="card">
+
+                {% if hairstyle.image %}
+                <img src="{{ hairstyle.image.url }}" alt="{{ hairstyle.name }}">
+                {% endif %}
+
+                <div class="card-content">
+
+                    <h3>{{ hairstyle.name }}</h3>
+
+                    <p class="muted">
+                        {{ hairstyle.description|truncatewords:20 }}
+                    </p>
+
+                    {% if hairstyle.price %}
+                    <p class="price">
+                        KSh {{ hairstyle.price|floatformat:2 }}
+                    </p>
+                    {% endif %}
+
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="empty">
+            Hairstyle inspiration will appear here soon.
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- GALLERY -->
+    <section class="section" id="gallery">
+
+        <div class="section-heading">
+            <span class="eyebrow">Our work</span>
+            <h2>Salon Gallery</h2>
+        </div>
+
+        {% if gallery %}
+        <div class="grid">
+
+            {% for item in gallery %}
+            <article class="card">
+
+                <img src="{{ item.image.url }}" alt="{{ item.caption|default:'FLO Salon gallery' }}">
+
+                {% if item.caption %}
+                <div class="card-content">
+                    <p>{{ item.caption }}</p>
+                </div>
+                {% endif %}
+
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="empty">
+            Our gallery will be updated with salon work soon.
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- CUSTOMER REVIEWS -->
+    {% if reviews %}
+    <section class="section">
+
+        <div class="section-heading">
+            <span class="eyebrow">Customer experiences</span>
+            <h2>What Our Customers Say</h2>
+        </div>
+
+        <div class="grid">
+
+            {% for review in reviews %}
+            <article class="card">
+
+                <div class="card-content">
+
+                    <p class="price">
+                        {% for star in "12345" %}
+                        {% if forloop.counter <= review.rating %} â˜… {% else %} â˜† {% endif %} {% endfor %} </p>
+
+                            <p>{{ review.comment }}</p>
+
+                            <strong>{{ review.customer_name }}</strong>
+
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- PUBLIC CUSTOMER REVIEW FORM -->
+    <section class="section" id="write-review">
+        <div class="section-heading">
+            <span class="eyebrow">Share your experience</span>
+            <h2>Leave Us a Review</h2>
+            <p>We would love to hear about your experience at FLO Salon.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-content">
+                <form method="post" action="{% url 'salon:website_home' %}">
+                    {% csrf_token %}
+
+                    {% if review_form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ review_form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label for="{{ review_form.customer_name.id_for_label }}">Your name</label>
+                        {{ review_form.customer_name }}
+                        {{ review_form.customer_name.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ review_form.email.id_for_label }}">Email address (optional)</label>
+                        {{ review_form.email }}
+                        {{ review_form.email.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ review_form.rating.id_for_label }}">Your rating (1 to 5 stars)</label>
+                        {{ review_form.rating }}
+                        {{ review_form.rating.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ review_form.comment.id_for_label }}">Your review</label>
+                        {{ review_form.comment }}
+                        {{ review_form.comment.errors }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Submit Review
+                    </button>
+
+                    <p class="form-help">
+                        Your review will be checked by our team before it appears publicly.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- END PUBLIC CUSTOMER REVIEW FORM -->
+    <!-- BEAUTY ARTICLES -->
+    <section class="section">
+
+        <div class="section-heading">
+            <span class="eyebrow">From FLO Salon</span>
+            <h2>Beauty Tips &amp; Updates</h2>
+            <p>
+                Read our latest beauty articles, announcements and promotions.
+            </p>
+        </div>
+
+        {% if posts %}
+        <div class="grid">
+
+            {% for post in posts %}
+            <article class="card">
+
+                {% if post.cover_image %}
+                <img class="article-image" src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+                {% endif %}
+
+                <div class="card-content">
+
+                    <span class="tag">
+                        {{ post.get_category_display }}
+                    </span>
+
+                    <h3>{{ post.title }}</h3>
+
+                    <p class="muted">
+                        {{ post.excerpt|default:post.body|truncatewords:22 }}
+                    </p>
+
+                    <a class="btn" href="{% url 'salon:website_post_detail' post.slug %}">
+                        Read Article
+                    </a>
+
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+
+        <p>
+            <a class="btn" href="{% url 'salon:website_posts' %}">
+                View All Articles
+            </a>
+        </p>
+
+        {% else %}
+        <div class="empty">
+            Our beauty articles and updates will appear here soon.
+        </div>
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}

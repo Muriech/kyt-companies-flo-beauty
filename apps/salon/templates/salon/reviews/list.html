@@ -1,0 +1,345 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Reviews | FLO Salon</title>
+
+    <style>
+        :root {
+            --purple: #54216f;
+            --pink: #d94691;
+            --gold: #c9a45c;
+            --background: #f7f5fa;
+            --text: #292332;
+            --muted: #756b7d;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .topbar {
+            background: var(--purple);
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .topbar h2 {
+            margin: 0;
+        }
+
+        .topbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            margin: 35px auto;
+        }
+
+        .heading h1 {
+            color: var(--purple);
+        }
+
+        .heading p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat,
+        .review {
+            background: white;
+            border: 1px solid #eee8f2;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(50, 20, 70, .04);
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--purple);
+            font-size: 28px;
+            margin-top: 10px;
+        }
+
+        .filters {
+            margin: 25px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            background: var(--purple);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .button:hover {
+            background: var(--pink);
+        }
+
+        .button.approve {
+            background: #23834b;
+        }
+
+        .button.hide {
+            background: #8a5267;
+        }
+
+        .button.pending {
+            background: #9a701c;
+        }
+
+        .review {
+            margin-bottom: 18px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .review h3 {
+            color: var(--purple);
+            margin: 0 0 8px;
+        }
+
+        .rating {
+            color: #c28a17;
+            font-size: 19px;
+            letter-spacing: 2px;
+        }
+
+        .review p {
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.pending {
+            background: #fff0ce;
+            color: #815a00;
+        }
+
+        .status.published {
+            background: #dff5e6;
+            color: #176b37;
+        }
+
+        .status.hidden {
+            background: #f3e3eb;
+            color: #813b5c;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+            color: var(--muted);
+        }
+
+        .messages {
+            margin: 15px 0;
+        }
+
+        .message {
+            background: #e8f7ed;
+            color: #176b37;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+        }
+
+        @media(max-width:600px) {
+            .container {
+                margin-top: 22px;
+            }
+
+            .review {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <h2>FLO SALON — Customer Reviews</h2>
+        <a href="{% url 'salon:dashboard' %}">← Back to Dashboard</a>
+    </header>
+
+    <main class="container">
+
+        <section class="heading">
+            <h1>Customer Reviews Management</h1>
+            <p>
+                Review customer feedback, approve reviews for publication,
+                and hide reviews that should not appear on your website.
+            </p>
+        </section>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="stats">
+            <div class="stat">
+                <span>Pending Reviews</span>
+                <strong>{{ pending_count }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Published Reviews</span>
+                <strong>{{ published_count }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Hidden Reviews</span>
+                <strong>{{ hidden_count }}</strong>
+            </div>
+        </section>
+
+        <nav class="filters">
+            <a class="button" href="{% url 'salon:review_list' %}">All Reviews</a>
+            <a class="button" href="{% url 'salon:review_list' %}?status=pending">Pending</a>
+            <a class="button" href="{% url 'salon:review_list' %}?status=published">Published</a>
+            <a class="button" href="{% url 'salon:review_list' %}?status=hidden">Hidden</a>
+        </nav>
+
+        {% for review in reviews %}
+
+        <article class="review">
+
+            <div class="review-header">
+                <div>
+                    <h3>{{ review.customer_name }}</h3>
+                    <div class="rating" aria-label="{{ review.rating }} out of 5 stars">
+                        {% for star in "12345" %}
+                        {% if forloop.counter <= review.rating %} ★ {% else %} ☆ {% endif %} {% endfor %} </div>
+                    </div>
+
+                    <span class="status {{ review.status }}">
+                        {{ review.get_status_display }}
+                    </span>
+                </div>
+
+                <p>{{ review.comment|linebreaksbr }}</p>
+
+                <div class="meta">
+                    {% if review.email %}
+                    Email: {{ review.email }} |
+                    {% endif %}
+                    Submitted: {{ review.created_at|date:"d M Y, H:i" }}
+                </div>
+
+                <div class="actions">
+
+                    {% if review.status != "published" %}
+                    <form method="post" action="{% url 'salon:review_update_status' review.id 'published' %}">
+                        {% csrf_token %}
+                        <button class="button approve" type="submit">
+                            Approve & Publish
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if review.status != "hidden" %}
+                    <form method="post" action="{% url 'salon:review_update_status' review.id 'hidden' %}">
+                        {% csrf_token %}
+                        <button class="button hide" type="submit">
+                            Hide Review
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if review.status != "pending" %}
+                    <form method="post" action="{% url 'salon:review_update_status' review.id 'pending' %}">
+                        {% csrf_token %}
+                        <button class="button pending" type="submit">
+                            Return to Pending
+                        </button>
+                    </form>
+                    {% endif %}
+
+                </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty">
+            <h3>No reviews found</h3>
+            <p>There are no customer reviews in this category yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+
+</html>

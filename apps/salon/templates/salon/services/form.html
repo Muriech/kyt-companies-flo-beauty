@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | FLO Salon</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f8f5fa;
+            color: #302238;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #48204f, #9b477d);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 5px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(50, 20, 60, .06);
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input:not([type="checkbox"]),
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d9cedd;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #8b4c91;
+        }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0;
+        }
+
+        .checkbox-field label {
+            margin: 0;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .help {
+            display: block;
+            color: #766b7c;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        .error {
+            color: #b32626;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        .non-field-errors {
+            color: #b32626;
+            background: #fff0f0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .current-image {
+            max-width: 180px;
+            display: block;
+            margin: 10px 0;
+            border-radius: 9px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #71356f;
+            color: white;
+        }
+
+        .secondary {
+            background: #eee7f0;
+            color: #48204f;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #877b8c;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header class="header">
+            <h1>FLO Salon</h1>
+            <p>{{ page_title }}</p>
+            <p>Powered by KyT COMPANIES</p>
+        </header>
+
+        <div class="card">
+
+            <h2>{{ page_title }}</h2>
+            <p>Enter the service information below.</p>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="non-field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                {% if field.name == "is_active" or field.name == "is_featured" %}
+                <div class="checkbox-field">
+                    {{ field }}
+                    {{ field.label_tag }}
+                </div>
+                {% else %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <small class="help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                    <div class="error">{{ error }}</div>
+                    {% endfor %}
+
+                    {% if field.name == "image" and service and service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.name }}" class="current-image">
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+
+                <div class="actions">
+                    <button type="submit" class="btn primary">
+                        {{ button_text }}
+                    </button>
+
+                    <a href="{% url 'salon:service_list' %}" class="btn secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <footer>
+            FLO Salon · Powered by KyT COMPANIES
+        </footer>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Payments & receipts · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="row g-4"><div class="col-md-3">{% include "customers/_nav.html" %}</div><div class="col-md-9"><div class="bg-white rounded-4 p-3 p-md-4"><h1 class="h4 section-title mb-3">Payments & receipts</h1>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Order</th><th>Type</th><th>Reference</th><th class="text-end">Amount</th><th></th></tr></thead><tbody>
+{% for e in entries %}<tr><td>{{ e.created_at|date:"j M Y H:i" }}</td><td>{{ e.order.number }}</td><td>{{ e.get_entry_type_display }}</td><td>{{ e.reference }}</td><td class="text-end">{{ e.amount|kes }}</td><td><a href="{% url 'orders:receipt' e.order.number %}">Receipt</a></td></tr>{% empty %}<tr><td colspan="6" class="text-muted">No payments yet.</td></tr>{% endfor %}</tbody></table></div>
+
+</div></div></div>{% endblock %}

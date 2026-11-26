@@ -1,0 +1,149 @@
+
+{% extends "site/base.html" %}
+{% load flo %}
+
+{% block title %}Review order · {{ site.business_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 section-title mb-3">
+    Review your order
+    <small class="text-muted fs-6">Step 2 of 2</small>
+</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="bg-white rounded-4 p-3 p-md-4">
+            <h2 class="h6">Contact</h2>
+            <p>
+                {{ info.name }}<br>
+                {{ info.phone }}
+                {% if info.email %}
+                    <br>{{ info.email }}
+                {% endif %}
+            </p>
+
+            <h2 class="h6">
+                {% if info.delivery_method == 'collection' %}
+                    Collection
+                {% else %}
+                    Delivery
+                {% endif %}
+            </h2>
+
+            {% if info.delivery_method == 'collection' %}
+                <p>Collect from: {{ site.address }}</p>
+            {% else %}
+                <p>
+                    {{ info.address }}
+                    {% if info.estate %}, {{ info.estate }}{% endif %}
+                    <br>{{ info.town }}, {{ info.county }}
+                    {% if info.notes %}
+                        <br><em>{{ info.notes }}</em>
+                    {% endif %}
+                </p>
+            {% endif %}
+
+            {% if quote_error %}
+                <div class="alert alert-warning">{{ quote_error }}</div>
+            {% endif %}
+
+            <a href="{% url 'orders:checkout' %}"
+               class="btn btn-sm btn-outline-secondary">
+                Edit details
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="bg-white rounded-4 p-3">
+            <h2 class="h6">Order summary</h2>
+
+            {% for l in lines %}
+                <div class="d-flex justify-content-between small py-1">
+                    <span>
+                        {{ l.qty }} × {{ l.variant }}
+                        {% if l.is_wholesale %}
+                            <span class="badge badge-ws">wholesale</span>
+                        {% endif %}
+                    </span>
+                    <span>{{ l.total|kes }}</span>
+                </div>
+            {% endfor %}
+
+            <hr>
+
+            <div class="d-flex justify-content-between">
+                <span>Subtotal</span>
+                <span>{{ s.subtotal|kes }}</span>
+            </div>
+
+            {% if s.discount %}
+                <div class="d-flex justify-content-between text-success">
+                    <span>Discount</span>
+                    <span>-{{ s.discount|kes }}</span>
+                </div>
+            {% endif %}
+
+            {% if s.tax %}
+                <div class="d-flex justify-content-between">
+                    <span>Tax</span>
+                    <span>{{ s.tax|kes }}</span>
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between">
+                <span>
+                    {% if info.delivery_method == 'collection' %}
+                        Collection
+                    {% else %}
+                        Delivery
+                        {% if quote and quote.destination %}
+                            <small class="text-muted">
+                                ({{ quote.destination.name }})
+                            </small>
+                        {% endif %}
+                    {% endif %}
+                </span>
+
+                <span>
+                    {% if quote %}
+                        {% if quote.fee == 0 %}
+                            FREE
+                        {% else %}
+                            {{ quote.fee|kes }}
+                        {% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </span>
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between fw-bold fs-5">
+                <span>Total</span>
+                <span>{{ s.total|kes }}</span>
+            </div>
+
+            <div class="small text-muted">
+                Payment:
+                {% if payment_method == 'cod' %}
+                    Pay on delivery / at shop
+                {% else %}
+                    M-Pesa (next step)
+                {% endif %}
+            </div>
+
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                <button
+                    class="btn btn-rose btn-lg w-100"
+                    {% if not quote %}disabled{% endif %}
+                    onclick="this.form.submit(); this.disabled=true;">
+                    Place order
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

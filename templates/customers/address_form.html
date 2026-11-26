@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Address · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="row g-4"><div class="col-md-3">{% include "customers/_nav.html" %}</div><div class="col-md-9"><div class="bg-white rounded-4 p-3 p-md-4"><h1 class="h4 section-title mb-3">Address</h1>
+<form method="post" novalidate>{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose">Save address</button> <a class="btn btn-link" href="{% url 'customers:addresses' %}">Cancel</a></form>
+
+</div></div></div>{% endblock %}

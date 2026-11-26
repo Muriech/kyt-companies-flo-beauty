@@ -1,0 +1,72 @@
+
+{% extends "dashboard/base.html" %}
+{% load flo %}
+
+{% block title %}{{ c.title }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4">{{ c.title }}</h1>
+
+    {% if c.can_add %}
+    <a class="btn btn-rose" href="{% url 'dashboard:'|add:c.key|add:'_new' %}">
+        <i class="bi bi-plus-lg"></i> Add
+    </a>
+    {% endif %}
+</div>
+
+{% if c.hint %}
+<p class="help">{{ c.hint }}</p>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                {% for h in headers %}
+                <th>{{ h }}</th>
+                {% endfor %}
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for obj, vals in rows %}
+            <tr>
+                {% for v in vals %}
+                <td>{{ v }}</td>
+                {% endfor %}
+
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="{% url 'dashboard:'|add:c.key|add:'_edit' obj.pk %}">
+                        Edit
+                    </a>
+
+                    {% if c.can_delete %}
+                    <form class="d-inline"
+                          method="post"
+                          action="{% url 'dashboard:'|add:c.key|add:'_delete' obj.pk %}"
+                          onsubmit="return confirm('Are you sure you want to delete this record?')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            Delete
+                        </button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="{{ headers|length|add:1 }}" class="p-4 text-muted">
+                    Nothing here yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

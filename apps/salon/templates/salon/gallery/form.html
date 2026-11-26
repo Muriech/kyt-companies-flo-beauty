@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLO Salon Gallery Photo Form</title>
+<style>
+    .gallery-form-page {
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .gallery-form-header {
+        background: linear-gradient(135deg, #54216f, #9b477d);
+        color: white;
+        padding: 25px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .gallery-form-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, .09);
+    }
+
+    .gallery-field {
+        margin-bottom: 20px;
+    }
+
+    .gallery-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .gallery-field input:not([type="checkbox"]),
+    .gallery-field select,
+    .gallery-field textarea {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        box-sizing: border-box;
+    }
+
+    .gallery-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .gallery-submit {
+        background: #54216f;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .gallery-back {
+        display: inline-block;
+        margin-left: 12px;
+        color: #54216f;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .gallery-preview {
+        max-width: 220px;
+        display: block;
+        margin-top: 10px;
+        border-radius: 9px;
+    }
+
+    .gallery-error {
+        color: #c0392b;
+        font-size: 13px;
+    }
+</style>
+</head>
+<body>
+
+<div class="gallery-form-page">
+
+    <div class="gallery-form-header">
+        <h1>FLO Salon</h1>
+        <h2>{{ page_title }}</h2>
+        <p>Manage your salon gallery photos.</p>
+        <small>Powered by KyT COMPANIES</small>
+    </div>
+
+    <div class="gallery-form-card">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="gallery-error">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="gallery-field">
+
+                {% if field.name == "is_active" %}
+                <div class="gallery-checkbox">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                </div>
+                {% else %}
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% endif %}
+
+                {% if field.help_text %}
+                <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                <div class="gallery-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+            {% if gallery_image and gallery_image.image %}
+            <div class="gallery-field">
+                <strong>Current Photo</strong>
+                <img src="{{ gallery_image.image.url }}" class="gallery-preview" alt="Current gallery photo">
+            </div>
+            {% endif %}
+
+            <button type="submit" class="gallery-submit">
+                {{ button_text }}
+            </button>
+
+            <a href="{% url 'salon:gallery_list' %}" class="gallery-back">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

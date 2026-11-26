@@ -1,0 +1,27 @@
+{% extends "salon/website/base.html" %}
+{% block title %}{{ post.title }} | {{ salon.name }}{% endblock %}
+{% block content %}
+<main class="container section">
+    <p><a href="{% url 'salon:website_posts' %}">&larr; Back to Articles</a></p>
+    <article style="max-width:850px;margin:25px auto;">
+        <span class="tag">{{ post.get_category_display }}</span>
+        <h1 style="font-size:clamp(32px,5vw,48px);">{{ post.title }}</h1>
+        <p class="muted">
+            {% if post.published_at %}{{ post.published_at|date:"d F Y, H:i" }}{% else %}Not yet published{% endif %}
+            &nbsp; | &nbsp; {{ salon.name }}
+        </p>
+        {% if post.cover_image %}
+        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}"
+             style="width:100%;max-height:480px;object-fit:cover;border-radius:16px;margin:20px 0;">
+        {% endif %}
+        {% if post.excerpt %}<p style="font-size:20px;color:var(--muted);">{{ post.excerpt }}</p>{% endif %}
+        <div class="article-body">{{ post.body|linebreaks }}</div>
+        {% if preview_mode %}
+        <p style="margin-top:30px;">
+            <a class="btn" href="{% url 'salon:post_edit' post.pk %}">Edit This Article</a>
+            <a class="btn" href="{% url 'salon:post_list' %}">Back to Post Manager</a>
+        </p>
+        {% endif %}
+    </article>
+</main>
+{% endblock %}

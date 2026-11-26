@@ -1,0 +1,531 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FLO Salon Dashboard | KyT COMPANIES</title>
+
+    <style>
+        :root {
+            --purple: #54216f;
+            --pink: #d94691;
+            --gold: #c9a45c;
+            --background: #f7f5fa;
+            --text: #292332;
+            --muted: #756b7d;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* TOP NAVIGATION */
+
+        .topbar {
+            background: var(--purple);
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            margin-top: 5px;
+            color: #eadcf1;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 14px;
+        }
+
+        .topbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .topbar a:hover {
+            color: #f5d8e9;
+        }
+
+        .logout-button {
+            background: none;
+            border: none;
+            padding: 0;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            color: #f5d8e9;
+        }
+
+        .container {
+            width: min(1200px, 92%);
+            margin: 35px auto;
+        }
+
+        /* WELCOME SECTION */
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 7px;
+            color: var(--purple);
+            font-size: 30px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .role-label {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #f0e5f5;
+            color: var(--purple);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .stat {
+            background: var(--white);
+            border-radius: 13px;
+            padding: 23px;
+            border: 1px solid #eee8f2;
+            box-shadow: 0 5px 20px rgba(50, 20, 70, .04);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(50, 20, 70, .08);
+        }
+
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 29px;
+            margin-top: 12px;
+            color: var(--purple);
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section {
+            margin-top: 30px;
+            background: var(--white);
+            border-radius: 13px;
+            padding: 25px;
+            border: 1px solid #eee8f2;
+            box-shadow: 0 5px 20px rgba(50, 20, 70, .03);
+        }
+
+        .section h2 {
+            color: var(--purple);
+            margin-top: 0;
+        }
+
+        .section p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* SECTION BUTTONS */
+
+        .section-button {
+            display: inline-block;
+            background: var(--purple);
+            color: white;
+            padding: 12px 19px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 8px;
+            margin-right: 8px;
+            transition: background .2s ease;
+        }
+
+        .section-button:hover {
+            background: var(--pink);
+        }
+
+        .branding-section {
+            border-left: 5px solid var(--gold);
+        }
+
+        .content-section {
+            border-left: 5px solid var(--pink);
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #83798a;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            .container {
+                margin-top: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+
+            .stat strong {
+                font-size: 25px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .topbar-right {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div class="brand">
+            FLO SALON
+            <small>Powered by KyT COMPANIES</small>
+        </div>
+
+        <div class="topbar-right">
+            <span>{{ request.user.full_name }}</span>
+
+            <span>|</span>
+
+            <form method="post" action="{% url 'accounts:staff_logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Sign out
+                </button>
+            </form>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <!-- WELCOME -->
+
+        <section class="welcome">
+
+            <h1>Salon Dashboard</h1>
+
+            <p>
+                Welcome to {{ salon.name }}.
+                Manage your salon content and monitor customer engagement.
+            </p>
+
+            {% if membership and membership.role %}
+            <p>
+                <span class="role-label">
+                    Your salon role: <strong>{{ membership.role.name }}</strong>
+                </span>
+            </p>
+            {% endif %}
+
+        </section>
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <section class="stats">
+
+            <div class="stat">
+                <span>Active Services</span>
+                <strong>{{ service_count }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Hairstyles</span>
+                <strong>{{ hairstyle_count }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Gallery Images</span>
+                <strong>{{ gallery_count }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Active Promotions</span>
+                <strong>{{ promotion_count }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Pending Reviews</span>
+                <strong>{{ pending_reviews }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Page Views Today</span>
+                <strong>{{ views_today }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>WhatsApp Clicks Today</span>
+                <strong>{{ whatsapp_clicks_today }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Phone Clicks Today</span>
+                <strong>{{ phone_clicks_today }}</strong>
+            </div>
+
+        </section>
+        <!-- CUSTOMER DIRECTORY STATISTICS -->
+        
+        {% if is_salon_super_admin or is_kyt_super_admin %}
+        <div class="stats" style="margin-top: 18px;">
+            <div class="stat">
+                <span>Registered Salon Customers</span>
+                <strong>{{ customer_count }}</strong>
+                <a href="{% url 'salon:customer_list' %}" class="section-button">
+                    Open Customer Directory
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        <!-- PROFILE AND BRANDING -->
+
+        {% if is_salon_super_admin or is_kyt_super_admin %}
+        <section class="section branding-section">
+
+            <h2>Profile & Branding</h2>
+
+            <p>
+                Manage the identity of FLO Salon. Update the salon name,
+                description, contact information, location, logo, cover
+                image, social media links and opening hours.
+            </p>
+
+            <a href="{% url 'salon:profile_edit' %}" class="section-button">
+                Manage Profile & Branding
+            </a>
+
+        </section>
+        {% endif %}
+<!-- SERVICES MANAGEMENT -->
+
+{% if is_salon_super_admin or is_kyt_super_admin %}
+<section class="section" style="border-left: 5px solid #54216f;">
+
+    <h2>Services Management</h2>
+
+    <p>
+        Manage the beauty services offered by FLO Salon.
+        Add new services, update descriptions and prices,
+        upload service photos, and control which services
+        are visible to customers.
+    </p>
+
+    <a href="{% url 'salon:service_list' %}" class="section-button">
+        Manage Salon Services
+    </a>
+
+    <a href="{% url 'salon:service_create' %}" class="section-button">
+        + Add New Service
+    </a>
+
+</section>
+{% endif %}
+<!-- HAIRSTYLE MANAGEMENT -->
+
+{% if is_salon_super_admin or is_kyt_super_admin %}
+<section class="section" style="border-left: 5px solid #9b477d;">
+
+    <h2>Hairstyle Management</h2>
+
+    <p>
+        Manage hairstyle photos, descriptions, prices and availability.
+        Add new styles, update existing ones, and choose which styles
+        appear on the FLO Salon website.
+    </p>
+
+    <a href="{% url 'salon:hairstyle_list' %}" class="section-button">
+        Manage Hairstyles
+    </a>
+
+    <a href="{% url 'salon:hairstyle_create' %}" class="section-button">
+        + Add New Hairstyle
+    </a>
+
+</section>
+{% endif %}
+<!-- GALLERY MANAGEMENT -->
+
+{% if is_salon_super_admin or is_kyt_super_admin %}
+<section class="section" style="border-left: 5px solid #c084fc;">
+
+    <h2>Gallery Management</h2>
+
+    <p>
+        Manage FLO Salon's gallery photos.
+        Upload salon work, update captions, link photos to hairstyles
+        and services, and control which photos appear on the website.
+    </p>
+
+    <a href="{% url 'salon:gallery_list' %}" class="section-button">
+        Manage Gallery
+    </a>
+
+    <a href="{% url 'salon:gallery_create' %}" class="section-button">
+        + Upload Gallery Photo
+    </a>
+
+</section>
+{% endif %}
+
+        <!-- PROMOTION MANAGEMENT -->
+        
+        {% if is_salon_super_admin or is_kyt_super_admin %}
+        <section class="section" style="border-left: 5px solid #d94691;">
+        
+            <h2>Promotion Management</h2>
+        
+            <p>
+                Manage FLO Salon promotions and special offers.
+                Create percentage discounts or fixed KSh discounts,
+                set promotion start and end dates, upload promotional
+                images, and control which offers are active.
+            </p>
+        
+            <a href="{% url 'salon:promotion_list' %}" class="section-button">
+                Manage Promotions
+            </a>
+        
+            <a href="{% url 'salon:promotion_create' %}" class="section-button">
+                + Create New Promotion
+            </a>
+        
+        </section>
+        {% endif %}
+
+        <!-- WEBSITE CONTENT -->
+
+        {% if is_salon_super_admin or is_kyt_super_admin %}
+        <section class="section content-section">
+<!-- CUSTOMER REVIEWS MANAGEMENT -->
+
+{% if is_salon_super_admin or is_kyt_super_admin %}
+<section class="section" style="border-left: 5px solid #c9a45c;">
+
+    <h2>Customer Reviews Management</h2>
+
+    <p>
+        View customer feedback, approve reviews for publication,
+        hide inappropriate reviews, and monitor pending customer feedback.
+    </p>
+
+    <a href="{% url 'salon:review_list' %}" class="section-button">
+        Manage Customer Reviews
+    </a>
+
+</section>
+{% endif %}
+
+            <h2>Website Content</h2>
+
+            <p>
+                Manage what customers see on the public FLO Salon website.
+                Create beauty tips, announcements, promotions and salon news.
+                You can save drafts and publish articles when they are ready.
+            </p>
+
+            <a href="{% url 'salon:post_list' %}" class="section-button">
+                Manage Website Posts
+            </a>
+
+            <a href="{% url 'salon:post_create' %}" class="section-button">
+                + Create New Post
+            </a>
+
+        </section>
+        {% endif %}
+
+        <!-- SALON OPERATIONS -->
+
+        <section class="section">
+
+            <h2>FLO Salon Operations</h2>
+
+            <p>
+                Your salon dashboard is ready for services, hairstyle uploads,
+                gallery management, promotions, customer reviews and analytics.
+            </p>
+
+            <p>
+                Customer bookings are arranged directly with FLO Salon through
+                WhatsApp or telephone. Customer payments go directly to the salon.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        FLO Salon – Powered by KyT COMPANIES
+    </footer>
+
+</body>
+
+</html>

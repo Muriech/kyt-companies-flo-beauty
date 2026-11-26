@@ -1,0 +1,547 @@
+
+{% extends "dashboard/base.html" %}
+{% load flo %}
+{% block title %}Order{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+    <h1 class="h4">
+        Order {{ order.number }}
+        <span class="badge bg-secondary">{{ order.get_status_display }}</span>
+        <span class="badge {% if order.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+            {{ order.get_payment_status_display }}
+        </span>
+    </h1>
+
+    <a class="btn btn-outline-secondary btn-sm" target="_blank"
+       rel="noopener"
+       href="{% url 'dashboard:order_print' order.number %}">
+        <i class="bi bi-printer"></i> Print packing slip
+    </a>
+</div>
+
+{% if next_steps %}
+<div class="bg-white rounded-3 p-3 mb-3">
+    <h2 class="h6">Next step</h2>
+
+    <form method="post"
+          action="{% url 'dashboard:order_action' order.number %}"
+          class="d-flex flex-wrap gap-2 align-items-center">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="transition">
+
+        <input name="note" class="form-control"
+               style="max-width:280px"
+               placeholder="Note (optional)">
+
+        {% for st, label in next_steps %}
+        <button name="to" value="{{ st }}"
+                class="btn btn-sm {% if st == 'cancelled' %}btn-outline-danger{% else %}btn-rose{% endif %}"
+                {% if st == 'cancelled' %}
+                onclick="return confirm('Cancel this order and return the stock?')"
+                {% endif %}>
+            {{ label }}
+        </button>
+        {% endfor %}
+    </form>
+</div>
+{% endif %}
+
+<div class="row g-3">
+
+    <div class="col-lg-8">
+
+        <!-- ORDER ITEMS -->
+        <div class="bg-white rounded-3 p-3 mb-3">
+            <h2 class="h6">Items</h2>
+
+            {% if can_pick %}
+            <form method="post"
+                  action="{% url 'dashboard:order_action' order.number %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="pick">
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th class="text-end">Ordered</th>
+                            <th class="text-end">Picked</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for i in order.items.all %}
+                        <tr>
+                            <td>
+                                {{ i.product_name }}
+                                {% if i.is_wholesale %}
+                                <span class="badge bg-success">WS</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ i.sku }}</td>
+                            <td class="text-end">{{ i.quantity }}</td>
+
+                            <td class="text-end">
+                                {% if can_pick %}
+                                <input type="number"
+                                       min="0"
+                                       max="{{ i.quantity }}"
+                                       name="picked_{{ i.pk }}"
+                                       value="{{ i.picked_qty }}"
+                                       class="form-control form-control-sm d-inline"
+                                       style="width:80px">
+                                {% else %}
+                                {{ i.picked_qty }}
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end">{{ i.unit_price|kes }}</td>
+                            <td class="text-end">{{ i.line_total|kes }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-muted">
+                                No order items found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if can_pick %}
+                <button class="btn btn-sm btn-rose">
+                    Save picked quantities / report missing stock
+                </button>
+            </form>
+            {% endif %}
+
+            <div class="text-end">
+                Subtotal {{ order.subtotal|kes }}
+
+                {% if order.discount %}
+                    · Discount -{{ order.discount|kes }}
+                {% endif %}
+
+                {% if order.tax %}
+                    · Tax {{ order.tax|kes }}
+                {% endif %}
+
+                · Delivery {{ order.delivery_fee|kes }}
+
+                <br>
+
+                <strong>Total {{ order.total|kes }}</strong>
+                · Paid {{ order.amount_paid|kes }}
+                · Balance {{ order.balance|kes }}
+            </div>
+        </div>
+
+        <!-- PAYMENTS AND LEDGER -->
+        <div class="bg-white rounded-3 p-3 mb-3">
+            <h2 class="h6">Payments and money records</h2>
+
+            <div class="alert alert-info small">
+                <strong>Payment verification:</strong>
+                A customer-submitted M-Pesa transaction code is not
+                proof of a verified payment. Only approved payments
+                should be recorded as paid.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>When</th>
+                            <th>Type</th>
+                            <th>Method</th>
+                            <th>Reference</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for e in ledger %}
+                        <tr>
+                            <td>{{ e.created_at|date:"j M H:i" }}</td>
+                            <td>{{ e.get_entry_type_display }}</td>
+                            <td>{{ e.method }}</td>
+                            <td>
+                                {{ e.reference }}
+                                {{ e.note }}
+                            </td>
+                            <td class="text-end">{{ e.amount|kes }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-muted">
+                                No verified payments or money records yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="small fw-bold mt-3">
+                M-Pesa payment attempts
+            </h3>
+
+            {% for p in payments %}
+            <div class="border rounded-2 p-2 mb-2 small">
+                <div>
+                    <strong>{{ p.created_at|date:"j M Y H:i" }}</strong>
+                    — {{ p.get_status_display }}
+                </div>
+
+                {% if p.result_desc %}
+                <div class="text-muted">{{ p.result_desc }}</div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="small text-muted">
+                No M-Pesa payment attempts recorded.
+            </p>
+            {% endfor %}
+
+            {% if can_manual_pay %}
+            <form method="post"
+                  action="{% url 'dashboard:order_action' order.number %}"
+                  class="row g-2 mt-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="manual_payment">
+
+                <div class="col-12 help">
+                    Record a payment made at the shop, by cash,
+                    bank transfer or M-Pesa Till. A receipt code is required.
+                </div>
+
+                <div class="col-md-3">
+                    <input name="amount"
+                           type="number"
+                           min="1"
+                           step="0.01"
+                           class="form-control form-control-sm"
+                           placeholder="Amount"
+                           value="{{ order.balance }}">
+                </div>
+
+                <div class="col-md-4">
+                    {{ pay_form.method }}
+                </div>
+
+                <div class="col-md-3">
+                    <input name="reference"
+                           class="form-control form-control-sm"
+                           placeholder="Receipt code">
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-sm btn-outline-secondary w-100">
+                        Record
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+            {% if can_refund %}
+            <form method="post"
+                  action="{% url 'dashboard:order_action' order.number %}"
+                  class="row g-2 mt-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="refund">
+
+                <div class="col-12 help">
+                    Record a refund after the money has actually been
+                    returned to the customer. This updates the financial
+                    records; it does not itself send money to M-Pesa.
+                </div>
+
+                <div class="col-md-3">
+                    <input name="amount"
+                           type="number"
+                           min="1"
+                           step="0.01"
+                           class="form-control form-control-sm"
+                           placeholder="Amount">
+                </div>
+
+                <div class="col-md-7">
+                    <input name="reason"
+                           class="form-control form-control-sm"
+                           placeholder="Reason for refund">
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-sm btn-outline-danger w-100"
+                            onclick="return confirm('Record this refund? Make sure the money has been returned to the customer.')">
+                        Refund
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- ORDER HISTORY -->
+        <div class="bg-white rounded-3 p-3">
+            <h2 class="h6">Order history</h2>
+
+            <ul class="list-unstyled mb-0 small">
+                {% for e in order.events.all reversed %}
+                <li class="py-2 border-bottom">
+                    {{ e.created_at|date:"j M H:i" }} ·
+
+                    {% if e.status %}
+                    <strong>
+                        {{ e.get_status_display|default:e.status }}
+                    </strong>
+                    {% endif %}
+
+                    {{ e.note }}
+
+                    {% if e.user %}
+                    <span class="text-muted">
+                        — {{ e.user.full_name }}
+                    </span>
+                    {% endif %}
+
+                    {% if not e.is_public %}
+                    <span class="badge bg-light text-dark">
+                        Staff only
+                    </span>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li class="text-muted">No order history yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="col-lg-4">
+
+        <!-- CUSTOMER AND DESTINATION -->
+        <div class="bg-white rounded-3 p-3 mb-3">
+            <h2 class="h6">Customer</h2>
+
+            <strong>{{ order.customer_name }}</strong><br>
+            {{ order.customer_phone }}<br>
+            {{ order.customer_email }}
+
+            {% if order.user %}
+            <br>
+            <a href="{% url 'dashboard:customer_edit' order.user.pk %}">
+                View customer account
+            </a>
+            {% else %}
+            <br>
+            <span class="help">Guest checkout</span>
+            {% endif %}
+
+            <hr>
+
+            <h2 class="h6">
+                {% if order.is_collection %}
+                    Shop collection
+                {% else %}
+                    Delivery destination
+                {% endif %}
+            </h2>
+
+            {% if not order.is_collection %}
+                {{ order.address }}
+
+                {% if order.estate %}
+                    , {{ order.estate }}
+                {% endif %}
+
+                <br>
+                {{ order.town }}, {{ order.county }}
+
+                {% if order.delivery_distance_km %}
+                <br>
+                <span class="help">
+                    {{ order.delivery_distance_km }} km by road
+                </span>
+                {% endif %}
+
+                {% if order.delivery_notes %}
+                <br>
+                <em>{{ order.delivery_notes }}</em>
+                {% endif %}
+
+                {% if order.latitude and order.longitude %}
+                <br>
+                <a target="_blank"
+                   rel="noopener"
+                   href="https://www.google.com/maps/search/?api=1&query={{ order.latitude }},{{ order.longitude }}">
+                    Open map pin
+                </a>
+                {% endif %}
+            {% else %}
+                Customer will collect.
+            {% endif %}
+        </div>
+
+        <!-- STAFF ASSIGNMENT -->
+        <div class="bg-white rounded-3 p-3 mb-3">
+            <h2 class="h6">Assigned staff</h2>
+
+            <p class="mb-2">
+                {{ order.assigned_to.full_name|default:"Nobody yet" }}
+            </p>
+
+            {% if assignable %}
+            <form method="post"
+                  action="{% url 'dashboard:order_action' order.number %}"
+                  class="d-flex gap-1">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="assign">
+
+                <select name="staff"
+                        class="form-select form-select-sm"
+                        required>
+                    <option value="">Choose staff member</option>
+
+                    {% for s in assignable %}
+                    <option value="{{ s.pk }}"
+                        {% if s.pk == order.assigned_to_id %}selected{% endif %}>
+                        {{ s.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button class="btn btn-sm btn-outline-secondary">
+                    Assign
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- RIDER ASSIGNMENT -->
+        <div class="bg-white rounded-3 p-3 mb-3">
+            <h2 class="h6">Delivery rider</h2>
+
+            {% if delivery %}
+                <p class="mb-1">
+                    <strong>
+                        {{ delivery.rider.full_name|default:delivery.rider.email }}
+                    </strong>
+                </p>
+
+                <p class="small text-muted mb-2">
+                    Delivery status:
+                    {{ delivery.get_status_display }}
+                </p>
+            {% else %}
+                <p class="small text-muted">
+                    No rider has been assigned yet.
+                </p>
+            {% endif %}
+
+            {% if can_assign_rider %}
+                {% if riders %}
+                <form method="post"
+                      action="{% url 'dashboard:order_action' order.number %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign_rider">
+
+                    <label class="form-label small" for="rider">
+                        Select rider
+                    </label>
+
+                    <select name="rider"
+                            id="rider"
+                            class="form-select form-select-sm mb-2"
+                            required>
+                        <option value="">Choose a rider</option>
+
+                        {% for rider in riders %}
+                        <option value="{{ rider.pk }}"
+                            {% if delivery and delivery.rider_id == rider.pk %}selected{% endif %}>
+                            {{ rider.full_name|default:rider.email }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit"
+                            class="btn btn-sm btn-rose w-100">
+                        {% if delivery %}
+                            Reassign rider
+                        {% else %}
+                            Assign rider
+                        {% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <p class="small text-warning mb-0">
+                    No active staff accounts with the Rider role and
+                    required permissions were found.
+                </p>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- COURIER INFORMATION -->
+        {% if can_dispatch_info %}
+        <div class="bg-white rounded-3 p-3 mb-3">
+            <h2 class="h6">Rider / courier details</h2>
+
+            <form method="post"
+                  action="{% url 'dashboard:order_action' order.number %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="courier">
+
+                <input name="courier_info"
+                       value="{{ order.courier_info }}"
+                       class="form-control form-control-sm mb-1"
+                       placeholder="Rider name, phone or tracking number">
+
+                <button class="btn btn-sm btn-outline-secondary">
+                    Save courier details
+                </button>
+            </form>
+
+            <p class="help mt-2 mb-0">
+                These details may be visible to the customer.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- INTERNAL NOTES -->
+        <div class="bg-white rounded-3 p-3">
+            <h2 class="h6">Internal staff notes</h2>
+
+            <pre class="small" style="white-space:pre-wrap">{{ order.internal_notes|default:"No notes." }}</pre>
+
+            {% if can_note %}
+            <form method="post"
+                  action="{% url 'dashboard:order_action' order.number %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="note">
+
+                <textarea name="note"
+                          rows="3"
+                          class="form-control form-control-sm mb-1"
+                          placeholder="Add a private staff note"></textarea>
+
+                <button class="btn btn-sm btn-outline-secondary">
+                    Add internal note
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

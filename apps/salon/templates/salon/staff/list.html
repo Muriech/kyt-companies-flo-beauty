@@ -1,0 +1,583 @@
+﻿```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLO Salon Staff | KyT COMPANIES</title>
+
+    <style>
+        :root {
+            --purple: #54216f;
+            --pink: #d94691;
+            --gold: #c9a45c;
+            --background: #f7f5fa;
+            --text: #292332;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .topbar {
+            background: var(--purple);
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 11px;
+            margin-top: 5px;
+            font-weight: normal;
+            color: #eadcf1;
+        }
+
+        .topbar a {
+            color: white;
+        }
+
+        .container {
+            width: min(1250px, 94%);
+            margin: 35px auto;
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1,
+        h2 {
+            color: var(--purple);
+        }
+
+        .heading p {
+            color: #756b7d;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            background: var(--pink);
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            background: var(--purple);
+        }
+
+        .button.gold {
+            background: #a17a31;
+        }
+
+        .button.danger {
+            background: #b83245;
+        }
+
+        .button.success {
+            background: #18713a;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat,
+        .panel {
+            background: white;
+            border: 1px solid #eee8f2;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 5px 20px rgba(50, 20, 70, .04);
+        }
+
+        .stat span {
+            color: #756b7d;
+            font-size: 13px;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--purple);
+            font-size: 27px;
+            margin-top: 10px;
+        }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .search input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #ddd4e5;
+            border-radius: 8px;
+        }
+
+        button,
+        select {
+            font-family: inherit;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee8f2;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--purple);
+            background: #faf7fc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .active {
+            background: #e7f7ed;
+            color: #18713a;
+        }
+
+        .inactive {
+            background: #fce8e8;
+            color: #a52b2b;
+        }
+
+        .super-admin {
+            background: #fff2d5;
+            color: #805b12;
+        }
+
+        .role-form {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 7px;
+            width: 100%;
+            max-width: 190px;
+        }
+
+        .action-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .role-form select {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 190px;
+            box-sizing: border-box;
+            padding: 9px;
+            border: 1px solid #ddd4e5;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .role-form button {
+            align-self: flex-start;
+        }
+        .small-button {
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .small-purple {
+            background: var(--purple);
+        }
+
+        .small-pink {
+            background: var(--pink);
+        }
+
+        .small-gold {
+            background: #a17a31;
+        }
+
+        .small-red {
+            background: #b83245;
+        }
+
+        .small-green {
+            background: #18713a;
+        }
+
+        .empty {
+            padding: 35px;
+            text-align: center;
+            color: #756b7d;
+        }
+
+        .messages {
+            padding: 12px 16px;
+            background: #e7f7ed;
+            color: #18713a;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .notice {
+            padding: 13px 16px;
+            background: #fff8e8;
+            color: #805b12;
+            border: 1px solid #f1dfb6;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #83798a;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin-top: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            FLO SALON
+            <small>Powered by KyT COMPANIES</small>
+        </div>
+
+        <div>
+            <a href="{% url 'salon:dashboard' %}">Dashboard</a>
+            &nbsp; | &nbsp;
+
+            <form method="post" action="{% url 'accounts:staff_logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit"
+                    style="background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer;">
+                    Sign out
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="heading">
+            <div>
+                <h1>Salon Staff Management</h1>
+                <p>Manage FLO Salon staff accounts, responsibilities and access.</p>
+            </div>
+
+            <a class="button" href="{% url 'salon:staff_create' %}">
+                + Add Staff Member
+            </a>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="messages">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        {% if can_manage_salon_admins %}
+        <div class="notice">
+            You are viewing this directory as an authorized
+            <strong>KyT COMPANIES Super Admin</strong>.
+            You can appoint or remove FLO Salon Super Admins,
+            except for the protected primary administrator.
+        </div>
+        {% else %}
+        <div class="notice">
+            You are managing FLO Salon staff.
+            Only KyT COMPANIES Super Admin can appoint or remove
+            FLO Salon Super Admins.
+        </div>
+        {% endif %}
+
+        <section class="stats">
+            <div class="stat">
+                <span>Total Staff Accounts</span>
+                <strong>{{ total_staff }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Active Salon Memberships</span>
+                <strong>{{ active_staff }}</strong>
+            </div>
+        </section>
+
+        <section class="panel">
+
+            <h2>FLO Salon Team</h2>
+
+            <form method="get" class="search">
+                <input type="search" name="q" value="{{ search }}"
+                    placeholder="Search by name, email, phone or role...">
+
+                <button class="button secondary" type="submit">
+                    Search
+                </button>
+
+                {% if search %}
+                <a class="button secondary" href="{% url 'salon:staff_list' %}">
+                    Clear
+                </a>
+                {% endif %}
+            </form>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Staff Member</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Salon Role</th>
+                            <th>Status</th>
+                            <th>Staff Actions</th>
+
+                            {% if can_manage_salon_admins %}
+                            <th>Super Admin Authority</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for membership in memberships %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ membership.user.full_name }}</strong>
+
+                                {% if membership.user.id == request.user.id %}
+                                <br>
+                                <small>(Your account)</small>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ membership.user.email }}</td>
+
+                            <td>
+                                {{ membership.user.phone|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {% if membership.is_salon_super_admin %}
+                                <span class="status super-admin">
+                                    FLO Salon Super Admin
+                                </span>
+                                {% elif membership.role %}
+                                {{ membership.role.name }}
+                                {% else %}
+                                Unassigned
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if membership.is_active and membership.user.is_active %}
+                                <span class="status active">Active</span>
+                                {% else %}
+                                <span class="status inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if not membership.is_salon_super_admin and not membership.user.is_super_admin %}
+
+                                <form method="post" action="{% url 'salon:staff_change_role' membership.id %}"
+                                    class="role-form">
+                                    {% csrf_token %}
+
+                                    <select name="role_"id required>
+                                        {% for role in salon_roles %}
+                                        <option value="{{ role.id }}" {% if membership.role_id == role.id %}selected{% endif %}>
+                                            {{ role.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit" class="small-button small-purple">
+                                        Save Role
+                                    </button>
+                                </form>
+
+                                {% else %}
+                                <small>Protected account</small>
+                                {% endif %}
+
+                                {% if membership.user.id != request.user.id and not membership.is_salon_super_admin and not membership.user.is_super_admin %}
+
+                                <form method="post" action="{% url 'salon:staff_toggle_active' membership.id %}"
+                                    class="action-form" style="margin-top:8px;">
+                                    {% csrf_token %}
+
+                                    {% if membership.is_active %}
+                                    <button type="submit" class="small-button small-red">
+                                        Deactivate
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" class="small-button small-green">
+                                        Activate
+                                    </button>
+                                    {% endif %}
+                                </form>
+
+                                {% endif %}
+
+                            </td>
+
+                            {% if can_manage_salon_admins %}
+<td>
+
+    {% if membership.is_salon_super_admin %}
+
+        <span class="status super-admin">Appointed</span>
+
+        {% if membership.user.email|lower == primary_admin_email %}
+
+            <br>
+            <small>Primary Administrator - Protected</small>
+
+        {% else %}
+
+            <form method="post" action="{% url 'salon:remove_salon_super_admin' membership.id %}"
+                  style="margin-top:8px;"
+                  onsubmit="return confirm('Remove FLO Salon Super Admin authority from this staff member?');">
+                {% csrf_token %}
+                <button type="submit" class="small-button small-red">
+                    Remove Authority
+                </button>
+            </form>
+
+        {% endif %}
+
+    {% else %}
+
+        {% if membership.is_active and membership.user.is_active and membership.user.is_staff_member %}
+
+            <form method="post" action="{% url 'salon:appoint_salon_super_admin' membership.id %}"
+                  onsubmit="return confirm('Appoint this staff member as FLO Salon Super Admin?');">
+                {% csrf_token %}
+                <button type="submit" class="small-button small-gold">
+                    Appoint Super Admin
+                </button>
+            </form>
+
+        {% else %}
+
+            <small>Not eligible for appointment</small>
+
+        {% endif %}
+
+    {% endif %}
+
+</td>
+{% endif %}
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="{% if can_manage_salon_admins %}7{% else %}6{% endif %}" class="empty">
+                                No FLO Salon staff accounts found.
+                                Add your first staff member to get started.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+        <p style="margin-top:20px;">
+            <a href="{% url 'salon:dashboard' %}" style="color:#54216f;text-decoration:none;font-weight:bold;">
+                &larr; Back to Salon Dashboard
+            </a>
+        </p>
+
+    </main>
+
+    <footer class="footer">
+        FLO Salon â€“ Powered by KyT COMPANIES
+    </footer>
+
+</body>
+
+</html>
+```
+
+
+
+

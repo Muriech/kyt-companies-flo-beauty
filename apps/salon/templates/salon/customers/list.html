@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Directory | FLO Salon</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f8f5fa;
+            color: #302238;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #48204f, #9b477d);
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: .9;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #71356f;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #eee7f0;
+            color: #48204f;
+        }
+
+        .btn-danger {
+            background: #a83252;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .search-form input {
+            min-width: 230px;
+            padding: 11px;
+            border: 1px solid #d9cedd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .summary {
+            background: white;
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(50, 20, 60, .05);
+        }
+
+        .summary strong {
+            color: #71356f;
+            font-size: 22px;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 14px;
+            overflow-x: auto;
+            box-shadow: 0 4px 18px rgba(50, 20, 60, .06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee8f0;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f5eff7;
+            color: #542d5c;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .muted {
+            color: #827588;
+            font-size: 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #eee7f0;
+            color: #48204f;
+        }
+
+        .empty {
+            padding: 45px 20px;
+            text-align: center;
+            color: #827588;
+        }
+
+        .empty h3 {
+            color: #542d5c;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .search-form,
+            .search-form input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1>FLO Salon Customer Directory</h1>
+            <p>Manage customer contacts, preferences and private salon notes.</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="toolbar">
+            <form method="get" class="search-form">
+                <input type="text" name="q" value="{{ search }}" placeholder="Search by customer name or phone">
+                <button type="submit" class="btn btn-primary">Search</button>
+                {% if search %}
+                <a href="{% url 'salon:customer_list' %}" class="btn btn-secondary">Clear</a>
+                {% endif %}
+            </form>
+
+            <div>
+                <a href="{% url 'salon:customer_create' %}" class="btn btn-primary">
+                    + Add Customer
+                </a>
+                <a href="{% url 'salon:dashboard' %}" class="btn btn-secondary">
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="summary">
+            Total registered customers:
+            <strong>{{ total_customers }}</strong>
+            {% if search %}
+            <span class="muted"> — Search results for "{{ search }}"</span>
+            {% endif %}
+        </div>
+
+        <div class="table-wrap">
+            {% if customers %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Preferred Services</th>
+                        <th>Preferred Hairstyles</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>
+                            <strong>{{ customer.full_name }}</strong>
+                            {% if customer.notes %}
+                            <div class="muted">Private notes available</div>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ customer.phone }}</td>
+
+                        <td>
+                            {% if customer.email %}
+                            {{ customer.email }}
+                            {% else %}
+                            <span class="muted">Not provided</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% for service in customer.preferred_services.all %}
+                            {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                            <span class="muted">Not specified</span>
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            {% for hairstyle in customer.preferred_hairstyles.all %}
+                            {{ hairstyle.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                            <span class="muted">Not specified</span>
+                            {% endfor %}
+                        </td>
+
+                        <td>{{ customer.created_at|date:"d M Y" }}</td>
+
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'salon:customer_edit' customer.id %}"
+                                    class="btn btn-secondary btn-small">Edit</a>
+
+                                <form method="post" action="{% url 'salon:customer_delete' customer.id %}"
+                                    onsubmit="return confirm('Are you sure you want to permanently delete this customer?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-small">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <div class="empty">
+                <h3>No customers found</h3>
+                <p>
+                    {% if search %}
+                    Try another name or phone number.
+                    {% else %}
+                    Start building your FLO Salon customer directory.
+                    {% endif %}
+                </p>
+
+                {% if not search %}
+                <a href="{% url 'salon:customer_create' %}" class="btn btn-primary">
+                    Add First Customer
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Stock{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Stock levels</h1>
+<form class="d-flex gap-2 mb-3 flex-wrap"><input name="q" value="{{ q }}" class="form-control" style="max-width:300px" placeholder="Search"><select name="show" class="form-select" style="max-width:200px"><option value="">All</option><option value="low" {% if show == 'low' %}selected{% endif %}>Low stock</option><option value="out" {% if show == 'out' %}selected{% endif %}>Out of stock</option></select><button class="btn btn-outline-secondary">Filter</button></form>
+<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Item</th><th>SKU</th><th>In stock</th><th>Alert level</th><th></th></tr></thead><tbody>
+{% for v in page %}<tr><td>{{ v }}</td><td>{{ v.sku }}</td><td>{% if v.stock_qty == 0 %}<span class="badge bg-danger">0</span>{% elif v.stock_qty <= v.product.low_stock_threshold %}<span class="badge bg-warning text-dark">{{ v.stock_qty }}</span>{% else %}{{ v.stock_qty }}{% endif %}</td><td>{{ v.product.low_stock_threshold }}</td><td><a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:stock_detail' v.pk %}">{% if user_perms|has_perm:"inventory.adjust" %}Update / history{% else %}History{% endif %}</a></td></tr>{% empty %}<tr><td colspan="5" class="p-4 text-muted">Nothing to show.</td></tr>{% endfor %}</tbody></table></div>
+<div class="mt-3">{% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?q={{ q }}&show={{ show }}&page={{ page.previous_page_number }}">Previous</a>{% endif %} {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?q={{ q }}&show={{ show }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div>
+
+{% endblock %}

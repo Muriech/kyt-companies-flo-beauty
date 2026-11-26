@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Stock value{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4">Stock value</h1><a class="btn btn-outline-secondary" href="?csv=1">CSV</a></div>
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="card stat p-3"><div class="help">Value at cost price</div><div class="num">{{ cost_total|kes }}</div>{% if no_cost %}<div class="help">{{ no_cost }} stocked item(s) have no cost price, so they are not counted.</div>{% endif %}</div></div><div class="col-md-4"><div class="card stat p-3"><div class="help">Value at retail price</div><div class="num">{{ retail_total|kes }}</div></div></div><div class="col-md-4"><div class="card stat p-3"><div class="help">Low / out of stock</div><div class="num">{{ low|length }} / {{ out|length }}</div></div></div></div>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th>SKU</th><th>Stock</th><th class="text-end">Cost value</th><th class="text-end">Retail value</th></tr></thead><tbody>{% for v, c, r in rows %}<tr><td>{{ v }}</td><td>{{ v.sku }}</td><td>{{ v.stock_qty }}</td><td class="text-end">{% if c is not None %}{{ c|kes }}{% else %}—{% endif %}</td><td class="text-end">{{ r|kes }}</td></tr>{% endfor %}</tbody></table></div>
+
+{% endblock %}

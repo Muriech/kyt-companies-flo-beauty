@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hairstyle Management | FLO Salon</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f8f5fa;
+            color: #302238;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #48204f, #9b477d);
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 5px 0;
+            opacity: .9;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #71356f;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #eee7f0;
+            color: #48204f;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 14px;
+            overflow-x: auto;
+            box-shadow: 0 4px 18px rgba(50, 20, 60, .06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee8f0;
+        }
+
+        th {
+            background: #f5eff7;
+            color: #542d5c;
+            font-size: 13px;
+        }
+
+        .hairstyle-image {
+            width: 75px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 9px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #e2f5e8;
+            color: #217342;
+        }
+
+        .inactive {
+            background: #fbe5e5;
+            color: #a52d2d;
+        }
+
+        .featured {
+            color: #a87512;
+            font-weight: bold;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .edit {
+            background: #eee7f8;
+            color: #633d85;
+        }
+
+        .delete {
+            background: #ffe9e9;
+            color: #ad3434;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px;
+            color: #766b7c;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 13px;
+            background: #e4f5e9;
+            color: #216b3b;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #877b8c;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header class="header">
+            <h1>FLO Salon</h1>
+            <p>Hairstyle Management &amp; Administration</p>
+            <p>Powered by KyT COMPANIES</p>
+        </header>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="toolbar">
+            <div>
+                <h2>Salon Hairstyles</h2>
+                <p>Manage hairstyle photos, descriptions, prices and availability.</p>
+            </div>
+
+            <div>
+                <a href="{% url 'salon:hairstyle_create' %}" class="btn btn-primary">
+                    + Add New Hairstyle
+                </a>
+
+                <a href="{% url 'salon:dashboard' %}" class="btn btn-secondary">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            {% if hairstyles %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Hairstyle</th>
+                        <th>Related Service</th>
+                        <th>Price (KSh)</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for hairstyle in hairstyles %}
+                    <tr>
+                        <td>
+                            {% if hairstyle.image %}
+                            <img src="{{ hairstyle.image.url }}" alt="{{ hairstyle.name }}" class="hairstyle-image">
+                            {% else %}
+                            No photo
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <strong>{{ hairstyle.name }}</strong>
+
+                            {% if hairstyle.is_featured %}
+                            <div class="featured">★ Featured</div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if hairstyle.service %}
+                            {{ hairstyle.service.name }}
+                            {% else %}
+                            Not linked
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if hairstyle.price %}
+                            {{ hairstyle.price|floatformat:2 }}
+                            {% else %}
+                            Not specified
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if hairstyle.duration_minutes %}
+                            {{ hairstyle.duration_minutes }} minutes
+                            {% else %}
+                            Not specified
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if hairstyle.is_active %}
+                            <span class="status active">Active</span>
+                            {% else %}
+                            <span class="status inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'salon:hairstyle_edit' hairstyle.id %}" class="btn edit">Edit</a>
+
+                                <a href="{% url 'salon:hairstyle_delete' hairstyle.id %}" class="btn delete">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <div class="empty">
+                <h3>No hairstyles added yet</h3>
+                <p>Start by adding your first FLO Salon hairstyle.</p>
+                <a href="{% url 'salon:hairstyle_create' %}" class="btn btn-primary">
+                    Add First Hairstyle
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <footer>
+            FLO Salon · Powered by KyT COMPANIES
+        </footer>
+
+    </div>
+</body>
+
+</html>

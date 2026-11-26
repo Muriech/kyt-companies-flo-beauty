@@ -1,0 +1,178 @@
+﻿{% extends "site/base.html" %}
+{% load flo %}
+
+{% block title %}{{ a.title }} · {{ site.business_name }}{% endblock %}
+{% block desc %}{{ a.excerpt|default:a.title }}{% endblock %}
+
+{% block head %}
+<style>
+.article-shell {
+    max-width: 900px;
+    margin: 0 auto;
+}
+.article-heading {
+    max-width: 760px;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+}
+.article-eyebrow {
+    color: #a17b50;
+    font-size: .73rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+.article-heading h1 {
+    color: #382a27;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.2;
+    margin: 1rem 0;
+}
+.article-date {
+    color: #927e70;
+    font-size: .85rem;
+}
+.article-featured {
+    width: 100%;
+    max-height: 560px;
+    object-fit: cover;
+    border-radius: 1.25rem;
+    margin-bottom: 2.5rem;
+}
+.article-content {
+    max-width: 740px;
+    margin: 0 auto;
+    color: #51463f;
+    font-size: 1.05rem;
+    line-height: 2;
+}
+.article-content p {
+    margin-bottom: 1.5rem;
+}
+.article-back {
+    color: #967044;
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 600;
+}
+.article-back:hover {
+    color: #382a27;
+}
+.related-card {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #eee5dc;
+    border-radius: 1rem;
+    color: #382a27;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.related-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(56,42,39,.09);
+}
+.related-image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+.related-placeholder {
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4eee8;
+    color: #b49a82;
+    font-size: 2rem;
+}
+.related-body {
+    padding: 1.2rem;
+}
+.related-body h3 {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    line-height: 1.4;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="article-shell">
+
+    <div class="article-heading">
+        <div class="article-eyebrow">The Beauty Journal</div>
+        <h1>{{ a.title }}</h1>
+        <div class="article-date">
+            <i class="bi bi-calendar3 me-1"></i>
+            {{ a.published_at|date:"j F Y" }}
+        </div>
+        {% if a.excerpt %}
+        <p class="lead mt-4" style="color:#77645b;line-height:1.8">
+            {{ a.excerpt }}
+        </p>
+        {% endif %}
+    </div>
+
+    {% if a.image %}
+    <img src="{{ a.image.url }}"
+         class="article-featured"
+         alt="{{ a.title }}">
+    {% endif %}
+
+    <article class="article-content">
+        {% for p in paragraphs %}
+        <p>{{ p|linebreaksbr }}</p>
+        {% endfor %}
+    </article>
+
+    <div class="text-center mt-5 pt-4 border-top">
+        <a href="{% url 'core:blog' %}" class="article-back">
+            <i class="bi bi-arrow-left me-2"></i>
+            BACK TO THE BEAUTY JOURNAL
+        </a>
+    </div>
+</div>
+
+{% if more %}
+<section class="mt-5 pt-4">
+    <div class="text-center mb-4">
+        <div class="article-eyebrow">Continue exploring</div>
+        <h2 class="section-title h3 mt-2">More from the Beauty Journal</h2>
+    </div>
+
+    <div class="row g-4">
+        {% for m in more %}
+        <div class="col-md-4">
+            <a href="{% url 'core:article' m.slug %}" class="related-card">
+                {% if m.image %}
+                <img src="{{ m.image.url }}"
+                     class="related-image"
+                     loading="lazy"
+                     alt="{{ m.title }}">
+                {% else %}
+                <div class="related-placeholder">
+                    <i class="bi bi-flower1"></i>
+                </div>
+                {% endif %}
+                <div class="related-body">
+                    <div class="article-date mb-2">
+                        {{ m.published_at|date:"j F Y" }}
+                    </div>
+                    <h3>{{ m.title }}</h3>
+                    {% if m.excerpt %}
+                    <p class="small text-muted mb-0">
+                        {{ m.excerpt|truncatewords:18 }}
+                    </p>
+                    {% endif %}
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,263 @@
+
+{% extends "dashboard/base.html" %}
+{% load flo %}
+
+{% block title %}Rider Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 mb-1">Rider Dashboard</h1>
+        <p class="text-muted mb-0">
+            Welcome, {{ user.full_name }}. Here are your assigned deliveries.
+        </p>
+    </div>
+    <span class="badge bg-dark p-2">
+        <i class="bi bi-truck"></i> Rider Workspace
+    </span>
+</div>
+
+<!-- Delivery statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-4">
+        <div class="card stat p-3 h-100">
+            <div class="help">Total deliveries</div>
+            <div class="num">{{ total_deliveries }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-4">
+        <div class="card stat p-3 h-100">
+            <div class="help">Active deliveries</div>
+            <div class="num text-primary">{{ active_deliveries }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-4">
+        <div class="card stat p-3 h-100">
+            <div class="help">Completed deliveries</div>
+            <div class="num text-success">{{ completed_deliveries }}</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Assigned deliveries -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">My assigned deliveries</h2>
+    <span class="text-muted small">
+        {{ total_deliveries }} delivery{{ total_deliveries|pluralize }}
+    </span>
+</div>
+
+{% if deliveries %}
+
+    <div class="row g-3">
+
+        {% for delivery in deliveries %}
+
+            <div class="col-12">
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+
+                            <div>
+                                <div class="small text-muted">Order number</div>
+                                <h3 class="h6 mb-1">
+                                    {{ delivery.order.number }}
+                                </h3>
+                                <div class="small text-muted">
+                                    Assigned {{ delivery.assigned_at|date:"j M Y, H:i" }}
+                                </div>
+                            </div>
+
+                            <span class="badge
+                                {% if delivery.status == 'assigned' %}bg-secondary
+                                {% elif delivery.status == 'dispatched' %}bg-primary
+                                {% elif delivery.status == 'in_transit' %}bg-warning text-dark
+                                {% elif delivery.status == 'customer_received' or delivery.status == 'finalized' %}bg-success
+                                {% else %}bg-danger{% endif %} p-2">
+                                {{ delivery.get_status_display }}
+                            </span>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <div class="small text-muted mb-1">Customer</div>
+                                <div class="fw-semibold">
+                                    {{ delivery.order.customer_name }}
+                                </div>
+                                <div>
+                                    <i class="bi bi-telephone"></i>
+                                    {{ delivery.order.customer_phone|default:"No phone provided" }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="small text-muted mb-1">Delivery destination</div>
+
+                                <div>
+                                    <i class="bi bi-geo-alt"></i>
+                                    {{ delivery.order.delivery_destination|default:delivery.order.address|default:delivery.order.town|default:"No destination provided" }}
+                                </div>
+
+                                {% if delivery.order.estate %}
+                                    <div class="small text-muted">
+                                        Estate: {{ delivery.order.estate }}
+                                    </div>
+                                {% endif %}
+
+                                {% if delivery.order.town %}
+                                    <div class="small text-muted">
+                                        Town: {{ delivery.order.town }}
+                                    </div>
+                                {% endif %}
+
+                                {% if delivery.order.county %}
+                                    <div class="small text-muted">
+                                        County: {{ delivery.order.county }}
+                                    </div>
+                                {% endif %}
+
+                                {% if delivery.order.address %}
+                                    <div class="small text-muted">
+                                        Address: {{ delivery.order.address }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {% if delivery.order.delivery_notes %}
+                                <div class="col-12">
+                                    <div class="small text-muted mb-1">Delivery instructions</div>
+                                    <div class="alert alert-light border mb-0">
+                                        {{ delivery.order.delivery_notes }}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                            <div class="small text-muted">
+
+                                {% if delivery.status == 'assigned' %}
+                                    Waiting to be dispatched.
+
+                                {% elif delivery.status == 'dispatched' %}
+                                    You can now start the journey.
+
+                                {% elif delivery.status == 'in_transit' %}
+                                    Delivery is currently in progress.
+
+                                {% elif delivery.status == 'customer_received' %}
+                                    Customer receipt confirmed.
+
+                                {% elif delivery.status == 'finalized' %}
+                                    Delivery completed.
+
+                                {% elif delivery.status == 'cancelled' %}
+                                    This delivery has been cancelled.
+
+                                {% else %}
+                                    Contact the administrator for assistance.
+                                {% endif %}
+
+                            </div>
+
+                            {% if delivery.status == 'assigned' %}
+
+                                <form method="post"
+                                      action="{% url 'dashboard:rider_update_progress' delivery.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="dispatched">
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                        Dispatch delivery
+                                    </button>
+                                </form>
+
+                            {% elif delivery.status == 'dispatched' %}
+
+                                <form method="post"
+                                      action="{% url 'dashboard:rider_update_progress' delivery.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="in_transit">
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-bicycle"></i>
+                                        Start delivery
+                                    </button>
+                                </form>
+
+                            {% elif delivery.status == 'in_transit' %}
+
+                                <form method="post"
+                                      action="{% url 'dashboard:rider_update_progress' delivery.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="customer_received">
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm"
+                                            onclick="return confirm('Confirm that the customer has received this order?');">
+                                        <i class="bi bi-check-circle"></i>
+                                        Confirm customer received
+                                    </button>
+                                </form>
+
+                            {% elif delivery.status == 'customer_received' or delivery.status == 'finalized' %}
+
+                                <span class="text-success small fw-semibold">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Completed
+                                </span>
+
+                            {% elif delivery.status == 'cancelled' %}
+
+                                <span class="text-danger small fw-semibold">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Cancelled
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="card p-4 text-center">
+        <div class="mb-3">
+            <i class="bi bi-truck display-4 text-muted"></i>
+        </div>
+
+        <h2 class="h5">No deliveries assigned yet</h2>
+
+        <p class="text-muted mb-0">
+            When the administrator assigns a delivery to you,
+            it will appear here.
+        </p>
+    </div>
+
+{% endif %}
+
+{% endblock %}

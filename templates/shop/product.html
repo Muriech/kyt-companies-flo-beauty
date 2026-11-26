@@ -1,0 +1,202 @@
+
+{% extends "site/base.html" %}{% load flo %}
+{% block title %}{{ product.name }} · {{ site.business_name }}{% endblock %}
+{% block desc %}{{ product.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalog:shop' %}">Shop</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'catalog:category' product.category.slug %}">{{ product.category.name }}</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    {% if product.image_url %}
+      <img id="main-img" class="product-img rounded-4" src="{{ product.image_url }}" alt="{{ product.name }}">
+    {% elif product.image %}
+      <img id="main-img" class="product-img rounded-4" src="{% if product.optimized_image %}{{ product.optimized_image.url }}{% else %}{{ product.image.url }}{% endif %}" alt="{{ product.name }}">
+    {% else %}
+      <div class="product-ph rounded-4"><i class="bi bi-flower1"></i></div>
+    {% endif %}
+
+    {% if gallery or product.image_url or product.image %}
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        {% if product.image_url %}
+          <img src="{{ product.image_url }}" width="64" height="64" class="rounded-3 border" style="object-fit:cover;cursor:pointer" alt="{{ product.name }}" onclick="var m=document.getElementById('main-img');if(m)m.src=this.src">
+        {% elif product.image %}
+          <img src="{% if product.optimized_image %}{{ product.optimized_image.url }}{% else %}{{ product.image.url }}{% endif %}" width="64" height="64" class="rounded-3 border" style="object-fit:cover;cursor:pointer" alt="{{ product.name }}" onclick="var m=document.getElementById('main-img');if(m)m.src=this.src">
+        {% endif %}
+        {% for g in gallery %}
+          <img src="{% if g.optimized_image %}{{ g.optimized_image.url }}{% else %}{{ g.image.url }}{% endif %}" width="64" height="64" loading="lazy" class="rounded-3 border" style="object-fit:cover;cursor:pointer" alt="{{ product.name }} photo {{ forloop.counter }}" onclick="var m=document.getElementById('main-img');if(m)m.src=this.src">
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-7">
+    <div class="text-muted small">{% if product.brand %}{{ product.brand.name }} · {% endif %}SKU {{ product.sku }}</div>
+
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <h1 class="h3 section-title">{{ product.name }}</h1>
+      {% if user.is_authenticated and not user.is_staff_member %}
+        <form method="post" action="{% url 'catalog:wishlist_toggle' product.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-secondary btn-sm" aria-label="Wishlist">
+            <i class="bi {% if wished %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+            {% if wished %}Saved{% else %}Save{% endif %}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if product.active_discount > 0 and product.sale_ends_at %}
+      <div class="alert alert-danger py-1 small">Sale ends <span data-countdown="{{ product.sale_ends_at|date:'c' }}"></span></div>
+    {% endif %}
+
+    {% if stats.n %}
+      <div class="text-warning" aria-label="Average rating {{ stats.avg|floatformat:1 }} out of 5">
+        {% for i in "12345" %}
+          <i class="bi bi-star{% if forloop.counter <= stats.avg %}-fill{% endif %}"></i>
+        {% endfor %}
+        <small class="text-muted">({{ stats.n }})</small>
+      </div>
+    {% endif %}
+
+    <p class="mt-2">{{ product.description|linebreaksbr }}</p>
+
+    {% if variants %}
+      <form method="post" action="{% url 'orders:cart_add' %}" class="bg-white p-3 rounded-4">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="cart">
+
+        {% if variants|length > 1 %}
+          <label class="form-label fw-semibold" for="variant_id">Choose option</label>
+          <select class="form-select mb-3" name="variant_id" id="variant_id">
+            {% for v in variants %}
+              <option value="{{ v.pk }}" {% if not v.in_stock %}disabled{% endif %}>{{ v.name }} — {{ v.retail_now|kes }}{% if not v.in_stock %} (out of stock){% endif %}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <input type="hidden" name="variant_id" value="{{ variants.0.pk }}">
+          <div class="mb-2">
+            {% if product.active_discount > 0 %}
+              <span class="old-price">{{ product.retail_price|kes }}</span>
+            {% endif %}
+            <span class="price fs-4">{{ variants.0.retail_now|kes }}</span>
+          </div>
+        {% endif %}
+
+        {% if product.wholesale_price %}
+          <div class="alert alert-success py-2 small">
+            <i class="bi bi-tags"></i>
+            Wholesale price from {{ product.wholesale_price|kes }} each when you buy {{ product.min_wholesale_qty }} or more. Applied automatically in your cart.
+          </div>
+        {% endif %}
+
+        <div class="d-flex gap-2">
+          <div style="width:110px">
+            <label class="visually-hidden" for="qty">Quantity</label>
+            <input id="qty" type="number" min="1" name="qty" value="1" class="form-control">
+          </div>
+          <button class="btn btn-rose flex-grow-1"><i class="bi bi-bag-plus"></i> Add to cart</button>
+        </div>
+
+        {% if variants|length == 1 %}
+          <div class="small mt-2 {% if variants.0.in_stock %}text-success{% else %}text-danger{% endif %}">
+            {% if variants.0.in_stock %}In stock{% else %}Out of stock{% endif %}
+          </div>
+        {% endif %}
+      </form>
+    {% else %}
+      <div class="alert alert-warning">This product is currently unavailable.</div>
+    {% endif %}
+
+    {% for v in variants %}
+      {% if not v.in_stock %}
+        <form method="post" action="{% url 'catalog:stock_alert' %}" class="bg-white p-3 rounded-4 mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="variant_id" value="{{ v.pk }}">
+          <div class="small fw-semibold mb-1">
+            {% if variants|length > 1 %}{{ v.name }} is out of stock.{% else %}Out of stock.{% endif %}
+            Tell me when it is back:
+          </div>
+          <div class="d-flex gap-2">
+            <input type="email" name="email" required class="form-control" value="{{ user.email }}" placeholder="Your email" aria-label="Email">
+            <button class="btn btn-outline-rose">Notify me</button>
+          </div>
+        </form>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<hr class="my-4">
+<h2 class="h5 section-title">Customer reviews</h2>
+
+{% for r in reviews %}
+  <div class="bg-white rounded-4 p-3 mb-2">
+    <div class="text-warning">
+      {% for i in "12345" %}
+        <i class="bi bi-star{% if forloop.counter <= r.rating %}-fill{% endif %}"></i>
+      {% endfor %}
+    </div>
+    <div>{{ r.comment }}</div>
+    <div class="small text-muted">{{ r.user.first_name }} · {{ r.created_at|date:"j M Y" }}</div>
+  </div>
+{% empty %}
+  <p class="text-muted">No reviews yet.</p>
+{% endfor %}
+
+{% if can_review %}
+  <form method="post" action="{% url 'catalog:review' product.slug %}" class="bg-white p-3 rounded-4">
+    {% csrf_token %}
+    <h3 class="h6">Review this product</h3>
+    <select name="rating" class="form-select mb-2" aria-label="Rating" required>
+      <option value="">Rating</option>
+      {% for i in "54321" %}
+        <option value="{{ i }}">{{ i }} star{{ i|pluralize }}</option>
+      {% endfor %}
+    </select>
+    <textarea name="comment" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Tell others what you think"></textarea>
+    <button class="btn btn-rose">Submit review</button>
+  </form>
+{% elif my_review %}
+  <p class="small text-muted">Thanks, you reviewed this product ({{ my_review.get_status_display|lower }}).</p>
+{% endif %}
+
+{% if recent %}
+  <h2 class="h5 section-title mt-4">Recently viewed</h2>
+  <div class="row g-3">
+    {% for p in recent %}
+      {% include "shop/_card.html" %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if related %}
+  <h2 class="h5 section-title mt-4">You may also like</h2>
+  <div class="row g-3">
+    {% for p in related %}
+      {% include "shop/_card.html" %}
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-countdown]').forEach(function(el){
+  var end=new Date(el.dataset.countdown).getTime();
+  function t(){
+    var d=end-Date.now();
+    if(d<=0){el.textContent='now';return}
+    var h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);
+    el.textContent='in '+(h>47?Math.floor(h/24)+' days':h+'h '+m+'m')
+  }
+  t();
+  setInterval(t,30000)
+});
+</script>
+{% endblock %}

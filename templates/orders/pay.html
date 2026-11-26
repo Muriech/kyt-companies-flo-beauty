@@ -1,0 +1,169 @@
+
+{% extends "site/base.html" %}
+{% load flo %}
+
+{% block title %}Pay for order {{ order.number }}{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:560px">
+
+    <h1 class="h4 section-title">Order {{ order.number }} placed</h1>
+
+    <p class="text-muted">
+        Complete your payment using M-Pesa Send Money.
+    </p>
+
+    {% if order.payment_status == 'paid' or order.balance <= 0 %}
+
+        <div class="alert alert-success">
+            <strong>Payment received. Thank you!</strong>
+            Your order has been fully paid.
+        </div>
+
+        <a class="btn btn-rose w-100"
+           href="{% url 'orders:detail' order.number %}">
+            View order
+        </a>
+
+    {% elif order.status != 'new' %}
+
+        <div class="alert alert-warning">
+            This order is not currently accepting payments.
+            Please contact the shop for assistance.
+        </div>
+
+        <a class="btn btn-outline-rose w-100"
+           href="{% url 'orders:detail' order.number %}">
+            View order
+        </a>
+
+    {% else %}
+
+        <div class="border rounded-3 p-3 mb-3">
+            <p class="mb-1 text-muted">Outstanding balance</p>
+            <p class="fs-3 fw-bold mb-0">{{ order.balance|kes }}</p>
+            <p class="small text-muted mb-0">
+                This amount includes the applicable delivery fee.
+            </p>
+        </div>
+
+        <div class="alert alert-info">
+            <h2 class="h6 fw-bold">How to pay using M-Pesa</h2>
+
+            <ol class="mb-2">
+                <li>Open M-Pesa on your phone.</li>
+                <li>Select <strong>Send Money</strong>.</li>
+                <li>Enter this FLO payment number:</li>
+            </ol>
+
+            <div class="text-center bg-white border rounded-3 p-3 mb-3">
+                <div class="small text-muted">Send Money to</div>
+                <div class="fs-3 fw-bold">0716 342 344</div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary mt-2"
+                        onclick="navigator.clipboard.writeText('0716342344').then(function(){document.getElementById('copy-phone').textContent='Copied';})">
+                    Copy number
+                </button>
+                <span id="copy-phone" class="small ms-2"></span>
+            </div>
+
+            <ol start="4" class="mb-0">
+                <li>Enter the amount you want to pay.</li>
+                <li>
+                    Use your order number
+                    <strong>{{ order.number }}</strong>
+                    as the account/reference where requested.
+                </li>
+                <li>Confirm the transaction using your M-Pesa PIN.</li>
+                <li>Enter the M-Pesa transaction code below.</li>
+            </ol>
+        </div>
+
+        {% if pending_submission %}
+
+            <div class="alert alert-warning">
+                <h2 class="h6 fw-bold">Payment awaiting verification</h2>
+
+                We have received your payment details. FLO staff will
+                verify the transaction before updating your order.
+
+                <hr>
+
+                <div><strong>Amount submitted:</strong>
+                    {{ pending_submission.amount|kes }}
+                </div>
+
+                <div><strong>Transaction code:</strong>
+                    {{ pending_submission.reference }}
+                </div>
+
+                <div><strong>Status:</strong> Awaiting verification</div>
+            </div>
+
+        {% else %}
+
+            <h2 class="h6 fw-bold mt-4">Submit your payment details</h2>
+
+            <p class="small text-muted">
+                You can submit a partial payment. The amount cannot exceed
+                your outstanding order balance.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.amount.id_for_label }}"
+                           class="form-label fw-semibold">
+                        Amount sent (KES)
+                    </label>
+                    {{ form.amount }}
+                    {% for error in form.amount.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.phone.id_for_label }}"
+                           class="form-label fw-semibold">
+                        Phone number used to send money
+                    </label>
+                    {{ form.phone }}
+                    {% for error in form.phone.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.reference.id_for_label }}"
+                           class="form-label fw-semibold">
+                        M-Pesa transaction code
+                    </label>
+                    {{ form.reference }}
+                    {% for error in form.reference.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-rose w-100">
+                    Submit payment for verification
+                </button>
+            </form>
+
+        {% endif %}
+
+        <p class="small text-muted mt-3 mb-0">
+            Your payment is not confirmed immediately after submission.
+            It will only be recorded after FLO staff verifies the transaction.
+        </p>
+
+    {% endif %}
+
+</div>
+{% endblock %}

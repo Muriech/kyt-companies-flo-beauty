@@ -1,0 +1,455 @@
+
+/* =====================================================
+   FLO BEAUTY — ADMIN DASHBOARD
+   Burgundy, blush pink and clean white theme
+   ===================================================== */
+
+:root {
+    --flo-burgundy: #641b35;
+    --flo-burgundy-dark: #451126;
+    --flo-pink: #f6e7ed;
+    --flo-pink-light: #fcf7f9;
+    --flo-accent: #bd557b;
+    --flo-text: #30252a;
+    --flo-muted: #81747a;
+    --flo-border: #eee5e9;
+    --flo-white: #ffffff;
+    --flo-shadow: 0 4px 18px rgba(65, 20, 40, .06);
+}
+
+/* General page */
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f8f6f7;
+    color: var(--flo-text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+}
+
+a {
+    color: var(--flo-accent);
+}
+
+a:hover {
+    color: var(--flo-burgundy);
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1030;
+    display: flex;
+    flex-direction: column;
+    width: 255px;
+    height: 100vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--flo-burgundy), var(--flo-burgundy-dark));
+    color: white;
+    box-shadow: 4px 0 18px rgba(35, 10, 20, .12);
+}
+
+.brand {
+    padding: 25px 22px 22px;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1.5;
+}
+
+.brand small {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.sidebar-menu {
+    flex: 1;
+    padding: 15px 12px;
+}
+
+.sidebar-menu .grp {
+    margin: 22px 10px 8px;
+    color: #e9b9ca;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 3px 0;
+    padding: 11px 12px;
+    border-radius: 8px;
+    color: rgba(255,255,255,.82);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+.sidebar-menu a i {
+    width: 19px;
+    font-size: 16px;
+    text-align: center;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a:focus {
+    background: rgba(255,255,255,.12);
+    color: white;
+}
+
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid rgba(255,255,255,.13);
+}
+
+.sidebar-footer .btn {
+    min-height: 39px;
+    border-color: rgba(255,255,255,.35);
+}
+
+/* Main content */
+.content {
+    min-height: 100vh;
+    margin-left: 255px;
+    padding: 28px 32px 45px;
+}
+
+.content > .d-flex:first-child {
+    min-height: 38px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--flo-border);
+}
+
+/* Headings */
+.content h1,
+.content h2,
+.content h3,
+.content h4 {
+    color: var(--flo-burgundy-dark);
+    font-weight: 700;
+}
+
+.content h1 {
+    margin-bottom: 22px;
+}
+
+.content h2 {
+    margin-top: 24px;
+    margin-bottom: 14px;
+}
+
+/* Cards and dashboard statistics */
+.card {
+    border: 1px solid var(--flo-border);
+    border-radius: 12px;
+    background: var(--flo-white);
+    box-shadow: var(--flo-shadow);
+}
+
+.card.stat {
+    height: 100%;
+    min-height: 105px;
+    border-left: 4px solid var(--flo-accent);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.card.stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(65,20,40,.10);
+}
+
+.stat .help {
+    margin-bottom: 9px;
+    color: var(--flo-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stat .num {
+    color: var(--flo-burgundy);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* Tables */
+.table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--flo-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: var(--flo-shadow);
+}
+
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.table thead th {
+    padding: 13px 14px;
+    background: var(--flo-pink-light);
+    color: var(--flo-burgundy);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--flo-border);
+}
+
+.table tbody td {
+    padding: 13px 14px;
+    border-color: var(--flo-border);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table-hover tbody tr:hover {
+    background: var(--flo-pink-light);
+}
+
+.table a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Forms */
+.form-control,
+.form-select {
+    min-height: 42px;
+    border: 1px solid #e5dce1;
+    border-radius: 8px;
+    color: var(--flo-text);
+    font-size: 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--flo-accent);
+    box-shadow: 0 0 0 .2rem rgba(189,85,123,.13);
+}
+
+.form-label {
+    margin-bottom: 7px;
+    color: #514149;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+textarea.form-control {
+    min-height: 100px;
+}
+
+.form-check-input:checked {
+    background-color: var(--flo-burgundy);
+    border-color: var(--flo-burgundy);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 15px;
+}
+
+.btn-primary {
+    border-color: var(--flo-burgundy);
+    background: var(--flo-burgundy);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    border-color: var(--flo-burgundy-dark);
+    background: var(--flo-burgundy-dark);
+}
+
+.btn-outline-primary {
+    border-color: var(--flo-burgundy);
+    color: var(--flo-burgundy);
+}
+
+.btn-outline-primary:hover {
+    border-color: var(--flo-burgundy);
+    background: var(--flo-burgundy);
+    color: white;
+}
+
+/* Labels and alerts */
+.badge {
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.alert {
+    border: 0;
+    border-radius: 10px;
+}
+
+.alert-info {
+    background: #edf5fa;
+    color: #28546b;
+}
+
+.alert-warning {
+    background: #fff5df;
+    color: #77551b;
+}
+
+.alert-success {
+    background: #eaf6ee;
+    color: #28613a;
+}
+
+/* Pagination */
+.pagination .page-link {
+    border-color: var(--flo-border);
+    color: var(--flo-burgundy);
+}
+
+.pagination .active .page-link {
+    border-color: var(--flo-burgundy);
+    background: var(--flo-burgundy);
+    color: white;
+}
+
+/* Staff creation and editing forms */
+.staff-page {
+    max-width: 1200px;
+}
+
+.staff-page .form-control,
+.staff-page .form-select {
+    width: 100%;
+    min-height: 44px;
+}
+
+.staff-page .staff-role-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.staff-page .staff-role-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid #e5dce5;
+    border-radius: 9px;
+    background: #fff;
+    min-width: 0;
+}
+
+.staff-page .staff-role-option:hover {
+    background: #faf5f9;
+    border-color: #c0396b;
+}
+
+.staff-page .staff-role-option input[type="checkbox"] {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.staff-page .staff-role-option label {
+    flex: 1;
+    margin: 0;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.staff-page .form-check {
+    padding-left: 1.7em;
+}
+
+.staff-page .form-check-input {
+    cursor: pointer;
+}
+
+/* Mobile layout */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 20px 18px 35px;
+    }
+}
+
+@media (max-width: 576px) {
+    .content {
+        padding: 15px 12px 30px;
+    }
+
+    .brand {
+        padding: 20px;
+    }
+
+    .stat .num {
+        font-size: 20px;
+    }
+
+    .staff-page .staff-role-list {
+        grid-template-columns: 1fr;
+    }
+
+    .staff-page form {
+        padding: 16px !important;
+    }
+
+    .table tbody td {
+        padding: 10px;
+    }
+}
+
+/* Printing */
+@media print {
+    .sidebar,
+    .no-print,
+    .sidebar-footer,
+    button,
+    .btn {
+        display: none !important;
+    }
+
+    .content {
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background: white;
+    }
+
+    .card {
+        box-shadow: none;
+    }
+}

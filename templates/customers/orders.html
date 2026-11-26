@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}My orders · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="row g-4"><div class="col-md-3">{% include "customers/_nav.html" %}</div><div class="col-md-9"><div class="bg-white rounded-4 p-3 p-md-4"><h1 class="h4 section-title mb-3">My orders</h1>
+{% for o in orders %}<a class="d-flex justify-content-between flex-wrap text-decoration-none text-dark border-bottom py-2" href="{% url 'orders:detail' o.number %}"><span><strong>{{ o.number }}</strong><br><small class="text-muted">{{ o.created_at|date:"j M Y, H:i" }}</small></span><span class="text-end">{{ o.total|kes }}<br><span class="badge bg-secondary">{{ o.get_status_display }}</span> <span class="badge {% if o.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ o.get_payment_status_display }}</span></span></a>{% empty %}<p class="text-muted">You have not placed any orders yet.</p>{% endfor %}
+
+</div></div></div>{% endblock %}

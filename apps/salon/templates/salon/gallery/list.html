@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLO Salon Gallery Management</title>
+<style>
+    .gallery-page {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .gallery-header {
+        background: linear-gradient(135deg, #54216f, #9b477d);
+        color: white;
+        padding: 25px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .gallery-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+    }
+
+    .gallery-button {
+        display: inline-block;
+        background: #54216f;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .gallery-button:hover {
+        background: #71358f;
+        color: white;
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+    }
+
+    .gallery-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, .09);
+    }
+
+    .gallery-card img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+    }
+
+    .gallery-details {
+        padding: 16px;
+    }
+
+    .gallery-details h3 {
+        margin-top: 0;
+        color: #54216f;
+    }
+
+    .gallery-status {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .gallery-empty {
+        background: #f7f2fa;
+        padding: 35px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .gallery-card-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .gallery-card-actions a {
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .gallery-delete {
+        color: #c0392b;
+    }
+
+    @media(max-width:600px) {
+        .gallery-page {
+            padding: 12px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="gallery-page">
+
+    <div class="gallery-header">
+        <h1>FLO Salon</h1>
+        <h2>Gallery Management</h2>
+        <p>Manage salon photos, captions and website gallery visibility.</p>
+        <small>Powered by KyT COMPANIES</small>
+    </div>
+
+    <div class="gallery-actions">
+        <a href="{% url 'salon:gallery_create' %}" class="gallery-button">
+            + Upload Gallery Photo
+        </a>
+
+        <a href="{% url 'salon:dashboard' %}" class="gallery-button">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if gallery_images %}
+    <div class="gallery-grid">
+
+        {% for item in gallery_images %}
+        <div class="gallery-card">
+
+            {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.caption|default:'FLO Salon gallery photo' }}">
+            {% endif %}
+
+            <div class="gallery-details">
+
+                <h3>
+                    {{ item.caption|default:"Salon Gallery Photo" }}
+                </h3>
+
+                {% if item.hairstyle %}
+                <p><strong>Hairstyle:</strong> {{ item.hairstyle.name }}</p>
+                {% endif %}
+
+                {% if item.service %}
+                <p><strong>Service:</strong> {{ item.service.name }}</p>
+                {% endif %}
+
+                <p><strong>Display position:</strong> {{ item.position }}</p>
+
+                <p class="gallery-status">
+                    {% if item.is_active %}
+                    <span style="color:green;">Active</span>
+                    {% else %}
+                    <span style="color:#c0392b;">Inactive</span>
+                    {% endif %}
+                </p>
+
+                <div class="gallery-card-actions">
+                    <a href="{% url 'salon:gallery_edit' item.id %}">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'salon:gallery_delete' item.id %}" class="gallery-delete">
+                        Delete
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <div class="gallery-empty">
+        <h2>No gallery photos uploaded yet</h2>
+        <p>Start building your FLO Salon photo gallery.</p>
+
+        <a href="{% url 'salon:gallery_create' %}" class="gallery-button">
+            Upload First Photo
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

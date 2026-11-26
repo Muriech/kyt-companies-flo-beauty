@@ -1,0 +1,734 @@
+{% extends "site/base.html" %}
+{% load flo %}
+
+{% block head %}
+<style>
+/* KyT COMPANIES ? homepage design */
+.mb-home {
+    --mb-ivory: #faf7f0;
+    --mb-champagne: #e9ddc8;
+    --mb-gold: #ad8952;
+    --mb-espresso: #34271f;
+    --mb-muted: #81756b;
+    color: var(--mb-espresso);
+}
+.mb-home h1,
+.mb-home h2,
+.mb-home h3,
+.mb-home .mb-serif {
+    font-family: Georgia, "Times New Roman", serif;
+}
+.mb-eyebrow {
+    color: var(--mb-gold);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+.mb-hero {
+    min-height: 440px;
+    overflow: hidden;
+    position: relative;
+    border-radius: 4px;
+    background: linear-gradient(100deg, rgba(35,25,20,.78), rgba(35,25,20,.12)),
+                var(--mb-hero-image, linear-gradient(120deg,#d8c7ae,#8b7561));
+    background-position: center;
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    color: #fff;
+}
+.mb-hero-content {
+    max-width: 680px;
+    padding: clamp(2rem,6vw,5rem);
+}
+.mb-hero h1 {
+    font-size: clamp(2.6rem,6vw,5rem);
+    line-height: 1.05;
+    font-weight: 400;
+}
+.mb-hero p {
+    max-width: 520px;
+    color: rgba(255,255,255,.88);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+.mb-button {
+    display: inline-block;
+    padding: .85rem 1.65rem;
+    background: var(--mb-gold);
+    border: 1px solid var(--mb-gold);
+    color: #fff;
+    text-decoration: none;
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    transition: .2s ease;
+}
+.mb-button:hover {
+    background: #8d6d3e;
+    border-color: #8d6d3e;
+    color: #fff;
+}
+.mb-button-outline {
+    background: transparent;
+    border-color: rgba(255,255,255,.8);
+}
+.mb-button-outline:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--mb-espresso);
+}
+.mb-section {
+    padding-top: 3.7rem;
+    padding-bottom: 1rem;
+}
+.mb-section-heading {
+    font-size: clamp(1.8rem,3vw,2.5rem);
+    font-weight: 400;
+}
+.mb-section-intro {
+    color: var(--mb-muted);
+    max-width: 560px;
+    line-height: 1.7;
+}
+.mb-category {
+    position: relative;
+    display: block;
+    min-height: 250px;
+    overflow: hidden;
+    background: #e9e0d4;
+    color: #fff;
+    text-decoration: none;
+}
+.mb-category img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    transition: transform .5s ease;
+}
+.mb-category:hover img {
+    transform: scale(1.05);
+}
+.mb-category-placeholder {
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9b876e;
+    font-size: 3rem;
+}
+.mb-category::after {
+    content: "";
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(transparent,rgba(25,20,16,.72));
+}
+.mb-category-name {
+    position: absolute;
+    z-index: 1;
+    left: 1.25rem;
+    bottom: 1.1rem;
+    font: 1.55rem Georgia,serif;
+    color: #fff;
+}
+.mb-promise {
+    background: var(--mb-ivory);
+    border: 1px solid #eee5d8;
+    padding: 1.7rem 1rem;
+    height: 100%;
+    text-align: center;
+}
+.mb-promise i {
+    color: var(--mb-gold);
+    font-size: 1.7rem;
+}
+.mb-promise h3 {
+    font-size: 1.15rem;
+    margin-top: .8rem;
+}
+.mb-promise p {
+    color: var(--mb-muted);
+    font-size: .88rem;
+    margin-bottom: 0;
+}
+.mb-collection {
+    border-top: 1px solid #e9dfd1;
+}
+.mb-text-link {
+    color: var(--mb-gold);
+    text-decoration: none;
+    font-size: .82rem;
+    letter-spacing: .06em;
+}
+.mb-text-link:hover {
+    color: var(--mb-espresso);
+    text-decoration: underline;
+}
+.mb-journal-card {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #eee7dc;
+}
+.mb-journal-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+.mb-journal-placeholder {
+    height: 220px;
+    background: var(--mb-ivory);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--mb-gold);
+    font-size: 2.5rem;
+}
+.mb-journal-body {
+    padding: 1.3rem;
+}
+.mb-journal-body h3 {
+    font-size: 1.3rem;
+    line-height: 1.4;
+}
+.mb-journal-body p {
+    color: var(--mb-muted);
+    font-size: .9rem;
+    line-height: 1.7;
+}
+.mb-banner {
+    overflow: hidden;
+    border-radius: 4px;
+}
+.mb-banner img {
+    width: 100%;
+    max-height: 440px;
+    object-fit: cover;
+}
+.mb-home .section-title {
+    color: var(--mb-espresso);
+}
+
+/* FLO SALON cross-promotion */
+.mb-salon-promo {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem,5vw,4rem);
+    color: #fff;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(233,221,200,.22), transparent 34%),
+        linear-gradient(115deg, #34271f, #66503d 58%, #8b7052);
+    border: 1px solid #ad8952;
+}
+.mb-salon-promo::after {
+    content: "F";
+    position: absolute;
+    right: 4%;
+    top: 50%;
+    transform: translateY(-50%);
+    font: clamp(12rem,25vw,22rem) Georgia,serif;
+    line-height: 1;
+    color: rgba(255,255,255,.045);
+    pointer-events: none;
+}
+.mb-salon-promo-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+}
+.mb-salon-promo .mb-eyebrow {
+    color: #e9ddc8;
+}
+.mb-salon-promo h2 {
+    font-size: clamp(2rem,4vw,3.4rem);
+    font-weight: 400;
+    line-height: 1.12;
+    color: #fff;
+}
+.mb-salon-promo p {
+    max-width: 590px;
+    color: rgba(255,255,255,.84);
+    line-height: 1.8;
+}
+.mb-salon-promo .mb-button {
+    background: #ad8952;
+    border-color: #d2b783;
+}
+.mb-salon-promo .mb-button:hover {
+    background: #c19d65;
+    border-color: #c19d65;
+}
+.mb-salon-promo-note {
+    color: #e9ddc8;
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+@media(max-width:767px) {
+    .mb-hero { min-height: 390px; }
+    .mb-category img,
+    .mb-category-placeholder { height: 210px; }
+    .mb-category { min-height: 210px; }
+    .mb-section { padding-top: 2.7rem; }
+}
+
+/* KYT PREMIUM HOMEPAGE REFRESH */
+.mb-home {
+    --mb-ivory: #fbf8f2;
+    --mb-champagne: #eadcc3;
+    --mb-gold: #bd995e;
+    --mb-espresso: #351d32;
+    --mb-muted: #786d76;
+}
+
+.mb-home {
+    color: var(--mb-espresso);
+}
+
+.mb-hero {
+    min-height: 510px;
+    border-radius: 14px;
+    background-color: #351d32;
+    background-image:
+        linear-gradient(90deg,
+            rgba(35, 16, 35, .88) 0%,
+            rgba(53, 29, 50, .68) 48%,
+            rgba(53, 29, 50, .12) 100%),
+        var(--mb-hero-image, linear-gradient(120deg, #72516b, #bd995e));
+    background-position: center;
+    background-size: cover;
+    box-shadow: 0 15px 40px rgba(53, 29, 50, .15);
+}
+
+.mb-hero-content {
+    max-width: 740px;
+    padding: clamp(2rem, 7vw, 5.5rem);
+}
+
+.mb-hero .mb-eyebrow {
+    color: #ead3a9;
+    letter-spacing: .25em;
+}
+
+.mb-hero h1 {
+    max-width: 700px;
+    font-size: clamp(2.7rem, 6vw, 5.2rem);
+    line-height: 1.08;
+    font-weight: 400;
+    letter-spacing: -.025em;
+    text-shadow: 0 3px 20px rgba(0,0,0,.18);
+}
+
+.mb-hero p {
+    font-size: clamp(.98rem, 1.5vw, 1.12rem);
+    line-height: 1.85;
+}
+
+.mb-button {
+    border-radius: 4px;
+    padding: .95rem 1.7rem;
+    background: #bd995e;
+    border-color: #bd995e;
+    color: #281a27;
+    font-weight: 700;
+    letter-spacing: .09em;
+    transition: all .25s ease;
+}
+
+.mb-button:hover {
+    background: #d5b77e;
+    border-color: #d5b77e;
+    color: #281a27;
+    transform: translateY(-2px);
+}
+
+.mb-button-outline {
+    color: #fff;
+    border-color: rgba(255,255,255,.8);
+    background: rgba(255,255,255,.06);
+}
+
+.mb-button-outline:hover {
+    background: #fff;
+    color: #351d32;
+}
+
+.mb-banner {
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(53, 29, 50, .13);
+    background: #351d32;
+}
+
+.mb-banner .carousel-item {
+    position: relative;
+}
+
+.mb-banner img {
+    display: block;
+    width: 100%;
+    height: 510px;
+    max-height: none;
+    object-fit: cover;
+}
+
+.mb-banner .carousel-caption {
+    z-index: 2;
+}
+
+.mb-banner .carousel-caption h2 {
+    max-width: 750px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.2rem, 5.5vw, 4.6rem);
+    font-weight: 400;
+    line-height: 1.1;
+    text-shadow: 0 3px 18px rgba(0,0,0,.35);
+}
+
+.mb-banner .carousel-caption p {
+    max-width: 540px;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    text-shadow: 0 2px 10px rgba(0,0,0,.4);
+}
+
+.mb-banner .carousel-control-prev,
+.mb-banner .carousel-control-next {
+    z-index: 3;
+    width: 7%;
+}
+
+.mb-eyebrow {
+    color: var(--mb-gold);
+}
+
+.mb-section-heading {
+    color: var(--mb-espresso);
+}
+
+.mb-promise {
+    border-radius: 10px;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.mb-promise:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(53,29,50,.08);
+}
+
+.mb-salon-promo {
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(53,29,50,.12);
+}
+
+.mb-category {
+    border-radius: 10px;
+}
+
+.mb-journal-card {
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.mb-journal-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(53,29,50,.10);
+}
+
+@media(max-width:767px) {
+    .mb-hero {
+        min-height: 430px;
+        border-radius: 9px;
+        background-image:
+            linear-gradient(90deg,
+                rgba(35,16,35,.84),
+                rgba(53,29,50,.48)),
+            var(--mb-hero-image, linear-gradient(120deg,#72516b,#bd995e));
+    }
+
+    .mb-hero-content {
+        padding: 2rem 1.4rem;
+    }
+
+    .mb-hero h1 {
+        font-size: clamp(2.5rem, 11vw, 3.6rem);
+    }
+
+    .mb-banner {
+        border-radius: 9px;
+    }
+
+    .mb-banner img {
+        height: 390px;
+    }
+
+    .mb-banner .carousel-caption {
+        padding: 1.4rem !important;
+    }
+
+    .mb-banner .carousel-caption h2 {
+        font-size: clamp(2rem, 9vw, 3rem);
+    }
+
+    .mb-banner .carousel-caption p {
+        font-size: .9rem;
+    }
+
+    .mb-button {
+        padding: .8rem 1.15rem;
+        font-size: .72rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-home">
+
+    {% if banners %}
+        <div id="banners" class="carousel slide mb-4 mb-banner" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% for b in banners %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ b.image.url }}" class="d-block w-100" alt="{{ b.title }}">
+                        <div class="carousel-caption text-start h-100 d-flex flex-column justify-content-center"
+                             style="left:0;right:0;top:0;bottom:0;padding:clamp(1.5rem,6vw,5rem);background:linear-gradient(90deg,rgba(35,25,20,.72),transparent)">
+                            <div class="mb-eyebrow text-white">KyT COMPANIES</div>
+                            <h2 class="display-4 mb-3">{{ b.title }}</h2>
+                            <p class="d-none d-md-block">{{ b.subtitle }}</p>
+                            {% if b.link %}
+                                <div>
+                                    <a class="mb-button" href="{{ b.link }}">{{ b.button_text|default:"Discover more" }}</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if banners|length > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#banners" data-bs-slide="prev" aria-label="Previous">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#banners" data-bs-slide="next" aria-label="Next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            {% endif %}
+        </div>
+    {% elif site.show_hero %}
+        <section class="mb-hero mb-4"
+            {% if site.hero_image %}style="--mb-hero-image:url('{{ site.hero_image.url }}')"{% endif %}>
+            <div class="mb-hero-content">
+                <div class="mb-eyebrow text-white mb-3">THE ART OF BEAUTY</div>
+                <h1>{{ site.hero_title|default:"Beauty, beautifully curated." }}</h1>
+                <p class="mt-3">{{ site.hero_subtitle }}</p>
+                {% if site.show_hero_buttons %}
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a class="mb-button" href="{% url 'catalog:shop' %}">
+                            {{ site.hero_button_text|default:"Shop the collection" }}
+                        </a>
+                        <a class="mb-button mb-button-outline" href="{% url 'catalog:wholesale' %}">
+                            {{ site.hero_secondary_button_text|default:"Wholesale" }}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if site.show_highlights %}
+        <section class="row g-3 my-4">
+            <div class="col-md-4">
+                <div class="mb-promise">
+                    <i class="bi bi-gem"></i>
+                    <h3>{{ site.highlight_1_title|default:"Beauty, thoughtfully chosen" }}</h3>
+                    <p>{{ site.highlight_1_text|default:"Discover a carefully curated beauty collection." }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-promise">
+                    <i class="bi bi-phone"></i>
+                    <h3>{{ site.highlight_2_title|default:"Convenient M-Pesa payments" }}</h3>
+                    <p>{{ site.highlight_2_text|default:"Enjoy a simple and convenient checkout." }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-promise">
+                    <i class="bi bi-box-seam"></i>
+                    <h3>{{ site.highlight_3_title|default:"Retail & wholesale" }}</h3>
+                    <p>{{ site.highlight_3_text|default:"Shop for yourself or stock your business." }}</p>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="mb-section" aria-labelledby="flo-salon-heading">
+        <div class="mb-salon-promo">
+            <div class="mb-salon-promo-content">
+                <div class="mb-eyebrow mb-3">
+                    ANOTHER BEAUTY EXPERIENCE BY KYT COMPANIES
+                </div>
+                <div class="mb-salon-promo-note mb-3">
+                    <i class="bi bi-stars me-1"></i> Introducing FLO SALON
+                </div>
+                <h2 id="flo-salon-heading" class="mb-3">
+                    Your Beauty Journey Doesn't Stop Here!
+                </h2>
+                <p class="mb-4">
+                    Love discovering beauty with KyT? There's more waiting
+                    for you. Step into FLO SALON, explore our salon experience
+                    and discover what's in store for your beauty journey.
+                    Your next beauty experience could be just one click away!
+                </p>
+                <a class="mb-button" href="{{ flo_salon_url }}/"
+                   target="_blank" rel="noopener">
+                    DISCOVER WHAT FLO SALON OFFERS
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+                <div class="mb-salon-promo-note mt-4">
+                    FLO SALON <span class="mx-2">|</span> PART OF KYT COMPANIES
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if site.show_categories and categories %}
+        <section class="mb-section">
+            <div class="text-center mb-4">
+                <div class="mb-eyebrow">EXPLORE OUR COLLECTIONS</div>
+                <h2 class="mb-section-heading mt-2">{{ site.categories_heading|default:"Find your beauty essentials" }}</h2>
+                <p class="mb-section-intro mx-auto">Explore thoughtfully selected products for your beauty routine.</p>
+            </div>
+            <div class="row g-3">
+                {% for c in categories %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a class="mb-category" href="{% url 'catalog:category' c.slug %}">
+                            {% if c.homepage_products %}
+                                <img src="{{ c.homepage_products.0.image.url }}" alt="{{ c.name }}" loading="lazy">
+                            {% else %}
+                                <div class="mb-category-placeholder"><i class="bi bi-flower1"></i></div>
+                            {% endif %}
+                            <span class="mb-category-name">{{ c.name }}</span>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if site.show_sale_section and on_sale %}
+        <section class="mb-section mb-collection">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 pt-4">
+                <div>
+                    <div class="mb-eyebrow">SPECIAL SELECTION</div>
+                    <h2 class="mb-section-heading mt-2">{{ site.sale_heading|default:"The beauty edit: special offers" }}</h2>
+                </div>
+                <a class="mb-text-link" href="{% url 'catalog:sale' %}">{{ site.sale_link_text|default:"VIEW ALL OFFERS" }} ?</a>
+            </div>
+            <div class="row g-3">
+                {% for p in on_sale %}
+                    {% include "shop/_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if site.show_featured_section and featured %}
+        <section class="mb-section mb-collection">
+            <div class="pt-4 mb-3">
+                <div class="mb-eyebrow">HANDPICKED FOR YOU</div>
+                <h2 class="mb-section-heading mt-2">{{ site.featured_heading|default:"Our favourites" }}</h2>
+            </div>
+            <div class="row g-3">
+                {% for p in featured %}
+                    {% include "shop/_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if site.show_wholesale_section and wholesale %}
+        <section class="mb-section mb-collection">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 pt-4">
+                <div>
+                    <div class="mb-eyebrow">FOR YOUR BUSINESS</div>
+                    <h2 class="mb-section-heading mt-2">{{ site.wholesale_heading|default:"Wholesale, made simple" }}</h2>
+                </div>
+                <a class="mb-text-link" href="{% url 'catalog:wholesale' %}">{{ site.wholesale_link_text|default:"EXPLORE WHOLESALE" }} ?</a>
+            </div>
+            <div class="row g-3">
+                {% for p in wholesale %}
+                    {% include "shop/_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if site.show_recent_section and recent %}
+        <section class="mb-section mb-collection">
+            <div class="pt-4 mb-3">
+                <div class="mb-eyebrow">PICK UP WHERE YOU LEFT OFF</div>
+                <h2 class="mb-section-heading mt-2">{{ site.recent_heading|default:"Recently viewed" }}</h2>
+            </div>
+            <div class="row g-3">
+                {% for p in recent|slice:":4" %}
+                    {% include "shop/_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if site.show_newest_section %}
+        <section class="mb-section mb-collection">
+            <div class="pt-4 mb-3">
+                <div class="mb-eyebrow">JUST ARRIVED</div>
+                <h2 class="mb-section-heading mt-2">{{ site.newest_heading|default:"Discover the latest" }}</h2>
+            </div>
+            <div class="row g-3">
+                {% for p in newest %}
+                    {% include "shop/_card.html" %}
+                {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted">Our new collections will be arriving soon.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if journal_articles %}
+        <section class="mb-section mb-collection">
+            <div class="text-center pt-4 mb-4">
+                <div class="mb-eyebrow">NOTES ON BEAUTY & STYLE</div>
+                <h2 class="mb-section-heading mt-2">The Beauty Journal</h2>
+                <p class="mb-section-intro mx-auto">Ideas, inspiration and thoughtful advice from the world of beauty.</p>
+                <a class="mb-text-link" href="{% url 'core:blog' %}">EXPLORE THE JOURNAL ?</a>
+            </div>
+            <div class="row g-4">
+                {% for a in journal_articles %}
+                    <div class="col-md-4">
+                        <article class="mb-journal-card">
+                            <a href="{% url 'core:article' a.slug %}" class="text-decoration-none">
+                                {% if a.image %}
+                                    <img src="{{ a.image.url }}" alt="{{ a.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="mb-journal-placeholder"><i class="bi bi-journal-richtext"></i></div>
+                                {% endif %}
+                            </a>
+                            <div class="mb-journal-body">
+                                <div class="mb-eyebrow mb-2">{{ a.published_at|date:"d M Y" }}</div>
+                                <h3><a class="text-decoration-none text-dark" href="{% url 'core:article' a.slug %}">{{ a.title }}</a></h3>
+                                {% if a.excerpt %}
+                                    <p class="mt-2">{{ a.excerpt|truncatewords:24 }}</p>
+                                {% endif %}
+                                <a class="mb-text-link" href="{% url 'core:article' a.slug %}">READ STORY ?</a>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+</div>
+{% endblock %}

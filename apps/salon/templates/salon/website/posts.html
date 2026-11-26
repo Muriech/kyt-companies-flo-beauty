@@ -1,0 +1,34 @@
+{% extends "salon/website/base.html" %}
+{% block title %}Beauty Articles | {{ salon.name }}{% endblock %}
+{% block content %}
+<section class="hero" style="min-height:260px;">
+    <div class="hero-content">
+        <div class="eyebrow">FLO Salon journal</div>
+        <h1>Beauty Tips & Updates</h1>
+        <p>Discover beauty advice, salon news, announcements and special offers.</p>
+    </div>
+</section>
+<main class="container section">
+    {% if posts %}
+    <div class="grid">
+        {% for post in posts %}
+        <article class="card">
+            {% if post.cover_image %}<img src="{{ post.cover_image.url }}" alt="{{ post.title }}">{% endif %}
+            <div class="card-content">
+                <span class="tag">{{ post.get_category_display }}</span>
+                <h3>{{ post.title }}</h3>
+                <p class="muted">{{ post.excerpt|default:post.body|truncatewords:28 }}</p>
+                <small class="muted">{{ post.published_at|date:"d M Y" }}</small><br>
+                <a class="btn" href="{% url 'salon:website_post_detail' post.slug %}">Read More</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <h2>No articles published yet</h2>
+        <p>Please check again soon for beauty tips and FLO Salon updates.</p>
+    </div>
+    {% endif %}
+</main>
+{% endblock %}

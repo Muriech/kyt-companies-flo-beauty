@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Role{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{% if role %}Edit role: {{ role.name }}{% else %}New role{% endif %}</h1>
+<form method="post">{% csrf_token %}<div class="bg-white rounded-3 p-3 mb-3" style="max-width:520px">{% include "site/_form.html" %}</div>
+<div class="row g-3">{% for g, ps in perms_by_group.items %}<div class="col-md-6 col-xl-4"><div class="perm-grp"><strong>{{ g }}</strong>{% for p in ps %}<div class="form-check"><input class="form-check-input" type="checkbox" name="perm" value="{{ p.codename }}" id="p{{ p.pk }}" {% if p.codename in selected %}checked{% endif %}><label class="form-check-label" for="p{{ p.pk }}">{{ p.label }}</label></div>{% endfor %}</div></div>{% endfor %}</div>
+<p class="help mt-2">Settings, audit log and role management are only for the Super Admin and cannot be given to others.</p><button class="btn btn-rose">Save role</button> <a class="btn btn-link" href="{% url 'dashboard:roles' %}">Cancel</a></form>
+{% if role and not role.is_system %}<form class="mt-3" method="post" action="{% url 'dashboard:role_delete' role.pk %}" onsubmit="return confirm('Delete this role?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Delete role</button></form>{% endif %}
+
+{% endblock %}

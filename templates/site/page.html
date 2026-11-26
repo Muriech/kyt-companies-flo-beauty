@@ -1,0 +1,232 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ page.title }} · {{ site.business_name }}{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 py-md-5">
+
+    {% if has_about_content %}
+
+    <!-- ABOUT US HERO -->
+    <section class="bg-white rounded-4 shadow-sm overflow-hidden mb-4">
+
+        {% if page.hero_image %}
+        <div class="mb-0">
+            <img src="{{ page.hero_image.url }}" alt="{{ page.title }}" class="w-100"
+                style="max-height: 480px; object-fit: cover;">
+        </div>
+        {% endif %}
+
+        <div class="p-4 p-md-5 text-center">
+
+            <span class="badge rounded-pill bg-light text-dark mb-3">
+                GET TO KNOW US
+            </span>
+
+            <h1 class="display-5 fw-bold mb-3">
+                {{ page.title }}
+            </h1>
+
+            {% if page.introduction %}
+            <div class="fs-5 text-muted mx-auto" style="max-width: 850px;">
+                {{ page.introduction|linebreaksbr }}
+            </div>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- WHO WE ARE -->
+    {% if page.who_we_are %}
+    <section class="bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
+
+        <h2 class="h3 fw-bold mb-3">
+            Who We Are
+        </h2>
+
+        <div class="text-muted">
+            {{ page.who_we_are|linebreaksbr }}
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- OUR STORY -->
+    {% if page.our_story or page.story_image %}
+    <section class="bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
+
+        <div class="row align-items-center g-4">
+
+            {% if page.story_image %}
+            <div class="col-lg-5">
+                <img src="{{ page.story_image.url }}" alt="The story of {{ site.business_name }}"
+                    class="img-fluid rounded-4 w-100" style="max-height: 420px; object-fit: cover;">
+            </div>
+            {% endif %}
+
+            <div class="{% if page.story_image %}col-lg-7{% else %}col-12{% endif %}">
+
+                <h2 class="h3 fw-bold mb-3">
+                    Our Story
+                </h2>
+
+                {% if page.our_story %}
+                <div class="text-muted">
+                    {{ page.our_story|linebreaksbr }}
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- MISSION AND VISION -->
+    {% if page.mission or page.vision %}
+    <section class="row g-4 mb-4">
+
+        {% if page.mission %}
+        <div class="col-md-6">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 h-100">
+
+                <div class="mb-3">
+                    <i class="bi bi-bullseye fs-1 text-primary"></i>
+                </div>
+
+                <h2 class="h4 fw-bold mb-3">
+                    Our Mission
+                </h2>
+
+                <div class="text-muted">
+                    {{ page.mission|linebreaksbr }}
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+        {% if page.vision %}
+        <div class="col-md-6">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 h-100">
+
+                <div class="mb-3">
+                    <i class="bi bi-eye fs-1 text-primary"></i>
+                </div>
+
+                <h2 class="h4 fw-bold mb-3">
+                    Our Vision
+                </h2>
+
+                <div class="text-muted">
+                    {{ page.vision|linebreaksbr }}
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+    {% endif %}
+
+
+    <!-- WHY CHOOSE US -->
+    {% if page.why_choose_us %}
+    <section class="bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
+
+        <h2 class="h3 fw-bold mb-3">
+            Why Choose {{ site.business_name }}?
+        </h2>
+
+        <div class="text-muted">
+            {{ page.why_choose_us|linebreaksbr }}
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- CORE VALUES -->
+    {% if page.core_values %}
+    <section class="bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
+
+        <h2 class="h3 fw-bold mb-3">
+            Our Core Values
+        </h2>
+
+        <div class="text-muted">
+            {{ page.core_values|linebreaksbr }}
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- BEAUTY PHILOSOPHY -->
+    {% if page.beauty_philosophy %}
+    <section class="bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
+
+        <h2 class="h3 fw-bold mb-3">
+            Our Beauty Philosophy
+        </h2>
+
+        <div class="text-muted">
+            {{ page.beauty_philosophy|linebreaksbr }}
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- CLOSING MESSAGE -->
+    {% if page.closing_message %}
+    <section class="rounded-4 p-4 p-md-5 text-center mb-4" style="background: var(--bs-light, #f8f9fa);">
+
+        <div class="mx-auto" style="max-width: 850px;">
+
+            <div class="fs-2 mb-3">
+                <i class="bi bi-heart"></i>
+            </div>
+
+            <div class="fs-5">
+                {{ page.closing_message|linebreaksbr }}
+            </div>
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    {% else %}
+
+    <!-- STANDARD INFORMATION PAGES: FAQ AND POLICIES -->
+    <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 mx-auto" style="max-width: 900px;">
+
+        <h1 class="h3 fw-bold mb-4">
+            {{ page.title }}
+        </h1>
+
+        {% for p in paragraphs %}
+        <p class="mb-3 text-muted">
+            {{ p|linebreaksbr }}
+        </p>
+        {% empty %}
+        <p class="text-muted">
+            This page's content will be available soon.
+        </p>
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

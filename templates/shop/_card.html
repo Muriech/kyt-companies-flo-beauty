@@ -1,0 +1,73 @@
+
+{% load flo %}
+
+<div class="col-6 col-md-4 col-lg-3">
+  <article class="bg-white rounded-4 h-100 overflow-hidden shadow-sm">
+
+    <a href="{{ p.get_absolute_url }}" class="text-decoration-none text-dark">
+      <div class="position-relative bg-light">
+        {% if p.image_url %}
+          <img src="{{ p.image_url }}" alt="{{ p.name }}"
+               class="w-100" style="height:220px;object-fit:cover" loading="lazy">
+        {% elif p.image %}
+          <img src="{{ p.image.url }}" alt="{{ p.name }}"
+               class="w-100" style="height:220px;object-fit:cover" loading="lazy">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center"
+               style="height:220px">
+            <i class="bi bi-flower1 fs-1 text-muted"></i>
+          </div>
+        {% endif %}
+
+        {% if p.active_discount > 0 %}
+          <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+            {{ p.active_discount|floatformat:0 }}% OFF
+          </span>
+        {% endif %}
+      </div>
+    </a>
+
+    <div class="p-3">
+      {% if p.brand %}
+        <div class="small text-muted">{{ p.brand.name }}</div>
+      {% endif %}
+
+      <a href="{{ p.get_absolute_url }}"
+         class="text-decoration-none text-dark fw-semibold">
+        {{ p.name }}
+      </a>
+
+      <div class="mt-2">
+        {% with v=p.variants.all|first %}
+          {% if v %}
+            {% if p.active_discount > 0 %}
+              <span class="small text-muted text-decoration-line-through">
+                {{ v.base_retail|kes }}
+              </span>
+            {% endif %}
+            <div class="fw-bold text-danger">{{ v.retail_now|kes }}</div>
+            {% if v.in_stock %}
+              <span class="small text-success">In stock</span>
+            {% else %}
+              <span class="small text-danger">Out of stock</span>
+            {% endif %}
+          {% else %}
+            <div class="fw-bold">{{ p.retail_price|kes }}</div>
+            <span class="small text-danger">Currently unavailable</span>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      {% if p.wholesale_price %}
+        <div class="small text-muted mt-2">
+          Wholesale from {{ p.wholesale_price|kes }}
+          ({{ p.min_wholesale_qty }}+ units)
+        </div>
+      {% endif %}
+
+      <a href="{{ p.get_absolute_url }}" class="btn btn-outline-rose btn-sm w-100 mt-3">
+        View product
+      </a>
+    </div>
+  </article>
+</div>

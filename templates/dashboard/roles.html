@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Roles{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4">Roles &amp; permissions</h1><a class="btn btn-rose" href="{% url 'dashboard:role_new' %}">New role</a></div>
+<p class="help">A role is a bundle of permissions. Change a role and everyone who has it is updated straight away. You can also give a person extra permissions on their own page.</p>
+<div class="row g-3">{% for r in roles %}<div class="col-md-6"><div class="bg-white rounded-3 p-3 h-100"><div class="d-flex justify-content-between"><strong>{{ r.name }}</strong><span class="badge bg-secondary">{{ r.n }} people</span></div><div class="help mb-2">{{ r.description }}</div>{% for p in r.permissions.all %}<span class="badge bg-light text-dark border">{{ p.label }}</span> {% empty %}<span class="text-muted small">No permissions yet</span>{% endfor %}<div class="mt-2"><a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:role_edit' r.pk %}">Edit</a></div></div></div>{% endfor %}</div>
+
+{% endblock %}

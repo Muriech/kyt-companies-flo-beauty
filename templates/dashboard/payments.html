@@ -1,0 +1,277 @@
+
+{% extends "dashboard/base.html" %}
+{% load flo %}
+
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Payments &amp; ledger</h1>
+</div>
+
+<!-- Ledger filters -->
+<div class="mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="?">All</a>
+    <a class="btn btn-sm btn-outline-secondary" href="?type=payment">Payments</a>
+    <a class="btn btn-sm btn-outline-secondary" href="?type=refund">Refunds</a>
+    <a class="btn btn-sm btn-outline-secondary" href="?type=adjustment">Adjustments</a>
+</div>
+
+<!-- Customer M-Pesa submissions awaiting verification -->
+{% if can_review_submissions %}
+<section class="card mb-4">
+    <div class="card-header bg-warning-subtle">
+        <div class="d-flex justify-content-between align-items-center">
+            <strong>Customer M-Pesa submissions</strong>
+            <span class="badge bg-warning text-dark">
+                Awaiting verification
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        <div class="alert alert-warning">
+            <strong>Important:</strong>
+            Customers may submit their M-Pesa transaction details here,
+            but submissions are NOT confirmed payments until staff
+            verifies the transaction in the receiving M-Pesa account.
+        </div>
+
+        {% if customer_submissions %}
+            {% for submission in customer_submissions %}
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Order</div>
+                            <strong>
+                                <a href="{% url 'dashboard:order_detail' submission.order.number %}">
+                                    {{ submission.order.number }}
+                                </a>
+                            </strong>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Amount submitted</div>
+                            <strong class="text-success">
+                                KES {{ submission.amount|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Customer</div>
+                            <strong>
+                                {{ submission.order.customer_name|default:"Customer" }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Customer phone</div>
+                            <strong>{{ submission.phone }}</strong>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">M-Pesa transaction code</div>
+                            <strong>{{ submission.reference }}</strong>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Date submitted</div>
+                            {{ submission.submitted_at|date:"j M Y, H:i" }}
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="alert alert-info mb-3">
+                        Verify the transaction code, amount, sender and
+                        receiving account before approving.
+                        Do not approve based only on the customer's submission.
+                    </div>
+
+                    <div class="row g-3">
+
+                        <!-- Approve -->
+                        <div class="col-md-6">
+                            <form
+                                method="post"
+                                action="{% url 'dashboard:payment_submission_approve' submission.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <label class="form-label">
+                                    Approval note (optional)
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="note"
+                                    class="form-control mb-2"
+                                    maxlength="250"
+                                    placeholder="Payment verified in M-Pesa account"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success"
+                                    onclick="return confirm('Have you verified this transaction in the receiving M-Pesa account? Approve this payment?');"
+                                >
+                                    Approve verified payment
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Reject -->
+                        <div class="col-md-6">
+                            <form
+                                method="post"
+                                action="{% url 'dashboard:payment_submission_reject' submission.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <label class="form-label">
+                                    Reason for rejection
+                                </label>
+
+                                <textarea
+                                    name="reason"
+                                    class="form-control mb-2"
+                                    rows="2"
+                                    maxlength="250"
+                                    required
+                                    placeholder="Explain why this payment could not be verified"
+                                ></textarea>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Are you sure you want to reject this payment submission?');"
+                                >
+                                    Reject submission
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center text-muted p-4">
+                <p class="mb-0">
+                    No customer M-Pesa submissions are currently awaiting verification.
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endif %}
+
+<!-- Existing Daraja M-Pesa pending transactions -->
+{% if pending %}
+<div class="alert alert-warning">
+    <strong>Waiting for M-Pesa:</strong>
+    {% for p in pending %}
+        <a href="{% url 'dashboard:order_detail' p.order.number %}">
+            {{ p.order.number }}
+        </a>
+        ({{ p.amount }})
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Failed transactions -->
+{% if failed %}
+<div class="alert alert-danger">
+    <strong>Failed M-Pesa transactions:</strong>
+    {% for p in failed %}
+        <a href="{% url 'dashboard:order_detail' p.order.number %}">
+            {{ p.order.number }}
+        </a>
+        {% if not forloop.last %}, {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Payment ledger -->
+<div class="card">
+    <div class="card-header">
+        <strong>Payment ledger</strong>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Order</th>
+                    <th>Type</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for e in page %}
+                <tr>
+                    <td>{{ e.created_at|date:"j M Y H:i" }}</td>
+
+                    <td>
+                        <a href="{% url 'dashboard:order_detail' e.order.number %}">
+                            {{ e.order.number }}
+                        </a>
+                    </td>
+
+                    <td>{{ e.get_entry_type_display }}</td>
+
+                    <td>{{ e.method }}</td>
+
+                    <td>{{ e.reference }}</td>
+
+                    <td class="text-end {% if e.amount < 0 %}text-danger{% endif %}">
+                        {{ e.amount|kes }}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="p-4 text-center text-muted">
+                        No ledger entries yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+<div class="mt-3">
+
+    {% if page.has_previous %}
+        <a
+            class="btn btn-sm btn-outline-secondary"
+            href="?type={{ type|default:'' }}&page={{ page.previous_page_number }}"
+        >
+            Previous
+        </a>
+    {% endif %}
+
+    {% if page.has_next %}
+        <a
+            class="btn btn-sm btn-outline-secondary"
+            href="?type={{ type|default:'' }}&page={{ page.next_page_number }}"
+        >
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

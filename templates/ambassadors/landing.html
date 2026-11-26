@@ -1,0 +1,6 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Shop · {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="hero p-4 p-md-5 mb-4"><h1 class="h2">Shop with {{ amb.display_name }}</h1>{% if amb.bio %}<p class="lead opacity-75">{{ amb.bio }}</p>{% endif %}<a class="btn btn-light" href="{% url 'catalog:shop' %}">Browse all products</a></div>
+<div class="row g-3">{% for p in products %}{% include "shop/_card.html" %}{% endfor %}</div>
+
+{% endblock %}

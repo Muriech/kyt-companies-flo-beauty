@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Notifications · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="row g-4"><div class="col-md-3">{% include "customers/_nav.html" %}</div><div class="col-md-9"><div class="bg-white rounded-4 p-3 p-md-4"><h1 class="h4 section-title mb-3">Notifications</h1>
+{% for n in items %}<div class="border-bottom py-2"><strong>{{ n.title }}</strong><br>{{ n.message }}{% if n.link %} <a href="{{ n.link }}">View</a>{% endif %}<br><small class="text-muted">{{ n.created_at|date:"j M Y H:i" }}</small></div>{% empty %}<p class="text-muted">Nothing here yet.</p>{% endfor %}
+
+</div></div></div>{% endblock %}

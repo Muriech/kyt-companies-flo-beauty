@@ -1,0 +1,6 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Ambassadors{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Brand ambassadors</h1><div class="mb-3"><a class="btn btn-sm btn-outline-secondary" href="?">All</a> <a class="btn btn-sm btn-outline-secondary" href="?status=pending">Waiting ({{ pending }})</a> <a class="btn btn-sm btn-outline-secondary" href="?status=approved">Approved</a></div>
+<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Ambassador</th><th>Status</th><th>Commission</th><th>Orders</th><th class="text-end">Earned</th><th class="text-end">Balance owed</th></tr></thead><tbody>{% for a, t in rows %}<tr><td><a href="{% url 'dashboard:ambassador_detail' a.pk %}">{{ a.display_name }}</a><div class="help">{{ a.user.email }}</div></td><td><span class="badge {% if a.status == 'approved' %}bg-success{% elif a.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ a.get_status_display }}</span></td><td>{{ a.commission_percent|floatformat:"-2" }}%</td><td>{{ a.order_count }}</td><td class="text-end">{{ t.earned|kes }}</td><td class="text-end">{{ t.balance|kes }}</td></tr>{% empty %}<tr><td colspan="6" class="p-4 text-muted">No ambassadors yet. Customers can apply at /ambassador/.</td></tr>{% endfor %}</tbody></table></div>
+
+{% endblock %}

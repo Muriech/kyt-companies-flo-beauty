@@ -1,0 +1,11 @@
+<div class="list-group mb-3 no-print">
+<a class="list-group-item list-group-item-action" href="{% url 'customers:account' %}"><i class="bi bi-house"></i> Overview</a>
+<a class="list-group-item list-group-item-action" href="{% url 'orders:my_orders' %}"><i class="bi bi-box-seam"></i> My orders</a>
+<a class="list-group-item list-group-item-action" href="{% url 'catalog:wishlist' %}"><i class="bi bi-heart"></i> Wishlist</a>
+<a class="list-group-item list-group-item-action" href="{% url 'ambassadors:me' %}"><i class="bi bi-stars"></i> Ambassador programme</a>
+<a class="list-group-item list-group-item-action" href="{% url 'customers:payments' %}"><i class="bi bi-receipt"></i> Payments &amp; receipts</a>
+<a class="list-group-item list-group-item-action" href="{% url 'customers:addresses' %}"><i class="bi bi-geo-alt"></i> Addresses</a>
+<a class="list-group-item list-group-item-action" href="{% url 'customers:profile' %}"><i class="bi bi-person"></i> Profile</a>
+<a class="list-group-item list-group-item-action" href="{% url 'customers:change_password' %}"><i class="bi bi-key"></i> Change password</a>
+<a class="list-group-item list-group-item-action" href="{% url 'customers:notifications' %}"><i class="bi bi-bell"></i> Notifications{% if unread_notifications %} <span class="badge bg-danger">{{ unread_notifications }}</span>{% endif %}</a>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="list-group-item list-group-item-action text-danger"><i class="bi bi-box-arrow-right"></i> Log out</button></form></div>

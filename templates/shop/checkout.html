@@ -1,0 +1,57 @@
+{% extends "site/base.html" %}{% load flo %}
+{% block title %}Checkout · {{ site.business_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 section-title mb-3">Checkout <small class="text-muted fs-6">Step 1 of 2: your details</small></h1>
+<form method="post" class="row g-4">{% csrf_token %}
+<div class="col-lg-7"><div class="bg-white rounded-4 p-3 p-md-4">
+  {% if addresses %}<div class="mb-3"><label class="form-label fw-semibold" for="saved">Use a saved address</label>
+    <select id="saved" class="form-select" onchange="if(this.value)location.href='?address='+this.value"><option value="">Choose…</option>{% for a in addresses %}<option value="{{ a.pk }}">{{ a }}</option>{% endfor %}</select></div>{% endif %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <h2 class="h6">Contact</h2>
+  <div class="row"><div class="col-md-6 mb-3">{{ form.name.label_tag }}{{ form.name }}{% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6 mb-3">{{ form.phone.label_tag }}{{ form.phone }}{% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div></div>
+  <div class="mb-3">{{ form.email.label_tag }}{{ form.email }}{% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <h2 class="h6">{{ form.delivery_method.label }}</h2>
+  <div class="mb-3">{% for r in form.delivery_method %}<div class="form-check">{{ r.tag }}<label class="form-check-label" for="{{ r.id_for_label }}">{{ r.choice_label }}{% if r.data.value == 'delivery' %} <small class="text-muted">(free in {{ site.free_delivery_county }} County)</small>{% else %} <small class="text-muted">(free, at our Nairobi CBD shop)</small>{% endif %}</label></div>{% endfor %}</div>
+  <div id="delivery-fields">
+    <div class="row"><div class="col-md-6 mb-3">{{ form.county.label_tag }}{{ form.county }}{% for e in form.county.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+    <div class="col-md-6 mb-3">{{ form.town.label_tag }}{{ form.town }}{% for e in form.town.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div></div>
+    <div class="mb-3">{{ form.estate.label_tag }}{{ form.estate }}</div>
+    <div class="mb-3">{{ form.address.label_tag }}{{ form.address }}{% for e in form.address.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+    {{ form.lat }}{{ form.lng }}
+    {% if maps_key %}<div class="mb-3"><label class="form-label" for="pin-search">Find your location on the map (optional)</label><input id="pin-search" class="form-control mb-2" placeholder="Search a place or drag the pin"><div id="map" style="height:260px;border-radius:.8rem"></div></div>{% endif %}
+    <div class="mb-3">{{ form.notes.label_tag }}{{ form.notes }}</div>
+  </div>
+  <h2 class="h6">{{ form.payment_method.label }}</h2>
+  <div class="mb-3">{% for r in form.payment_method %}<div class="form-check">{{ r.tag }}<label class="form-check-label" for="{{ r.id_for_label }}">{{ r.choice_label }}</label></div>{% endfor %}</div>
+  <button class="btn btn-rose btn-lg">Continue to review</button>
+</div></div>
+<div class="col-lg-5"><div class="bg-white rounded-4 p-3"><h2 class="h6">Your order</h2>
+  {% for l in lines %}<div class="d-flex justify-content-between small py-1"><span>{{ l.qty }} × {{ l.variant }}</span><span>{{ l.total|kes }}</span></div>{% endfor %}
+  <hr><div class="d-flex justify-content-between"><span>Subtotal</span><strong>{{ s.subtotal|kes }}</strong></div>
+  {% if s.discount %}<div class="d-flex justify-content-between text-success"><span>Discount</span><span>-{{ s.discount|kes }}</span></div>{% endif %}
+  <div class="small text-muted mt-2">Delivery fee and final total are confirmed on the next step.</div></div></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var radios=document.querySelectorAll('input[name=delivery_method]'),box=document.getElementById('delivery-fields');
+  function sync(){var v=document.querySelector('input[name=delivery_method]:checked');box.style.display=(v&&v.value==='collection')?'none':'block'}
+  radios.forEach(function(r){r.addEventListener('change',sync)});sync();
+})();
+</script>
+{% if maps_key %}<script>
+function initMap(){
+  var latEl=document.getElementById('id_lat'),lngEl=document.getElementById('id_lng');
+  var start={lat:parseFloat(latEl.value)||-1.2833,lng:parseFloat(lngEl.value)||36.8219};
+  var map=new google.maps.Map(document.getElementById('map'),{center:start,zoom:13,mapTypeControl:false});
+  var marker=new google.maps.Marker({map:map,position:start,draggable:true});
+  function set(p){latEl.value=p.lat().toFixed(6);lngEl.value=p.lng().toFixed(6)}
+  marker.addListener('dragend',function(){set(marker.getPosition())});
+  map.addListener('click',function(e){marker.setPosition(e.latLng);set(e.latLng)});
+  var ac=new google.maps.places.Autocomplete(document.getElementById('pin-search'),{componentRestrictions:{country:'ke'}});
+  ac.addListener('place_changed',function(){var pl=ac.getPlace();if(pl.geometry){map.setCenter(pl.geometry.location);map.setZoom(16);marker.setPosition(pl.geometry.location);set(pl.geometry.location)}});
+}
+</script><script async src="https://maps.googleapis.com/maps/api/js?key={{ maps_key }}&libraries=places&callback=initMap"></script>{% endif %}
+{% endblock %}

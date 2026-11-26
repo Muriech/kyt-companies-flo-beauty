@@ -1,0 +1,4 @@
+{% extends "site/base.html" %}{% block title %}Create account · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:520px"><h1 class="h4 section-title">Create your account</h1>
+<form method="post" novalidate>{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose w-100">Create account</button></form>
+<p class="small text-center mt-3 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p></div>{% endblock %}

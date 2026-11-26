@@ -1,0 +1,6 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Business settings{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Business settings</h1><div class="row g-3"><div class="col-lg-8"><form method="post" class="bg-white rounded-3 p-3">{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose">Save settings</button></form></div>
+<div class="col-lg-4"><div class="bg-white rounded-3 p-3"><h2 class="h6">Connections</h2><p class="help">These secret keys live in the server's <code>.env</code> file, never on this page.</p>{% for name, ok, hint in status %}<div class="mb-2"><span class="badge {% if ok %}bg-success{% else %}bg-warning text-dark{% endif %}">{% if ok %}Connected{% else %}Not set up{% endif %}</span> <strong>{{ name }}</strong>{% if not ok %}<div class="help">{{ hint }}</div>{% endif %}</div>{% endfor %}</div></div></div>
+
+{% endblock %}

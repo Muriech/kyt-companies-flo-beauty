@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Overview{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Welcome, {{ user.first_name }}</h1>
+<div class="row g-3 mb-3">
+{% if sales %}<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Sales today</div><div class="num">{{ sales.today|kes }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Last 7 days</div><div class="num">{{ sales.week|kes }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">This month</div><div class="num">{{ sales.month|kes }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">All-time sales</div><div class="num">{{ sales.total|kes }}</div></div></div>{% endif %}
+{% if orders %}<div class="col-6 col-lg-3"><a class="text-decoration-none" href="{% url 'dashboard:orders' %}?status=new"><div class="card stat p-3"><div class="help">New orders</div><div class="num">{{ orders.new }}</div></div></a></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Confirmed</div><div class="num">{{ orders.confirmed }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Being processed</div><div class="num">{{ orders.processing }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Delivered</div><div class="num">{{ orders.delivered }}</div></div></div>
+<div class="col-6 col-lg-3"><a class="text-decoration-none" href="{% url 'dashboard:orders' %}?payment=unpaid"><div class="card stat p-3"><div class="help">Payments pending</div><div class="num">{{ orders.pending_payments }}</div></div></a></div>
+<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Paid orders</div><div class="num">{{ orders.paid }}</div></div></div>{% endif %}
+{% if stock %}<div class="col-6 col-lg-3"><a class="text-decoration-none" href="{% url 'dashboard:inventory' %}?show=low"><div class="card stat p-3"><div class="help">Low stock</div><div class="num text-warning">{{ stock.low }}</div></div></a></div>
+<div class="col-6 col-lg-3"><a class="text-decoration-none" href="{% url 'dashboard:inventory' %}?show=out"><div class="card stat p-3"><div class="help">Out of stock</div><div class="num text-danger">{{ stock.out }}</div></div></a></div>{% endif %}
+{% if customer_count is not None %}<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Customers</div><div class="num">{{ customer_count }}</div></div></div>{% endif %}
+{% if product_count is not None %}<div class="col-6 col-lg-3"><div class="card stat p-3"><div class="help">Products</div><div class="num">{{ product_count }}</div></div></div>{% endif %}</div>
+{% if pending_ambassadors %}<div class="alert alert-warning"><a href="{% url 'dashboard:ambassadors' %}?status=pending">{{ pending_ambassadors }} ambassador application(s) waiting for approval</a></div>{% endif %}
+{% if recent_orders %}<h2 class="h6">Latest orders</h2><div class="table-responsive"><table class="table table-hover mb-0"><tbody>{% for o in recent_orders %}<tr><td><a href="{% url 'dashboard:order_detail' o.number %}">{{ o.number }}</a></td><td>{{ o.customer_name }}</td><td>{{ o.total|kes }}</td><td><span class="badge bg-secondary">{{ o.get_status_display }}</span></td><td class="text-muted small">{{ o.created_at|date:"j M H:i" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if not sales and not orders and not stock %}<div class="alert alert-info">Your account has no sections assigned yet. Ask the Super Admin to give you permissions.</div>{% endif %}
+
+{% endblock %}

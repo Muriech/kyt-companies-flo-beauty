@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLO Salon Promotion Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f4f9;
+            color: #333;
+        }
+
+        .promotion-page {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .promotion-header {
+            background: linear-gradient(135deg, #54216f, #9b477d);
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .promotion-header h1 {
+            margin-top: 0;
+        }
+
+        .promotion-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .promotion-button {
+            display: inline-block;
+            background: #54216f;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .promotion-button:hover {
+            background: #71358f;
+            color: white;
+        }
+
+        .promotion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .promotion-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .09);
+        }
+
+        .promotion-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+        }
+
+        .promotion-no-image {
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee3f3;
+            color: #54216f;
+            font-weight: bold;
+        }
+
+        .promotion-details {
+            padding: 17px;
+        }
+
+        .promotion-details h3 {
+            margin-top: 0;
+            color: #54216f;
+        }
+
+        .discount {
+            display: inline-block;
+            background: #f2e6f7;
+            color: #54216f;
+            padding: 7px 11px;
+            border-radius: 7px;
+            font-weight: bold;
+            margin: 5px 0 12px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .running {
+            background: #d9f2e3;
+            color: #176b3a;
+        }
+
+        .scheduled {
+            background: #e1edff;
+            color: #2455a0;
+        }
+
+        .expired {
+            background: #eee;
+            color: #666;
+        }
+
+        .inactive {
+            background: #fde2e2;
+            color: #a12626;
+        }
+
+        .promotion-card-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 16px;
+        }
+
+        .promotion-card-actions a {
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .edit-link {
+            color: #54216f;
+        }
+
+        .delete-link {
+            color: #c0392b;
+        }
+
+        .promotion-empty {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+        }
+
+        .messages li {
+            background: #e2f5e9;
+            color: #176b3a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 600px) {
+            .promotion-page {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="promotion-page">
+
+        <header class="promotion-header">
+            <h1>FLO Salon Promotions</h1>
+            <p>Create and manage discounts and special offers for your customers.</p>
+        </header>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="promotion-actions">
+            <a href="{% url 'salon:promotion_create' %}" class="promotion-button">
+                + Create New Promotion
+            </a>
+
+            <a href="{% url 'salon:dashboard' %}" class="promotion-button">
+                Back to Dashboard
+            </a>
+        </div>
+
+        {% if promotions %}
+        <div class="promotion-grid">
+
+            {% for promotion in promotions %}
+            <article class="promotion-card">
+
+                {% if promotion.image %}
+                <img src="{{ promotion.image.url }}" alt="{{ promotion.title }}">
+                {% else %}
+                <div class="promotion-no-image">FLO Salon Promotion</div>
+                {% endif %}
+
+                <div class="promotion-details">
+                    <h3>{{ promotion.title }}</h3>
+
+                    {% if promotion.discount_type == "percent" %}
+                    <div class="discount">{{ promotion.discount_value }}% OFF</div>
+                    {% else %}
+                    <div class="discount">KSh {{ promotion.discount_value }} OFF</div>
+                    {% endif %}
+
+                    <p>{{ promotion.description|default:"No description provided."|linebreaksbr }}</p>
+
+                    <p><strong>Starts:</strong> {{ promotion.starts_at|date:"d M Y, g:i A" }}</p>
+                    <p><strong>Ends:</strong> {{ promotion.ends_at|date:"d M Y, g:i A" }}</p>
+
+                    {% if not promotion.is_active %}
+                    <span class="status inactive">Inactive</span>
+                    {% elif promotion.ends_at < now %} <span class="status expired">Expired</span>
+                        {% elif promotion.starts_at > now %}
+                        <span class="status scheduled">Scheduled</span>
+                        {% else %}
+                        <span class="status running">Running</span>
+                        {% endif %}
+
+                        <div class="promotion-card-actions">
+                            <a class="edit-link" href="{% url 'salon:promotion_edit' promotion.id %}">
+                                Edit
+                            </a>
+
+                            <a class="delete-link" href="{% url 'salon:promotion_delete' promotion.id %}">
+                                Delete
+                            </a>
+                        </div>
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="promotion-empty">
+            <h2>No promotions yet</h2>
+            <p>Create your first promotion to advertise special offers to customers.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+
+</html>

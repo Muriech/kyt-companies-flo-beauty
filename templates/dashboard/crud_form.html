@@ -1,0 +1,5 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Edit{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ c.title }}: {% if obj %}edit{% else %}add{% endif %}</h1><form method="post" enctype="multipart/form-data" class="bg-white rounded-3 p-3" style="max-width:640px">{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose">Save</button> <a class="btn btn-link" href="{% url 'dashboard:'|add:c.key|add:'_list' %}">Cancel</a></form>
+
+{% endblock %}

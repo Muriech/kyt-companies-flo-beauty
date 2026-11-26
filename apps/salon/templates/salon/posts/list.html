@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Posts | FLO Salon</title>
+    <style>
+        :root {
+            --purple: #54216f;
+            --pink: #d94691;
+            --gold: #c9a45c;
+            --background: #f7f5fa;
+            --text: #292332;
+            --muted: #756b7d;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: var(--background); color: var(--text); }
+        header { background: var(--purple); color: white; padding: 22px 5%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        header strong { font-size: 21px; }
+        header a { color: white; text-decoration: none; }
+        main { width: min(1150px, 92%); margin: 35px auto; }
+        h1, h2 { color: var(--purple); }
+        .muted { color: var(--muted); line-height: 1.6; }
+        .button { display: inline-block; background: var(--purple); color: white; padding: 11px 16px; border-radius: 7px; text-decoration: none; border: 0; cursor: pointer; font-weight: bold; }
+        .button:hover { background: var(--pink); }
+        .button.gold { background: #a47c32; }
+        .button.danger { background: #a83252; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 24px 0; }
+        .stat, .panel { background: white; border: 1px solid #eee8f2; border-radius: 12px; padding: 20px; }
+        .stat span { color: var(--muted); font-size: 13px; }
+        .stat strong { display: block; color: var(--purple); font-size: 27px; margin-top: 8px; }
+        .message { padding: 13px 16px; border-radius: 8px; background: #e9f6ed; color: #23643a; margin: 12px 0; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid #eee8f2; vertical-align: middle; }
+        th { color: var(--purple); background: #faf8fc; }
+        .status { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .draft { background: #f0e5f5; color: var(--purple); }
+        .published { background: #e4f4e9; color: #24633b; }
+        .unpublished { background: #fce8ed; color: #9c2949; }
+        .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+        .actions .button { font-size: 12px; padding: 8px 10px; }
+        .empty { text-align: center; padding: 45px 15px; }
+        form { display: inline; }
+        footer { text-align: center; padding: 25px; color: var(--muted); font-size: 12px; }
+    </style>
+</head>
+<body>
+<header>
+    <strong>FLO SALON <small style="display:block;font-size:11px;font-weight:normal;margin-top:5px;">Website Content Management</small></strong>
+    <a href="{% url 'salon:dashboard' %}">Back to Dashboard</a>
+</header>
+<main>
+    <h1>Website Posts</h1>
+    <p class="muted">Create and manage articles, beauty tips, announcements and promotions displayed on the FLO Salon website.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <a class="button" href="{% url 'salon:post_create' %}">+ Create New Post</a>
+
+    <section class="stats">
+        <div class="stat"><span>Total Posts</span><strong>{{ total_posts }}</strong></div>
+        <div class="stat"><span>Published</span><strong>{{ published_count }}</strong></div>
+        <div class="stat"><span>Drafts</span><strong>{{ draft_count }}</strong></div>
+        <div class="stat"><span>Unpublished</span><strong>{{ unpublished_count }}</strong></div>
+    </section>
+
+    <section class="panel">
+        <h2>All Website Posts</h2>
+        {% if posts %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Post</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Publication Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for post in posts %}
+                    <tr>
+                        <td>
+                            <strong>{{ post.title }}</strong><br>
+                            <small class="muted">By {{ post.author.full_name|default:"Unknown" }}</small>
+                        </td>
+                        <td>{{ post.get_category_display }}</td>
+                        <td>
+                            {% if post.status == "published" %}
+                                <span class="status published">Published</span>
+                            {% elif post.status == "unpublished" %}
+                                <span class="status unpublished">Unpublished</span>
+                            {% else %}
+                                <span class="status draft">Draft</span>
+                            {% endif %}
+                            {% if post.is_featured %}<br><small>? Featured</small>{% endif %}
+                        </td>
+                        <td>{{ post.published_at|date:"d M Y, H:i"|default:"Not scheduled" }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="button gold" href="{% url 'salon:post_preview' post.id %}" target="_blank" rel="noopener">Preview</a>
+                                <a class="button" href="{% url 'salon:post_edit' post.id %}">Edit</a>
+                                {% if post.status == "published" %}
+                                    <form method="post" action="{% url 'salon:post_unpublish' post.id %}">
+                                        {% csrf_token %}
+                                        <button class="button gold" type="submit">Unpublish</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'salon:post_publish' post.id %}">
+                                        {% csrf_token %}
+                                        <button class="button gold" type="submit">Publish Now</button>
+                                    </form>
+                                {% endif %}
+                                <form method="post" action="{% url 'salon:post_delete' post.id %}" onsubmit="return confirm('Permanently delete this post? This cannot be undone.');">
+                                    {% csrf_token %}
+                                    <button class="button danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="empty">
+                <h3>No website posts yet</h3>
+                <p class="muted">Create your first FLO Salon article to get started.</p>
+                <a class="button" href="{% url 'salon:post_create' %}">Create First Post</a>
+            </div>
+        {% endif %}
+    </section>
+</main>
+<footer>FLO Salon ? Powered by KyT COMPANIES</footer>
+</body>
+</html>

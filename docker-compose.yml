@@ -1,0 +1,41 @@
+# Starts the whole system: website, database, Redis, background worker and scheduler.
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    restart: always
+  web:
+    build: .
+    restart: always
+    env_file: .env
+    environment: { RUN_SETUP: "1" }
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./media:/app/media", "static:/app/staticfiles"]
+  worker:
+    build: .
+    restart: always
+    env_file: .env
+    command: celery -A config worker -l info
+    depends_on: [web]
+    volumes: ["./media:/app/media"]
+  beat:
+    build: .
+    restart: always
+    env_file: .env
+    command: celery -A config beat -l info
+    depends_on: [web]
+volumes:
+  pgdata:
+  static:

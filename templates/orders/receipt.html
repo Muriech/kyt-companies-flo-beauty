@@ -1,0 +1,9 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Receipt {{ order.number }}{% endblock %}
+{% block content %}<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:720px">
+<div class="d-flex justify-content-between"><div><h1 class="h4 brand">{{ site.business_name }}</h1><div class="small">{{ site.address }}</div>{% if site.phone %}<div class="small">{{ site.phone }}</div>{% endif %}</div><div class="text-end"><strong>RECEIPT</strong><br>{{ order.number }}<br><small>{{ order.created_at|date:"j M Y H:i" }}</small></div></div><hr>
+<div class="small mb-2">Customer: {{ order.customer_name }} · {{ order.customer_phone }}</div>
+<table class="table table-sm"><thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead><tbody>
+{% for i in order.items.all %}<tr><td>{{ i.product_name }}</td><td class="text-end">{{ i.quantity }}</td><td class="text-end">{{ i.unit_price|kes }}</td><td class="text-end">{{ i.line_total|kes }}</td></tr>{% endfor %}</tbody></table>
+<div class="text-end">Subtotal: {{ order.subtotal|kes }}<br>{% if order.discount %}Discount: -{{ order.discount|kes }}<br>{% endif %}{% if order.tax %}Tax: {{ order.tax|kes }}<br>{% endif %}Delivery: {{ order.delivery_fee|kes }}<br><strong>Total: {{ order.total|kes }}</strong><br>Paid: {{ order.amount_paid|kes }}<br>Status: {{ order.get_payment_status_display }}</div>
+{% if order.ledger.all %}<hr><div class="small">{% for e in order.ledger.all %}{{ e.created_at|date:"j M Y H:i" }} · {{ e.get_entry_type_display }} · {{ e.amount|kes }} {% if e.reference %}(ref {{ e.reference }}){% endif %}<br>{% endfor %}</div>{% endif %}
+<button class="btn btn-rose mt-3 no-print" onclick="window.print()"><i class="bi bi-printer"></i> Print / save as PDF</button></div>{% endblock %}

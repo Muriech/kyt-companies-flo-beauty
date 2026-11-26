@@ -1,0 +1,358 @@
+:root{--plum:#4a1942;--rose:#c0396b;--rose-dark:#a02c59;--cream:#fbf6f3;--ink:#2b2230;--muted:#7b6f80}
+body{background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.brand{font-family:Georgia,"Times New Roman",serif}
+.topbar{background:var(--plum);color:#f5dce8;font-size:.85rem}
+.topbar a{color:#fff;text-decoration:none}
+.navbar-brand{color:var(--plum)!important;font-weight:700;letter-spacing:.5px}
+.btn-rose{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn-rose:hover,.btn-rose:focus{background:var(--rose-dark);border-color:var(--rose-dark);color:#fff}
+.btn-outline-rose{border-color:var(--rose);color:var(--rose)}
+.btn-outline-rose:hover{background:var(--rose);color:#fff}
+.text-rose{color:var(--rose)!important}.text-plum{color:var(--plum)!important}
+.hero{background:linear-gradient(135deg,var(--plum),#7a2a63 60%,var(--rose));color:#fff;border-radius:1.25rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem)}
+.card-product{border:0;border-radius:1rem;overflow:hidden;box-shadow:0 2px 10px rgba(74,25,66,.08);transition:transform .15s,box-shadow .15s;height:100%}
+.card-product:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(74,25,66,.15)}
+.product-img{aspect-ratio:1/1;object-fit:cover;width:100%;background:#f0e4ea}
+.product-ph{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#f0e4ea;color:#b99aab;font-size:2.5rem}
+.price{font-weight:700;color:var(--plum)}.old-price{text-decoration:line-through;color:var(--muted);font-size:.85em}
+.badge-ws{background:#e8f5e9;color:#256029}.badge-sale{background:var(--rose);color:#fff}
+.section-title{color:var(--plum)}
+.cat-pill{background:#fff;border-radius:2rem;padding:.5rem 1.1rem;text-decoration:none;color:var(--plum);border:1px solid #ead9e2;display:inline-block;margin:.2rem}
+.cat-pill:hover{background:var(--plum);color:#fff}
+footer{background:var(--plum);color:#e9cfe0}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+.timeline{list-style:none;padding:0;margin:0}.timeline li{position:relative;padding:0 0 1.1rem 2rem;color:var(--muted)}
+.timeline li:before{content:"";position:absolute;left:.45rem;top:.35rem;width:.8rem;height:.8rem;border-radius:50%;background:#ddd}
+.timeline li:after{content:"";position:absolute;left:.8rem;top:1.2rem;bottom:-.2rem;width:2px;background:#e6e0e3}
+.timeline li:last-child:after{display:none}.timeline li.done{color:var(--ink)}.timeline li.done:before{background:var(--rose)}
+#ai-fab{position:fixed;right:1rem;bottom:1rem;z-index:1040}
+#ai-box{position:fixed;right:1rem;bottom:4.5rem;width:min(360px,calc(100vw - 2rem));z-index:1040;display:none}
+#ai-log{height:280px;overflow:auto;background:#faf6f8}
+.ai-msg{margin:.4rem 0;padding:.5rem .75rem;border-radius:.8rem;max-width:90%;white-space:pre-wrap}
+.ai-user{background:var(--rose);color:#fff;margin-left:auto}.ai-bot{background:#fff;border:1px solid #eadfe6}
+@media print{.no-print,.topbar,nav,footer,#ai-fab,#ai-box{display:none!important}body{background:#fff}}
+/* Floating WhatsApp button */
+.whatsapp-fab {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 58px;
+    height: 58px;
+    background: #25D366;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 1040;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.whatsapp-fab:hover {
+    background: #128C7E;
+    color: #fff;
+    transform: scale(1.08);
+}
+
+@media (max-width: 576px) {
+    .whatsapp-fab {
+        width: 52px;
+        height: 52px;
+        font-size: 29px;
+        left: 14px;
+        bottom: 14px;
+    }
+}
+
+/* =====================================================
+   KyT COMPANIES — BLACK, IVORY & CHAMPAGNE GOLD
+   Luxury design foundation — November 2026
+   ===================================================== */
+
+:root {
+    --kyt-black: #171515;
+    --kyt-black-soft: #242020;
+    --kyt-ivory: #F8F5EF;
+    --kyt-white: #FFFFFF;
+    --kyt-gold: #C5A46D;
+    --kyt-gold-light: #E4D1AD;
+    --kyt-text: #292522;
+    --kyt-muted: #77716A;
+
+    --plum: var(--kyt-black);
+    --rose: var(--kyt-gold);
+    --rose-dark: #A98954;
+    --cream: var(--kyt-ivory);
+    --ink: var(--kyt-text);
+    --muted: var(--kyt-muted);
+}
+
+body {
+    background: var(--kyt-ivory);
+    color: var(--kyt-text);
+}
+
+.navbar-brand {
+    color: var(--kyt-black) !important;
+}
+
+footer {
+    background: var(--kyt-black);
+    color: var(--kyt-gold-light);
+}
+
+footer a {
+    color: var(--kyt-white);
+}
+
+footer a:hover {
+    color: var(--kyt-gold);
+}
+
+.btn-rose,
+.btn-outline-rose {
+    --bs-btn-color: var(--kyt-black);
+    --bs-btn-bg: var(--kyt-gold);
+    --bs-btn-border-color: var(--kyt-gold);
+    --bs-btn-hover-color: var(--kyt-black);
+    --bs-btn-hover-bg: var(--kyt-gold-light);
+    --bs-btn-hover-border-color: var(--kyt-gold-light);
+}
+
+
+/* =====================================================
+   KyT COMPANIES — LUXURY BLACK & GOLD HEADER
+   ===================================================== */
+
+/* Announcement strip */
+.kyt-salon-announcement {
+    background: #171515 !important;
+    color: #F8F5EF !important;
+    border-bottom: 1px solid #C5A46D;
+}
+
+.kyt-salon-announcement strong {
+    color: #E4D1AD !important;
+}
+
+.kyt-salon-announcement a {
+    background: #C5A46D !important;
+    color: #171515 !important;
+    border: 1px solid #E4D1AD !important;
+    border-radius: 3px !important;
+}
+
+.kyt-salon-announcement a:hover {
+    background: #E4D1AD !important;
+    color: #171515 !important;
+}
+
+/* Welcome and contact strip */
+.kyt-topbar {
+    background: #F8F5EF !important;
+    color: #292522 !important;
+    border-bottom: 1px solid #E7DFD2;
+}
+
+.kyt-topbar a,
+.kyt-location,
+.kyt-mini-text,
+.kyt-mini-slogan {
+    color: #292522 !important;
+}
+
+.kyt-mini-text strong {
+    color: #A98954 !important;
+}
+
+.kyt-topbar-contact a:hover {
+    color: #A98954 !important;
+}
+
+/* Main navigation */
+nav.navbar.navbar-expand-lg.bg-white {
+    background: #171515 !important;
+    border-bottom: 2px solid #C5A46D;
+    padding-top: 13px;
+    padding-bottom: 13px;
+}
+
+nav.navbar .navbar-brand {
+    color: #E4D1AD !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+nav.navbar .nav-link {
+    color: #F8F5EF !important;
+    font-size: .83rem;
+    font-weight: 600;
+    letter-spacing: .035em;
+    padding-left: 10px;
+    padding-right: 10px;
+    transition: color .2s ease;
+}
+
+nav.navbar .nav-link:hover,
+nav.navbar .nav-link:focus {
+    color: #C5A46D !important;
+}
+
+nav.navbar .nav-link.text-rose {
+    color: #E4D1AD !important;
+}
+
+/* Search */
+nav.navbar form[role="search"] .form-control {
+    background: #F8F5EF;
+    color: #292522;
+    border: 1px solid #C5A46D;
+    border-radius: 3px;
+    min-width: 145px;
+}
+
+nav.navbar form[role="search"] .form-control:focus {
+    border-color: #E4D1AD;
+    box-shadow: 0 0 0 .2rem rgba(197,164,109,.2);
+}
+
+nav.navbar .btn-outline-rose {
+    background: transparent;
+    color: #E4D1AD !important;
+    border: 1px solid #C5A46D !important;
+}
+
+nav.navbar .btn-outline-rose:hover {
+    background: #C5A46D !important;
+    color: #171515 !important;
+}
+
+/* FLO SALON button */
+nav.navbar .kyt-salon-action {
+    background: #C5A46D !important;
+    color: #171515 !important;
+    border: 1px solid #E4D1AD !important;
+    border-radius: 3px !important;
+}
+
+nav.navbar .kyt-salon-action:hover {
+    background: #E4D1AD !important;
+    color: #171515 !important;
+}
+
+/* Account, wishlist, dashboard and cart */
+nav.navbar .btn-outline-secondary {
+    background: transparent !important;
+    color: #F8F5EF !important;
+    border-color: #C5A46D !important;
+}
+
+nav.navbar .btn-outline-secondary:hover {
+    background: #C5A46D !important;
+    color: #171515 !important;
+}
+
+nav.navbar .btn-rose {
+    background: #C5A46D !important;
+    color: #171515 !important;
+    border-color: #C5A46D !important;
+}
+
+nav.navbar .btn-rose:hover {
+    background: #E4D1AD !important;
+    color: #171515 !important;
+}
+
+nav.navbar .btn-outline-rose[aria-label="Cart"] {
+    color: #E4D1AD !important;
+    border-color: #C5A46D !important;
+}
+
+/* Mobile menu */
+nav.navbar .navbar-toggler {
+    border: 1px solid #C5A46D;
+}
+
+nav.navbar .navbar-toggler-icon {
+    filter: invert(85%) sepia(25%) saturate(500%)
+            hue-rotate(355deg) brightness(95%);
+}
+
+@media (max-width: 991px) {
+    nav.navbar .navbar-collapse {
+        background: #171515;
+        padding: 15px 5px;
+        border-top: 1px solid #C5A46D;
+        margin-top: 12px;
+    }
+
+    nav.navbar .navbar-nav {
+        margin-bottom: 12px;
+    }
+
+    nav.navbar .nav-link {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(197,164,109,.15);
+    }
+
+    nav.navbar form[role="search"] {
+        width: 100%;
+    }
+
+    nav.navbar form[role="search"] .form-control {
+        flex: 1;
+    }
+
+    nav.navbar .d-flex.gap-2.align-items-center {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 576px) {
+    nav.navbar .navbar-brand {
+        font-size: 1.15rem;
+    }
+
+    .kyt-salon-announcement {
+        padding: 9px 8px !important;
+        font-size: .75rem !important;
+    }
+}
+
+
+/* =====================================================
+   KyT COMPANIES — PRODUCT CARD READABILITY FIX
+   ===================================================== */
+
+.col-6.col-md-4.col-lg-3 > article > .p-3 > a.fw-semibold {
+    display: block;
+    color: #171515 !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+    text-decoration: none !important;
+}
+
+.col-6.col-md-4.col-lg-3 > article > .p-3 > a.fw-semibold:hover {
+    color: #A98954 !important;
+}
+
+.btn-outline-rose {
+    background-color: #C5A46D !important;
+    color: #171515 !important;
+    border: 1px solid #C5A46D !important;
+    font-weight: 600 !important;
+}
+
+.btn-outline-rose:hover,
+.btn-outline-rose:focus {
+    background-color: #E4D1AD !important;
+    color: #171515 !important;
+    border-color: #E4D1AD !important;
+}
+

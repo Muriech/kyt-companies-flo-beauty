@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Newsletter{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4">Newsletter subscribers <small class="text-muted">({{ active }} active)</small></h1><a class="btn btn-outline-secondary" href="?csv=1">Download CSV</a></div>
+<p class="help">Download the list and send your newsletter with your email tool (e.g. Mailchimp or Brevo). Every email should include an unsubscribe option.</p>
+<form class="d-flex gap-2 mb-3"><input name="q" value="{{ q }}" class="form-control" placeholder="Search email"><button class="btn btn-outline-secondary">Search</button></form>
+<div class="table-responsive"><table class="table mb-0"><tbody>{% for s in page %}<tr><td>{{ s.email }}</td><td>{{ s.created_at|date:"j M Y" }}</td><td>{% if not s.is_active %}<span class="badge bg-secondary">Unsubscribed</span>{% endif %}</td><td class="text-end"><form method="post" action="{% url 'dashboard:subscriber_delete' s.pk %}" onsubmit="return confirm('Remove?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>{% empty %}<tr><td class="p-4 text-muted">No subscribers yet.</td></tr>{% endfor %}</tbody></table></div>
+
+{% endblock %}

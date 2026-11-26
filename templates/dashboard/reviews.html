@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% load flo %}{% block title %}Reviews{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Customer reviews</h1><div class="mb-3"><a class="btn btn-sm {% if status == 'pending' %}btn-rose{% else %}btn-outline-secondary{% endif %}" href="?status=pending">Waiting</a> <a class="btn btn-sm {% if status == 'published' %}btn-rose{% else %}btn-outline-secondary{% endif %}" href="?status=published">Published</a> <a class="btn btn-sm {% if status == 'hidden' %}btn-rose{% else %}btn-outline-secondary{% endif %}" href="?status=hidden">Hidden</a></div>
+{% for r in reviews %}<div class="bg-white rounded-3 p-3 mb-2"><strong>{{ r.product.name }}</strong> · {{ r.rating }}/5 · {{ r.user.full_name }}<p class="mb-2">{{ r.comment }}</p>
+<form class="d-inline" method="post" action="{% url 'dashboard:review_set' r.pk 'published' %}">{% csrf_token %}<button class="btn btn-sm btn-success">Publish</button></form> <form class="d-inline" method="post" action="{% url 'dashboard:review_set' r.pk 'hidden' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Hide</button></form></div>{% empty %}<p class="text-muted">Nothing here.</p>{% endfor %}
+
+{% endblock %}

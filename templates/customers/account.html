@@ -1,0 +1,7 @@
+{% extends "site/base.html" %}{% load flo %}{% block title %}Hello · {{ site.business_name }}{% endblock %}
+{% block content %}<div class="row g-4"><div class="col-md-3">{% include "customers/_nav.html" %}</div><div class="col-md-9"><div class="bg-white rounded-4 p-3 p-md-4"><h1 class="h4 section-title mb-3">Hello</h1>
+<p class="text-muted">Welcome back, {{ user.first_name }}.</p>
+<h2 class="h6">Recent orders</h2>
+{% for o in recent %}<a class="d-flex justify-content-between text-decoration-none text-dark border-bottom py-2" href="{% url 'orders:detail' o.number %}"><span><strong>{{ o.number }}</strong> · {{ o.created_at|date:"j M Y" }}</span><span>{{ o.total|kes }} · <span class="badge bg-secondary">{{ o.get_status_display }}</span></span></a>{% empty %}<p class="text-muted">No orders yet. <a href="{% url 'catalog:shop' %}">Start shopping</a>.</p>{% endfor %}
+
+</div></div></div>{% endblock %}
