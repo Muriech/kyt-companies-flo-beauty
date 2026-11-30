@@ -14,7 +14,6 @@ from apps.accounts.workspaces import (
 
 NO_TOUCH_PATHS = ("/dashboard/session/status/",)
 
-# Customer-only pages must never be accessed by staff accounts.
 STAFF_BLOCKED_CUSTOMER_PATHS = (
     "/account/",
     "/cart/",
@@ -38,8 +37,6 @@ class StaffSessionMiddleware:
             workspace = workspace_for_request(request)
             path = request.path or "/"
 
-            # Keep staff out of private customer features without
-            # destroying their authenticated staff session.
             if (
                 getattr(user, "is_staff_member", False)
                 and path.startswith(STAFF_BLOCKED_CUSTOMER_PATHS)
@@ -48,9 +45,6 @@ class StaffSessionMiddleware:
                     "This customer feature is not available to staff accounts."
                 )
 
-            # Enforce recognized workspace assignments.
-            # Do not log a user out just because a public URL belongs
-            # to a different workspace.
             if workspace == "staff" and not user_allowed_in_workspace(
                 user, "staff"
             ):
@@ -65,7 +59,6 @@ class StaffSessionMiddleware:
                     "Access denied. This account is not assigned to this workspace."
                 )
 
-            # Preserve existing staff session timeouts.
             if getattr(user, "is_staff_member", False):
                 now = time.time()
                 started = request.session.get("staff_login_at")

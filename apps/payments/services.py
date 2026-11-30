@@ -162,7 +162,7 @@ def handle_callback(payload: dict):
         log.warning("Callback for unknown CheckoutRequestID %s", checkout_id)
         return None
     if payment.status != Payment.PENDING:
-        return payment  # duplicate callback: nothing to do
+        return payment
     code = int(cb.get("ResultCode", -1))
     if code != 0:
         return _fail(payment.pk, cb.get("ResultDesc", "Payment not completed"), code, payload)
@@ -173,7 +173,6 @@ def handle_callback(payload: dict):
         return payment
     Payment.objects.filter(pk=payment.pk).update(callback_amount=Decimal(str(amount)), raw_callback=payload,
                                                  mpesa_receipt=receipt if not Payment.objects.filter(mpesa_receipt=receipt).exists() else None)
-    # Never trust the callback alone: ask Safaricom directly before marking the order paid.
     try:
         verified = mpesa.stk_query(checkout_id)
     except mpesa.MpesaError:

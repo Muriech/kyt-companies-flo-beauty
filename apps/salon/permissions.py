@@ -113,8 +113,6 @@ def sync_salon_permissions_and_roles(sender=None, **kwargs):
                 },
             )
 
-            # Only seed permissions when the role is first created.
-            # Later Super Admin customizations are preserved.
             if created:
                 role.permissions.set(
                     [

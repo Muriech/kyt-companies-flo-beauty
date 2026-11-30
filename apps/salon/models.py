@@ -26,9 +26,6 @@ def unique_salon_slug(model, salon, value, instance_pk=None):
     return candidate
 
 
-# ============================================================
-# FLO SALON BUSINESS PROFILE
-# ============================================================
 
 class SalonProfile(models.Model):
     name = models.CharField(max_length=150, default="FLO Salon")
@@ -100,9 +97,6 @@ class SalonProfile(models.Model):
         return self.name
 
 
-# ============================================================
-# SALON PERMISSIONS
-# ============================================================
 
 class SalonPermission(models.Model):
     code = models.CharField(max_length=100, unique=True)
@@ -116,9 +110,6 @@ class SalonPermission(models.Model):
         return self.label
 
 
-# ============================================================
-# SALON ROLES
-# ============================================================
 
 class SalonRole(models.Model):
     salon = models.ForeignKey(
@@ -152,9 +143,6 @@ class SalonRole(models.Model):
         return f"{self.salon.name} - {self.name}"
 
 
-# ============================================================
-# SALON STAFF MEMBERSHIP
-# ============================================================
 
 class SalonMembership(models.Model):
     salon = models.ForeignKey(
@@ -177,10 +165,6 @@ class SalonMembership(models.Model):
         blank=True
     )
 
-    # Independent FLO Salon Super Admin authority.
-    # This does NOT grant KyT platform-wide privileges.
-    # Only the authorized KyT Super Admin should appoint
-    # or remove this authority.
     is_salon_super_admin = models.BooleanField(default=False)
 
     is_active = models.BooleanField(default=True)
@@ -221,17 +205,12 @@ class SalonMembership(models.Model):
             })
 
         if self.is_salon_super_admin and self.role_id:
-            # A Salon Super Admin receives authority through
-            # this membership flag, not through an ordinary role.
             pass
 
     def __str__(self):
         return f"{self.user} - {self.salon.name}"
 
 
-# ============================================================
-# SALON SERVICES
-# ============================================================
 
 class SalonService(models.Model):
 
@@ -338,9 +317,6 @@ class SalonService(models.Model):
         return self.name
 
 
-# ============================================================
-# HAIRSTYLES
-# ============================================================
 
 class Hairstyle(models.Model):
     salon = models.ForeignKey(
@@ -421,9 +397,6 @@ class Hairstyle(models.Model):
         return self.name
 
 
-# ============================================================
-# SALON GALLERY
-# ============================================================
 
 class GalleryImage(models.Model):
     salon = models.ForeignKey(
@@ -479,9 +452,6 @@ class GalleryImage(models.Model):
         return self.caption or f"Gallery image {self.pk}"
 
 
-# ============================================================
-# SALON PROMOTIONS
-# ============================================================
 
 class Promotion(models.Model):
 
@@ -571,9 +541,6 @@ class Promotion(models.Model):
         return self.title
 
 
-# ============================================================
-# CUSTOMER REVIEWS
-# ============================================================
 
 class CustomerReview(models.Model):
 
@@ -630,9 +597,6 @@ class CustomerReview(models.Model):
         return f"{self.customer_name} - {self.rating}/5"
 
 
-# ============================================================
-# SALON ANALYTICS AND ACTIVITY LOGS
-# ============================================================
 
 class SalonActivity(models.Model):
 
@@ -685,9 +649,6 @@ class SalonActivity(models.Model):
     def __str__(self):
         return f"{self.salon.name}: {self.event_type}"
 
-# ============================================================
-# FLO SALON WEBSITE POSTS
-# ============================================================
 
 class SalonPost(models.Model):
 
@@ -791,9 +752,6 @@ class SalonPost(models.Model):
     def __str__(self):
         return self.title
 
-# ============================================================
-# INDEPENDENT FLO SALON SUPER ADMIN CREDENTIAL
-# ============================================================
 
 class SalonAdminCredential(models.Model):
     """
@@ -832,9 +790,6 @@ class SalonAdminCredential(models.Model):
         return f"FLO Salon credential for {self.user.email}"
 
 
-# ============================================================
-# FLO SALON CUSTOMER DIRECTORY
-# ============================================================
 
 class SalonCustomer(models.Model):
     salon = models.ForeignKey(
@@ -898,9 +853,6 @@ class SalonCustomer(models.Model):
         return f"{self.full_name} ({self.phone})"
 
 
-# ============================================================
-# FLO SALON CUSTOMER VISIT HISTORY AND PAYMENTS
-# ============================================================
 
 class SalonVisit(models.Model):
 
@@ -952,7 +904,6 @@ class SalonVisit(models.Model):
         default=Decimal("0.00"),
     )
 
-    # Only confirmed payments should be included here.
     amount_paid = models.DecimalField(
         max_digits=12,
         decimal_places=2,

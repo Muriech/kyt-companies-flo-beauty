@@ -23,7 +23,6 @@ def page(request, slug):
 
     obj = get_object_or_404(ContentPage, slug=slug)
 
-    # All editable sections of the About Us page
     about_sections = [
         obj.introduction,
         obj.who_we_are,
@@ -36,7 +35,6 @@ def page(request, slug):
         obj.closing_message,
     ]
 
-    # Check whether the About Us page contains rich content
     has_about_content = (
         slug == "about"
         and any(
@@ -46,7 +44,6 @@ def page(request, slug):
         )
     )
 
-    # Preserve the existing paragraph-based content
     paragraphs = [
         paragraph
         for paragraph in obj.body.split("\n\n")

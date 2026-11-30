@@ -46,7 +46,7 @@ class PaymentTests(Base):
         pay = self.pay()
         self.order.refresh_from_db()
         self.assertEqual((pay.status, pay.amount, pay.checkout_request_id), ("pending", Decimal("2000.00"), "ws_CO_1"))
-        self.assertEqual((self.order.payment_status, self.order.status), ("pending", "new"))   # NOT paid by asking
+        self.assertEqual((self.order.payment_status, self.order.status), ("pending", "new"))
         self.assertEqual(LedgerEntry.objects.count(), 0)
 
     def test_success_page_alone_never_marks_paid(self):
@@ -75,7 +75,7 @@ class PaymentTests(Base):
         self.assertEqual(self.order.amount_paid, Decimal("2000.00"))
         self.assertEqual(self.order.events.filter(status="confirmed").count(), 1)
         self.v.refresh_from_db()
-        self.assertEqual(self.v.stock_qty, 8)    # stock not reduced again
+        self.assertEqual(self.v.stock_qty, 8)
 
     def test_failed_callback_keeps_order_unpaid_and_allows_retry(self):
         self.pay()

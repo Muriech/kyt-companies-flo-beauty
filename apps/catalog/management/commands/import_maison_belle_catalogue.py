@@ -7,8 +7,6 @@ from django.db import transaction
 from apps.catalog.models import Brand, Category, Product, Variant
 
 
-# These are provisional sample prices. Adjust them through the dashboard.
-# All products are sample listings, not confirmation of physical stock.
 
 CATALOGUE = {
     "Makeup": {

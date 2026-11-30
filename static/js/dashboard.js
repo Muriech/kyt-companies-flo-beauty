@@ -1,6 +1,5 @@
 
 (function () {
-  // Mobile dashboard menu
   var toggle = document.getElementById('menu-toggle');
   var sidebar = document.querySelector('.sidebar');
 
@@ -10,7 +9,6 @@
     });
   }
 
-  // Staff session warning
   var modal = document.getElementById('session-warning');
 
   if (!modal) return;
@@ -69,11 +67,9 @@
       });
   }
 
-  // Check immediately, then every 30 seconds
   poll();
   setInterval(poll, 30000);
 
-  // Extend idle session without extending absolute session expiry
   if (stayButton) {
     stayButton.addEventListener('click', function () {
       stayButton.disabled = true;

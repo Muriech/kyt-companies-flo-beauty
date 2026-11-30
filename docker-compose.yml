@@ -1,4 +1,3 @@
-# Starts the whole system: website, database, Redis, background worker and scheduler.
 services:
   db:
     image: postgres:16

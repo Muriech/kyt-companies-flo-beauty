@@ -92,6 +92,6 @@ def summarize(lines, user=None, coupon_code="", delivery_fee=Decimal("0.00")):
             coupon_error, coupon, discount = e.messages[0], None, Decimal("0.00")
     taxable = subtotal - discount
     tax = (taxable * s.tax_percent / Decimal(100)).quantize(Decimal("0.01"))
-    total = (taxable + tax + delivery_fee).quantize(Decimal("1"), rounding=ROUND_HALF_UP).quantize(Decimal("0.01"))  # whole shillings (M-Pesa)
+    total = (taxable + tax + delivery_fee).quantize(Decimal("1"), rounding=ROUND_HALF_UP).quantize(Decimal("0.01"))
     return {"subtotal": subtotal, "discount": discount, "tax": tax, "delivery_fee": delivery_fee, "total": total,
             "coupon": coupon, "coupon_error": coupon_error, "has_problem": any(l.problem for l in lines)}

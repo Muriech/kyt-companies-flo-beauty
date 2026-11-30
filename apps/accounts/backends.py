@@ -16,7 +16,7 @@ class EmailOrPhoneBackend:
         else:
             phone = normalize_phone(identifier)
             if not phone:
-                User().set_password(password)  # keep timing similar
+                User().set_password(password)
                 return None
             qs = User.objects.filter(phone=phone)
         user = qs.first()

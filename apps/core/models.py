@@ -259,7 +259,6 @@ class ContentPage(models.Model):
         help_text="Plain text. Blank lines start a new paragraph."
     )
 
-    # Structured About Us content
     introduction = models.TextField(blank=True)
     who_we_are = models.TextField(blank=True)
     our_story = models.TextField(blank=True)
@@ -270,7 +269,6 @@ class ContentPage(models.Model):
     beauty_philosophy = models.TextField(blank=True)
     closing_message = models.TextField(blank=True)
 
-    # Optional About Us images
     hero_image = models.ImageField(
         upload_to=ABOUT_UPLOAD_PATH,
         blank=True,

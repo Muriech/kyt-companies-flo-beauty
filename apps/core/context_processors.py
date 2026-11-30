@@ -29,7 +29,6 @@ def site(request):
 
     user = getattr(request, "user", None)
 
-    # Defaults for dashboard navigation.
     ctx["is_rider_workspace"] = False
 
     if user is not None and user.is_authenticated:
@@ -45,7 +44,6 @@ def site(request):
         if getattr(user, "is_staff_member", False):
             ctx["user_perms"] = user.permission_codes()
 
-            # Riders see their own delivery workspace, not the Admin sidebar.
             ctx["is_rider_workspace"] = (
                 not user.is_super_admin
                 and user.roles.filter(name="Rider").exists()

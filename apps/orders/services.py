@@ -38,7 +38,6 @@ BEFORE_DISPATCH = [
 ]
 
 
-# Current status -> {next status: permission needed}
 TRANSITIONS = {
     O.NEW: {
         O.PAYMENT_REVIEW: "orders.confirm_payment",
@@ -224,7 +223,6 @@ def create_order(
     buyer = user if (user and user.is_authenticated) else None
     amb = ambassador_for_session(session, buyer)
 
-    # Save the matched destination name as an order snapshot.
     destination = quote.get("destination")
     destination_name = destination.name if destination else ""
 

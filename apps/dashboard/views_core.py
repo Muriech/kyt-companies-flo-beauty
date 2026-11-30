@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 
 from apps.catalog.models import Variant
 from apps.core.utils import audit
-from apps.customers.models import Address  # noqa: F401
+from apps.customers.models import Address
 from apps.orders.models import Order
 
 from .access import staff_required
@@ -29,8 +29,6 @@ def _paid_sum(qs):
 def home(request):
     u = request.user
 
-    # Send Riders to their dedicated dashboard.
-    # Super Admin keeps access to the normal overview.
     if (
         not u.is_super_admin
         and u.roles.filter(name="Rider").exists()

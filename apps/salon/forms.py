@@ -788,9 +788,6 @@ class PromotionForm(forms.ModelForm):
             )
 
         return cleaned_data
-# ============================================================
-# FLO SALON CUSTOMER DIRECTORY FORM
-# ============================================================
 
 class SalonCustomerForm(forms.ModelForm):
 
@@ -886,9 +883,6 @@ class SalonCustomerForm(forms.ModelForm):
 
         return normalized
     
-# ============================================================
-# FLO SALON CUSTOMER VISIT FORM
-# ============================================================
 
 class SalonVisitForm(forms.ModelForm):
 

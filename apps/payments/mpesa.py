@@ -100,6 +100,6 @@ def stk_query(checkout_request_id: str):
         log.exception("STK query failed")
         raise MpesaError("query failed")
     if "ResultCode" not in data:
-        return None  # e.g. "The transaction is being processed"
+        return None
     data["ResultCode"] = int(data["ResultCode"])
     return data

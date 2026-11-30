@@ -35,7 +35,6 @@ def staff_required(perm=None, any_of=None):
 
             user = request.user
 
-            # Require an authenticated and active staff account.
             if (
                 not user.is_authenticated
                 or not user.is_staff_member
@@ -43,7 +42,6 @@ def staff_required(perm=None, any_of=None):
             ):
                 return redirect("accounts:staff_login")
 
-            # Validate the current workspace.
             workspace = workspace_for_request(request)
 
             if (
@@ -60,14 +58,12 @@ def staff_required(perm=None, any_of=None):
                     "KyT COMPANIES password."
                 )
 
-            # Salon-only staff must use the FLO Salon dashboard.
             if is_salon_only_staff(user):
                 return HttpResponseForbidden(
                     "Access denied. This account is assigned "
                     "to the FLO Salon workspace."
                 )
 
-            # Force staff to change temporary passwords.
             password_change_url = reverse(
                 "dashboard:change_password"
             )
@@ -83,11 +79,9 @@ def staff_required(perm=None, any_of=None):
 
                 return redirect("dashboard:change_password")
 
-            # Check a single required KyT permission.
             if perm and not user.has_perm_code(perm):
                 raise PermissionDenied
 
-            # Check whether the user has at least one required permission.
             if any_of and not any(
                 user.has_perm_code(code)
                 for code in any_of

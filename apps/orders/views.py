@@ -27,7 +27,6 @@ def _int(value, default=1):
         return default
 
 
-# ------------------------------------------------------------------ cart
 
 def cart_view(request):
     lines = cartlib.get_lines(request.session)
@@ -99,7 +98,6 @@ def coupon_remove(request):
     return redirect("orders:cart")
 
 
-# ------------------------------------------------------------------ checkout
 
 def _initial_from_user(request):
     u = request.user
@@ -190,7 +188,6 @@ def checkout_review(request):
                                                          "quote_error": quote_error, "payment_method": data.get("payment_method")})
 
 
-# ------------------------------------------------------------------ customer order pages
 
 @login_required
 def my_orders(request):

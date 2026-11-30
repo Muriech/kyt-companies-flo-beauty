@@ -55,7 +55,7 @@ class StaffLoginTests(Base):
     def test_otp_login_flow(self):
         r = self.step1("boss@example.com" if False else self.staff.email)
         self.assertRedirects(r, "/staff/verify/")
-        self.assertNotIn("_auth_user_id", self.client.session)  # password alone is not enough
+        self.assertNotIn("_auth_user_id", self.client.session)
         self.assertEqual(len(mail.outbox), 1)
         r = self.client.post("/staff/verify/", {"code": code_from_mail()})
         self.assertRedirects(r, "/dashboard/")
@@ -91,7 +91,7 @@ class StaffLoginTests(Base):
         self.client.post("/staff/verify/", {"code": code})
         self.client.post("/staff/logout/")
         self.step1(self.staff.email)
-        self.assertContains(self.client.post("/staff/verify/", {"code": code}), "not correct")  # old code is dead
+        self.assertContains(self.client.post("/staff/verify/", {"code": code}), "not correct")
 
     def test_resend_limit(self):
         self.step1(self.staff.email)

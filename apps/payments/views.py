@@ -146,7 +146,7 @@ def mpesa_callback(request, secret):
     except Exception:
         log.exception(
             "Callback processing error"
-        )  # Reconciliation can recover failed processing.
+        )
 
     return JsonResponse({
         "ResultCode": 0,

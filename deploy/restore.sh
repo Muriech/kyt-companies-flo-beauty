@@ -1,6 +1,4 @@
 #!/bin/sh
-# Restore a backup:  sh deploy/restore.sh backups/flo_YYYYMMDD_HHMMSS.sql.gz
-# WARNING: replaces ALL current data.
 set -e
 [ -f "$1" ] || { echo "Give the backup file name"; exit 1; }
 cd "$(dirname "$0")/.."

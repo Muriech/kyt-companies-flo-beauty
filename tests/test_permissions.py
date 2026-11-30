@@ -45,7 +45,7 @@ class PermissionTests(Base):
         r = self.client.post("/dashboard/roles/new/", {"name": "Cashier", "description": "x", "perm": ["orders.view", "payments.view", "settings.manage", "roles.manage"]})
         self.assertEqual(r.status_code, 302)
         role = Role.objects.get(name="Cashier")
-        self.assertEqual(set(role.permissions.values_list("codename", flat=True)), {"orders.view", "payments.view"})  # super-only stripped
+        self.assertEqual(set(role.permissions.values_list("codename", flat=True)), {"orders.view", "payments.view"})
 
     def test_admin_cannot_assign_roles_or_escalate(self):
         admin = self.make_staff("a@example.com", perms=["users.create", "users.edit", "users.view"])
@@ -54,9 +54,8 @@ class PermissionTests(Base):
         self.assertEqual(r.status_code, 302)
         from django.contrib.auth import get_user_model
         new = get_user_model().objects.get(email="n@example.com")
-        self.assertEqual(new.roles.count(), 0)          # no roles because creator lacks roles.manage
+        self.assertEqual(new.roles.count(), 0)
         self.assertTrue(new.must_change_password)
-        # cannot give themselves permissions
         self.client.post(f"/dashboard/staff/{admin.pk}/", {"full_name": "A", "email": "a@example.com", "phone": "", "perm": ["reports.financial"]})
         self.assertFalse(admin.has_perm_code("reports.financial"))
         self.assertEqual(self.client.get("/dashboard/roles/").status_code, 403)

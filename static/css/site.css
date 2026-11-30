@@ -31,7 +31,6 @@ footer{background:var(--plum);color:#e9cfe0}footer a{color:#fff;text-decoration:
 .ai-msg{margin:.4rem 0;padding:.5rem .75rem;border-radius:.8rem;max-width:90%;white-space:pre-wrap}
 .ai-user{background:var(--rose);color:#fff;margin-left:auto}.ai-bot{background:#fff;border:1px solid #eadfe6}
 @media print{.no-print,.topbar,nav,footer,#ai-fab,#ai-box{display:none!important}body{background:#fff}}
-/* Floating WhatsApp button */
 .whatsapp-fab {
     position: fixed;
     left: 20px;
@@ -67,10 +66,6 @@ footer{background:var(--plum);color:#e9cfe0}footer a{color:#fff;text-decoration:
     }
 }
 
-/* =====================================================
-   KyT COMPANIES — BLACK, IVORY & CHAMPAGNE GOLD
-   Luxury design foundation — November 2026
-   ===================================================== */
 
 :root {
     --kyt-black: #171515;
@@ -123,11 +118,7 @@ footer a:hover {
 }
 
 
-/* =====================================================
-   KyT COMPANIES — LUXURY BLACK & GOLD HEADER
-   ===================================================== */
 
-/* Announcement strip */
 .kyt-salon-announcement {
     background: #171515 !important;
     color: #F8F5EF !important;
@@ -150,7 +141,6 @@ footer a:hover {
     color: #171515 !important;
 }
 
-/* Welcome and contact strip */
 .kyt-topbar {
     background: #F8F5EF !important;
     color: #292522 !important;
@@ -172,7 +162,6 @@ footer a:hover {
     color: #A98954 !important;
 }
 
-/* Main navigation */
 nav.navbar.navbar-expand-lg.bg-white {
     background: #171515 !important;
     border-bottom: 2px solid #C5A46D;
@@ -207,7 +196,6 @@ nav.navbar .nav-link.text-rose {
     color: #E4D1AD !important;
 }
 
-/* Search */
 nav.navbar form[role="search"] .form-control {
     background: #F8F5EF;
     color: #292522;
@@ -232,7 +220,6 @@ nav.navbar .btn-outline-rose:hover {
     color: #171515 !important;
 }
 
-/* FLO SALON button */
 nav.navbar .kyt-salon-action {
     background: #C5A46D !important;
     color: #171515 !important;
@@ -245,7 +232,6 @@ nav.navbar .kyt-salon-action:hover {
     color: #171515 !important;
 }
 
-/* Account, wishlist, dashboard and cart */
 nav.navbar .btn-outline-secondary {
     background: transparent !important;
     color: #F8F5EF !important;
@@ -273,7 +259,6 @@ nav.navbar .btn-outline-rose[aria-label="Cart"] {
     border-color: #C5A46D !important;
 }
 
-/* Mobile menu */
 nav.navbar .navbar-toggler {
     border: 1px solid #C5A46D;
 }
@@ -325,9 +310,6 @@ nav.navbar .navbar-toggler-icon {
 }
 
 
-/* =====================================================
-   KyT COMPANIES — PRODUCT CARD READABILITY FIX
-   ===================================================== */
 
 .col-6.col-md-4.col-lg-3 > article > .p-3 > a.fw-semibold {
     display: block;

@@ -8,7 +8,7 @@ from apps.catalog.models import Product, Variant
 from apps.catalog.pricing import unit_price
 from apps.inventory.models import StockMovement
 from apps.orders import delivery
-from apps.orders.models import Coupon, Order
+from apps.orders.models import Coupon, DeliveryDestination, Order
 from apps.orders.services import expire_unpaid_orders, transition
 
 from .helpers import Base
@@ -36,7 +36,7 @@ class CatalogCartTests(Base):
         r = self.client.get("/cart/")
         self.assertContains(r, "KES 2,000")
         self.client.post("/cart/update/", {"variant_id": v.pk, "qty": 6})
-        self.assertContains(self.client.get("/cart/"), "KES 4,800")   # wholesale kicks in
+        self.assertContains(self.client.get("/cart/"), "KES 4,800")
         self.client.post("/cart/remove/", {"variant_id": v.pk})
         self.assertContains(self.client.get("/cart/"), "Your cart is empty")
         self.add_to_cart(v)
@@ -142,6 +142,16 @@ class DeliveryTests(Base):
 
 
 class CheckoutOrderTests(Base):
+    def setUp(self):
+        super().setUp()
+        DeliveryDestination.objects.create(
+            name="Nairobi",
+            town_aliases="Nairobi",
+            min_fee=Decimal("0"),
+            max_fee=Decimal("0"),
+            customer_fee=Decimal("0"),
+        )
+
     def test_guest_checkout_nairobi_creates_order_and_reserves_stock(self):
         p, v = self.make_product(stock=10)
         self.add_to_cart(v, 2)
@@ -157,7 +167,7 @@ class CheckoutOrderTests(Base):
         self.assertEqual(v.stock_qty, 8)
         self.assertTrue(StockMovement.objects.filter(variant=v, kind="sold", quantity=-2, reference=o.number).exists())
         self.assertEqual(self.client.session["cart"], {})
-        self.assertEqual(self.client.get(f"/account/orders/{o.number}/").status_code, 200)  # guest can see own order
+        self.assertEqual(self.client.get(f"/account/orders/{o.number}/").status_code, 200)
 
     def test_double_submit_creates_one_order(self):
         p, v = self.make_product(stock=10)
@@ -168,7 +178,7 @@ class CheckoutOrderTests(Base):
         cart_backup = dict(s["cart"])
         self.client.post("/checkout/review/")
         s = self.client.session
-        s["cart"], s["checkout"], s["checkout_key"] = cart_backup, {k: v_ for k, v_ in self.CHECKOUT.items()}, key  # replay the same request
+        s["cart"], s["checkout"], s["checkout_key"] = cart_backup, {k: v_ for k, v_ in self.CHECKOUT.items()}, key
         s.save()
         self.client.post("/checkout/review/")
         self.assertEqual(Order.objects.count(), 1)
@@ -202,7 +212,7 @@ class CheckoutOrderTests(Base):
         p, v = self.make_product()
         self.add_to_cart(v)
         self.place_order()
-        self.client.post("/account/register/", {"full_name": "Amina", "phone": "0712345678", "email": "amina@example.com", "password": "Nairobi!River2026", "confirm_password": "Nairobi!River2026"})
+        self.client.post("/account/register/", {"full_name": "Amina", "phone": "0712345678", "email": "amina@example.com", "password": "Str0ngPass!2026", "confirm_password": "Str0ngPass!2026"}, HTTP_HOST="127.0.0.1")
         self.assertIsNotNone(Order.objects.get().user)
 
     def test_collection_order_free_delivery(self):
@@ -301,14 +311,14 @@ class FulfilmentTests(Base):
         self.order.refresh_from_db()
         self.assertEqual((self.order.status, self.order.payment_status), ("confirmed", "paid"))
         with self.assertRaises(ValidationError):
-            transition(self.order.pk, "assigned", self.manager)  # nobody assigned yet
+            transition(self.order.pk, "assigned", self.manager)
         self.order.assigned_to = self.packer; self.order.save()
         transition(self.order.pk, "assigned", self.manager)
         with self.assertRaises(PermissionDenied):
             transition(self.order.pk, "picking", self.dispatcher)
         transition(self.order.pk, "picking", self.packer)
         with self.assertRaises(ValidationError):
-            transition(self.order.pk, "picking_verified", self.packer)   # not picked yet
+            transition(self.order.pk, "picking_verified", self.packer)
         self.order.items.update(picked_qty=2)
         for st, who in [("picking_verified", self.packer), ("packaging", self.packer), ("packed", self.packer),
                         ("final_verification", self.packer), ("ready_for_dispatch", self.packer),
@@ -318,7 +328,7 @@ class FulfilmentTests(Base):
         self.assertEqual(self.order.status, "completed")
         self.assertGreaterEqual(self.order.events.count(), 12)
         with self.assertRaises(ValidationError):
-            transition(self.order.pk, "picking", self.boss)   # cannot go backwards
+            transition(self.order.pk, "picking", self.boss)
 
     def test_cannot_skip_steps(self):
         with self.assertRaises(ValidationError):
@@ -344,6 +354,6 @@ class FulfilmentTests(Base):
         self.login_staff(self.packer)
         self.client.post(f"/dashboard/orders/{self.order.number}/action/", {"action": "transition", "to": "assigned"})
         self.order.refresh_from_db()
-        self.assertEqual(self.order.status, "confirmed")     # packer lacks orders.assign
+        self.assertEqual(self.order.status, "confirmed")
         self.client.post(f"/dashboard/orders/{self.order.number}/action/", {"action": "refund", "amount": "10", "reason": "x"})
         self.assertEqual(self.order.ledger.count(), 0)

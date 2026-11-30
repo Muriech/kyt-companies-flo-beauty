@@ -43,7 +43,6 @@ class Delivery(models.Model):
     customer_received_at = models.DateTimeField(null=True, blank=True)
     finalized_at = models.DateTimeField(null=True, blank=True)
 
-    # Latest GPS position for this active delivery only.
     last_latitude = models.DecimalField(
         max_digits=9,
         decimal_places=6,
