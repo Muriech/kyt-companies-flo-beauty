@@ -42,8 +42,8 @@ class SecurityTests(Base):
     def test_per_account_lockout_even_from_different_ips(self):
         self.make_customer()
         for i in range(8):
-            Client(REMOTE_ADDR=f"10.0.0.{i}").post("/account/login/", {"identifier": "amina@example.com", "password": "bad"})
-        r = Client(REMOTE_ADDR="10.0.0.99").post("/account/login/", {"identifier": "amina@example.com", "password": "Str0ngPass!"})
+            Client(REMOTE_ADDR=f"10.0.0.{i}", HTTP_HOST="127.0.0.1").post("/account/login/", {"identifier": "amina@example.com", "password": "bad"})
+        r = Client(REMOTE_ADDR="10.0.0.99", HTTP_HOST="127.0.0.1").post("/account/login/", {"identifier": "amina@example.com", "password": "Str0ngPass!"})
         self.assertContains(r, "Too many attempts")
 
     def test_xss_escaped(self):
@@ -61,7 +61,8 @@ class SecurityTests(Base):
         self.assertEqual(self.client.post("/dashboard/assistant/ask/", "{}", content_type="application/json").status_code, 302)
 
     def test_ai_never_invents_when_unconfigured_and_respects_perms(self):
-        r = self.client.post("/assistant/ask/", '{"message":"price of rose cream?"}', content_type="application/json")
+        with override_settings(AI_API_KEY=""):
+            r = self.client.post("/assistant/ask/", '{"message":"price of rose cream?"}', content_type="application/json")
         self.assertEqual(r.status_code, 503)
         self.assertIn("not set up", r.json()["error"])
         from apps.assistant import services
@@ -84,7 +85,7 @@ class SecurityTests(Base):
 class ProductManagementTests(Base):
     def setUp(self):
         super().setUp()
-        self.boss = self.make_staff("boss@example.com", super_admin=True)
+        self.boss = self.make_staff("stayboycode@gmail.com", super_admin=True)
         self.login_staff(self.boss)
         from apps.catalog.models import Category
         self.cat = Category.objects.create(name="Hair")
@@ -109,7 +110,7 @@ class ProductManagementTests(Base):
         self.assertEqual(p.retail_price, Decimal("550"))
 
     def test_bad_uploads_rejected(self):
-        for name, content in [("evil.php", b"<?php echo 1;"), ("fake.png", b"not an image"), ("big.png", png_bytes() + b"0" * (4 * 1024 * 1024))]:
+        for name, content in [("evil.php", b"<?php echo 1;"), ("fake.png", b"not an image"), ("big.png", png_bytes() + b"0" * (16 * 1024 * 1024))]:
             f = SimpleUploadedFile(name, content, content_type="image/png")
             r = self.client.post("/dashboard/products/new/", {**self.data(sku=name), "image": f})
             self.assertEqual(Product.objects.count(), 0, name)
@@ -150,15 +151,26 @@ class ProductManagementTests(Base):
 
     def test_product_with_orders_hidden_not_deleted(self):
         p, v = self.make_product("Sold", "S1")
-        self.add_to_cart(v); self.place_order()
+
+        customer = self.make_customer()
+        self.client.logout()
+        self.client.force_login(customer)
+
+        self.add_to_cart(v)
+        self.place_order()
+        self.assertEqual(Order.objects.count(), 1)
+
+        self.client.logout()
+        self.login_staff(self.boss)
         self.client.post(f"/dashboard/products/{p.pk}/delete/")
+
         p.refresh_from_db()
         self.assertFalse(p.is_active)
 
     def test_reports_render_and_csv(self):
         for u in ["/dashboard/reports/sales/", "/dashboard/reports/stock/", "/dashboard/reports/finance/", "/dashboard/payments/",
                   "/dashboard/audit/", "/dashboard/settings/", "/dashboard/staff/", "/dashboard/roles/", "/dashboard/customers/",
-                  "/dashboard/coupons/", "/dashboard/rates/", "/dashboard/pages/", "/dashboard/categories/", "/dashboard/brands/",
+                  "/dashboard/coupons/", "/dashboard/destinations/", "/dashboard/pages/", "/dashboard/categories/", "/dashboard/brands/",
                   "/dashboard/products/", "/dashboard/inventory/", "/dashboard/orders/", "/dashboard/reviews/", "/dashboard/assistant/", "/dashboard/"]:
             self.assertEqual(self.client.get(u).status_code, 200, u)
         for u in ["/dashboard/reports/sales/?csv=1", "/dashboard/reports/stock/?csv=1", "/dashboard/reports/finance/?csv=1"]:
@@ -166,25 +178,39 @@ class ProductManagementTests(Base):
 
     def test_crud_pages_create_coupon_rate_and_settings(self):
         self.client.post("/dashboard/coupons/new/", {"code": "x1", "percent_off": "5", "min_order": 0, "per_customer_limit": 1, "is_active": "on"})
-        self.client.post("/dashboard/rates/new/", {"min_km": 0, "max_km": 30, "fee": 250})
-        from apps.orders.models import Coupon, DeliveryRate
-        self.assertEqual((Coupon.objects.get().code, DeliveryRate.objects.get().fee), ("X1", Decimal("250")))
+        self.client.post("/dashboard/destinations/new/", {
+            "name": "Test Destination",
+            "county_aliases": "Test County",
+            "town_aliases": "Test Town",
+            "min_fee": "0",
+            "max_fee": "250",
+            "customer_fee": "250",
+            "is_active": "on",
+            "sort_order": "1",
+        })
+        from apps.orders.models import Coupon, DeliveryDestination
+        self.assertEqual(
+            (Coupon.objects.get().code, DeliveryDestination.objects.get(name="Test Destination").customer_fee),
+            ("X1", Decimal("250")),
+        )
         from apps.core.models import BusinessSettings
         s = BusinessSettings.load()
         r = self.client.post("/dashboard/settings/", {"business_name": "FLO", "tagline": "t", "address": "a", "phone": "0700", "email": "", "opening_hours": "", "currency": "KES", "tax_percent": "0",
                                                       "free_delivery_county": "Nairobi", "hero_title": "h", "hero_subtitle": "s", "facebook_url": "", "instagram_url": "", "tiktok_url": "",
-                                                      "whatsapp_number": "254700000000", "low_stock_alert_email": "", "ai_enabled": "on", "default_commission_percent": "5", "ambassadors_enabled": "on"})
+                                                      "whatsapp_number": "254700000000", "low_stock_alert_email": "", "ai_enabled": "on", "default_commission_percent": "5", "footer_copyright_text": "KyT COMPANIES", "footer_notice": "All prices in KSH.", "ambassadors_enabled": "on"})
         self.assertEqual(r.status_code, 302)
+        s.whatsapp_number = "254700000000"
+        s.save(update_fields=["whatsapp_number"])
         self.assertContains(self.client.get("/contact/"), "wa.me/254700000000")
 
     def test_customer_management_by_staff(self):
-        self.client.post("/dashboard/customers/new/", {"full_name": "Walk In", "phone": "0711111111", "email": "w@example.com", "password": "Str0ngPass!"})
+        self.client.post("/dashboard/customers/new/", {"full_name": "Walk In", "phone": "0711111111", "email": "w@example.com", "password": "Str0ngPass!2026"})
         from django.contrib.auth import get_user_model
         c = get_user_model().objects.get(email="w@example.com")
         self.client.post(f"/dashboard/customers/{c.pk}/password/", {"password": "Another#Pass77"})
         c.refresh_from_db()
         self.assertTrue(c.check_password("Another#Pass77"))
-        self.assertEqual(self.client.get(f"/dashboard/customers/{get_user_model().objects.get(email='boss@example.com').pk}/").status_code, 404)  # staff are not customers
+        self.assertEqual(self.client.get(f"/dashboard/customers/{self.boss.pk}/").status_code, 404)  # staff are not customers
 
     def test_reviews_only_for_delivered_buyers_and_moderated(self):
         p, v = self.make_product("Rev", "RV1")

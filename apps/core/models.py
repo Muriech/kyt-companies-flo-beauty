@@ -206,6 +206,19 @@ class BusinessSettings(models.Model):
         default="Subscribe"
     )
 
+    footer_copyright_text = models.CharField(
+        max_length=160,
+        default="KyT COMPANIES",
+        verbose_name="Footer copyright text",
+        help_text="Displayed after the automatic copyright year."
+    )
+    footer_notice = models.CharField(
+        max_length=120,
+        default="All prices in KSH.",
+        verbose_name="Footer notice",
+        help_text="Additional text displayed beside the copyright."
+    )
+
     show_whatsapp_button = models.BooleanField(default=True)
     show_social_links = models.BooleanField(default=True)
 

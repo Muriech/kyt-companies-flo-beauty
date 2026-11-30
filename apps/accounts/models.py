@@ -100,6 +100,20 @@ class User(AbstractBaseUser):
     is_super_admin = models.BooleanField(default=False)
     must_change_password = models.BooleanField(default=False)
 
+    archived_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+    )
+    archived_by = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="archived_staff_accounts",
+    )
+    was_active_before_archive = models.BooleanField(default=True)
+
     roles = models.ManyToManyField(
         Role,
         blank=True,

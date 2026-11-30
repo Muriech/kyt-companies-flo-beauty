@@ -35,31 +35,40 @@ class AIUnavailable(Exception):
 
 
 def _call(system, history, message):
+    """Send a grounded conversation to Google Gemini."""
+
     if not settings.AI_API_KEY:
         raise AIUnavailable("The AI assistant is not set up yet.")
 
     contents = []
 
-    for item in history[-6:]:
-        role = item.get("role")
-        content = item.get("content", "")
+    # Safely process the last six conversation-history entries.
+    if isinstance(history, list):
+        for item in history[-6:]:
+            if not isinstance(item, dict):
+                continue
 
-        if role in ("user", "assistant") and content:
-            contents.append({
-                "role": "user" if role == "user" else "model",
-                "parts": [{"text": str(content)[:1500]}],
-            })
+            role = item.get("role")
+            content = item.get("content", "")
+
+            if role in ("user", "assistant") and content:
+                contents.append({
+                    "role": "user" if role == "user" else "model",
+                    "parts": [{"text": str(content)[:1500]}],
+                })
 
     contents.append({
         "role": "user",
-        "parts": [{"text": message[:1000]}],
+        "parts": [{"text": str(message)[:1000]}],
     })
 
     try:
         response = requests.post(
             settings.AI_API_URL,
-            params={"key": settings.AI_API_KEY},
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": settings.AI_API_KEY,
+            },
             timeout=(10, 60),
             json={
                 "systemInstruction": {
@@ -77,10 +86,12 @@ def _call(system, history, message):
         data = response.json()
 
         candidates = data.get("candidates", [])
+
         if not candidates:
             raise ValueError("Gemini returned no response candidates.")
 
         parts = candidates[0].get("content", {}).get("parts", [])
+
         answer = "".join(
             part.get("text", "")
             for part in parts
@@ -97,6 +108,7 @@ def _call(system, history, message):
             "Gemini AI request failed (%s).",
             type(exc).__name__,
         )
+
         raise AIUnavailable(
             "The assistant is unavailable right now. Please try again shortly."
         )
@@ -159,6 +171,8 @@ def _product_facts(message):
 
 
 def customer_reply(user, message, history):
+    """Generate a customer-facing answer using verified shop data."""
+
     business = BusinessSettings.load()
 
     facts = [
@@ -215,6 +229,7 @@ def admin_reply(user, message, history):
     """Only data the staff member is already allowed to see is provided."""
 
     now = timezone.localtime()
+
     today = now.replace(
         hour=0,
         minute=0,
@@ -237,9 +252,11 @@ def admin_reply(user, message, history):
             )
 
         daily = total(paid.filter(created_at__gte=today))
+
         weekly = total(
             paid.filter(created_at__gte=today - timedelta(days=6))
         )
+
         monthly = total(
             paid.filter(
                 created_at__gte=today.replace(day=1)

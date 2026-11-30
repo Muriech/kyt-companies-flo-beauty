@@ -150,11 +150,47 @@
                 </div>
 
                 {% if can_suspend %}
-                    <form method="post" action="{% url 'dashboard:staff_toggle' member.pk %}" class="bg-white rounded-3 shadow-sm p-3 mb-3">
+                    <form
+                        method="post"
+                        action="{% url 'dashboard:staff_toggle' member.pk %}"
+                        class="bg-white rounded-3 shadow-sm p-3 mb-3"
+                        onsubmit="return confirm('{% if member.is_active %}Suspend {{ member.full_name|escapejs }}? They will immediately lose staff login access, but their account and records will remain in the staff list.{% else %}Reactivate {{ member.full_name|escapejs }}? They will regain staff login access.{% endif %}');"
+                    >
                         {% csrf_token %}
-                        <h2 class="h6 mb-3">Account status</h2>
+                        <h2 class="h6 mb-2">Temporarily revoke access</h2>
+                        <p class="small text-muted">
+                            {% if member.is_active %}
+                                Suspending prevents this staff member from logging in.
+                                Their account remains in the normal staff list and can be reactivated.
+                            {% else %}
+                                This staff member is currently suspended. Reactivating restores their login access.
+                            {% endif %}
+                        </p>
                         <button type="submit" class="btn btn-sm {% if member.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
-                            {% if member.is_active %}Suspend account{% else %}Activate account{% endif %}
+                            {% if member.is_active %}
+                                <i class="bi bi-person-lock me-1"></i> Suspend access
+                            {% else %}
+                                <i class="bi bi-person-check me-1"></i> Reactivate access
+                            {% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if can_archive %}
+                    <form
+                        method="post"
+                        action="{% url 'dashboard:staff_delete' member.pk %}"
+                        class="bg-white rounded-3 shadow-sm border border-danger p-3 mb-3"
+                        onsubmit="return confirm('Move {{ member.full_name|escapejs }} to the Staff Recycle Bin? Their account will be deactivated, but their details and records will be retained.');"
+                    >
+                        {% csrf_token %}
+                        <h2 class="h6 mb-2 text-danger">Archive staff account</h2>
+                        <p class="small text-muted">
+                            This deactivates the account and moves it to the Recycle Bin.
+                            You can restore it later.
+                        </p>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-archive me-1"></i> Move to Recycle Bin
                         </button>
                     </form>
                 {% endif %}

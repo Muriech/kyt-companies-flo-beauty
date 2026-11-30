@@ -1,3 +1,4 @@
+import os
 import time
 from datetime import timedelta
 
@@ -14,13 +15,42 @@ def code_from_mail():
     return mail.outbox[-1].body.split("code is ")[1][:6]
 
 
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    CELERY_TASK_ALWAYS_EAGER=True,
+    CELERY_TASK_EAGER_PROPAGATES=True,
+)
 class StaffLoginTests(Base):
     def setUp(self):
         super().setUp()
-        self.staff = self.make_staff(super_admin=True)
+        self.staff = self.make_staff("staff@example.com", super_admin=True)
 
-    def step1(self, email="staff@example.com", pw="Str0ngPass!"):
-        return self.client.post("/staff/login/", {"identifier": email, "password": pw})
+        previous_admin_email = os.environ.get("FLO_ADMIN_EMAIL")
+        os.environ["FLO_ADMIN_EMAIL"] = self.staff.email
+
+        def restore_admin_email():
+            if previous_admin_email is None:
+                os.environ.pop("FLO_ADMIN_EMAIL", None)
+            else:
+                os.environ["FLO_ADMIN_EMAIL"] = previous_admin_email
+
+        self.addCleanup(restore_admin_email)
+
+    def step1(self, email=None, pw="Str0ngPass!"):
+        email = email or self.staff.email
+
+        identity = self.client.post(
+            "/staff/identify/",
+            {"identifier": email},
+        )
+
+        if identity.status_code != 302:
+            return identity
+
+        return self.client.post(
+            "/staff/login/",
+            {"identifier": email, "password": pw},
+        )
 
     def test_otp_login_flow(self):
         r = self.step1("boss@example.com" if False else self.staff.email)
@@ -38,7 +68,7 @@ class StaffLoginTests(Base):
     def test_wrong_password_and_customer_blocked(self):
         self.assertContains(self.step1(self.staff.email, "nope"), "Wrong email or password")
         self.make_customer()
-        self.assertContains(self.step1("amina@example.com", "Str0ngPass!"), "Wrong email or password")
+        self.assertContains(self.step1("amina@example.com", "Str0ngPass!"), "Staff account not found")
         self.assertEqual(len(mail.outbox), 0)
 
     def test_wrong_code_attempt_limit(self):
@@ -76,14 +106,14 @@ class StaffLoginTests(Base):
         s["staff_login_at"] = time.time() - 61 * 60
         s["staff_last_activity"] = time.time()
         s.save()
-        self.assertRedirects(self.client.get("/dashboard/"), "/staff/login/")
+        self.assertRedirects(self.client.get("/dashboard/"), "/staff/login/", fetch_redirect_response=False)
 
     def test_idle_29_minute_timeout_and_activity_extends(self):
         self.login_staff(self.staff)
         s = self.client.session
         s["staff_last_activity"] = time.time() - 30 * 60
         s.save()
-        self.assertRedirects(self.client.get("/dashboard/"), "/staff/login/")
+        self.assertRedirects(self.client.get("/dashboard/"), "/staff/login/", fetch_redirect_response=False)
         self.login_staff(self.staff)
         s = self.client.session
         s["staff_last_activity"] = time.time() - 20 * 60
@@ -106,7 +136,7 @@ class StaffLoginTests(Base):
 
     def test_customer_cannot_open_dashboard(self):
         self.client.force_login(self.make_customer())
-        self.assertRedirects(self.client.get("/dashboard/"), "/staff/login/")
+        self.assertEqual(self.client.get("/dashboard/").status_code, 403)
 
     def test_staff_login_rate_limit(self):
         for _ in range(10):

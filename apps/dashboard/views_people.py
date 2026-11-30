@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.utils import timezone
 
 from apps.accounts.models import Permission, Role
 from apps.accounts.permissions import SUPER_ONLY
@@ -98,7 +99,7 @@ def _can_assign_roles(user):
 
 @staff_required("users.view")
 def staff_list(request):
-    qs = User.objects.filter(is_staff_member=True).prefetch_related("roles").order_by("full_name")
+    qs = User.objects.filter(is_staff_member=True, archived_at__isnull=True).prefetch_related("roles").order_by("full_name")
     q = request.GET.get("q", "").strip()
     if q:
         qs = qs.filter(Q(full_name__icontains=q) | Q(email__icontains=q))
@@ -154,7 +155,7 @@ def staff_create(request):
 
 @staff_required("users.view")
 def staff_edit(request, pk):
-    m = get_object_or_404(User, pk=pk, is_staff_member=True)
+    m = get_object_or_404(User, pk=pk, is_staff_member=True, archived_at__isnull=True)
     u = request.user
 
     _guard_target(request, m)
@@ -173,8 +174,25 @@ def staff_edit(request, pk):
         if not can_edit:
             raise PermissionDenied
 
-        if form.is_valid():
-            with transaction.atomic():
+        with transaction.atomic():
+            m = get_object_or_404(
+                User.objects.select_for_update(),
+                pk=pk,
+                is_staff_member=True,
+                archived_at__isnull=True,
+            )
+            _guard_target(request, m)
+
+            can_roles = _can_assign_roles(u) and not m.is_super_admin
+            can_extra_permissions = u.is_super_admin and not m.is_super_admin
+
+            form = StaffForm(
+                request.POST,
+                instance=m,
+                can_assign_roles=can_roles,
+            )
+
+            if form.is_valid():
                 form.save()
 
                 if can_roles:
@@ -195,8 +213,11 @@ def staff_edit(request, pk):
                     roles=",".join(r.name for r in m.roles.all()),
                 )
 
-            messages.success(request, "Saved. Changes apply immediately.")
-            return redirect("dashboard:staff_edit", pk=m.pk)
+                messages.success(
+                    request,
+                    "Saved. Changes apply immediately.",
+                )
+                return redirect("dashboard:staff_edit", pk=m.pk)
 
     if not can_edit:
         for f in form.fields.values():
@@ -223,6 +244,7 @@ def staff_edit(request, pk):
         "temp": temp,
         "effective": sorted(m.permission_codes()) if not m.is_super_admin else ["*"],
         "can_suspend": u.has_perm_code("users.suspend") and m.pk != u.pk and not m.is_super_admin,
+        "can_archive": u.is_super_admin and m.pk != u.pk and not m.is_super_admin,
         "can_reset": u.has_perm_code("users.reset_password") and not m.is_super_admin,
         "pw_form": SetPasswordForm(),
         "recent": AuditLog.objects.filter(user=m)[:10] if u.has_perm_code("audit.view") else [],
@@ -232,47 +254,165 @@ def staff_edit(request, pk):
 @require_POST
 @staff_required("users.suspend")
 def staff_toggle_active(request, pk):
-    m = get_object_or_404(User, pk=pk, is_staff_member=True)
-    if m.pk == request.user.pk or m.is_super_admin:
-        raise PermissionDenied
-    m.is_active = not m.is_active
-    m.save(update_fields=["is_active"])
-    audit(request, "staff.activated" if m.is_active else "staff.suspended", m)
-    messages.success(request, f"{m.full_name} is now {'active' if m.is_active else 'suspended'}.")
+    with transaction.atomic():
+        m = get_object_or_404(
+            User.objects.select_for_update(),
+            pk=pk,
+            is_staff_member=True,
+            archived_at__isnull=True,
+        )
+
+        if m.pk == request.user.pk or m.is_super_admin:
+            raise PermissionDenied
+
+        m.is_active = not m.is_active
+        m.save(update_fields=["is_active"])
+
+        audit(
+            request,
+            "staff.activated" if m.is_active else "staff.suspended",
+            m,
+        )
+
+    messages.success(
+        request,
+        f"{m.full_name} is now {'active' if m.is_active else 'suspended'}.",
+    )
     return redirect("dashboard:staff_edit", pk=pk)
 
 
 @require_POST
 @staff_required("users.reset_password")
 def staff_reset_password(request, pk):
-    m = get_object_or_404(User, pk=pk, is_staff_member=True)
-    if m.is_super_admin:
-        raise PermissionDenied
-    form = SetPasswordForm(request.POST, user=m)
-    if form.is_valid():
-        m.set_password(form.cleaned_data["password"])
-        m.must_change_password = True
-        m.save(update_fields=["password", "must_change_password"])
-        audit(request, "staff.password_reset", m)
-        messages.success(request, "Password reset. They must choose a new one at next login.")
-    else:
-        messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
+    with transaction.atomic():
+        m = get_object_or_404(
+            User.objects.select_for_update(),
+            pk=pk,
+            is_staff_member=True,
+            archived_at__isnull=True,
+        )
+
+        if m.is_super_admin:
+            raise PermissionDenied
+
+        form = SetPasswordForm(request.POST, user=m)
+        if form.is_valid():
+            m.set_password(form.cleaned_data["password"])
+            m.must_change_password = True
+            m.save(update_fields=["password", "must_change_password"])
+            audit(request, "staff.password_reset", m)
+            messages.success(
+                request,
+                "Password reset. They must choose a new one at next login.",
+            )
+        else:
+            messages.error(
+                request,
+                "; ".join(e for errs in form.errors.values() for e in errs),
+            )
+
     return redirect("dashboard:staff_edit", pk=pk)
 
 
 @require_POST
-@staff_required("users.suspend")
+@staff_required("users.view")
 def staff_delete(request, pk):
-    m = get_object_or_404(User, pk=pk, is_staff_member=True)
-    if m.pk == request.user.pk or m.is_super_admin:
+    """Move a staff account to the recoverable Recycle Bin."""
+    if not request.user.is_super_admin:
         raise PermissionDenied
-    if m.assigned_orders.exists():
-        messages.error(request, "This person has orders assigned. Suspend the account instead of deleting it.")
-        return redirect("dashboard:staff_edit", pk=pk)
-    audit(request, "staff.deleted", None, email=m.email)
-    m.delete()
-    messages.success(request, "Staff account deleted.")
+
+    with transaction.atomic():
+        m = get_object_or_404(
+            User.objects.select_for_update(),
+            pk=pk,
+            is_staff_member=True,
+            archived_at__isnull=True,
+        )
+
+        if m.pk == request.user.pk or m.is_super_admin:
+            raise PermissionDenied
+
+        m.was_active_before_archive = m.is_active
+        m.is_active = False
+        m.archived_at = timezone.now()
+        m.archived_by = request.user
+        m.save(update_fields=[
+            "was_active_before_archive",
+            "is_active",
+            "archived_at",
+            "archived_by",
+        ])
+
+        audit(request, "staff.archived", m)
+
+    messages.success(request, f"{m.full_name} was moved to the Recycle Bin.")
     return redirect("dashboard:staff_list")
+
+
+@staff_required("users.view")
+def staff_recycle_bin(request):
+    """Show archived staff accounts. Super Admin only."""
+    if not request.user.is_super_admin:
+        raise PermissionDenied
+
+    qs = (
+        User.objects.filter(
+            is_staff_member=True,
+            archived_at__isnull=False,
+        )
+        .select_related("archived_by")
+        .order_by("-archived_at")
+    )
+
+    q = request.GET.get("q", "").strip()
+    if q:
+        qs = qs.filter(
+            Q(full_name__icontains=q) | Q(email__icontains=q)
+        )
+
+    return render(request, "dashboard/staff_recycle_bin.html", {
+        "staff": qs,
+        "q": q,
+    })
+
+
+@require_POST
+@staff_required("users.view")
+def staff_restore(request, pk):
+    """Restore an archived staff account to its previous active status."""
+    if not request.user.is_super_admin:
+        raise PermissionDenied
+
+    with transaction.atomic():
+        m = get_object_or_404(
+            User.objects.select_for_update(),
+            pk=pk,
+            is_staff_member=True,
+            archived_at__isnull=False,
+        )
+
+        if m.is_super_admin:
+            raise PermissionDenied
+
+        m.is_active = m.was_active_before_archive
+        m.archived_at = None
+        m.archived_by = None
+        m.was_active_before_archive = True
+        m.save(update_fields=[
+            "is_active",
+            "archived_at",
+            "archived_by",
+            "was_active_before_archive",
+        ])
+
+        audit(request, "staff.restored", m)
+
+    messages.success(
+        request,
+        f"{m.full_name} was restored. "
+        f"Account status: {'Active' if m.is_active else 'Suspended'}.",
+    )
+    return redirect("dashboard:staff_recycle_bin")
 
 
 # ------------------------------------------------------------------ roles

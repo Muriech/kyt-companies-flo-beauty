@@ -1,3 +1,4 @@
+
 import time
 from decimal import Decimal
 
@@ -8,6 +9,7 @@ from django.test import TestCase
 from apps.accounts.models import Permission, Role
 from apps.catalog.models import Category, Product, Variant
 from apps.core.models import BusinessSettings
+from apps.orders.models import DeliveryDestination
 
 User = get_user_model()
 
@@ -15,7 +17,63 @@ User = get_user_model()
 class Base(TestCase):
     def setUp(self):
         cache.clear()
+        self.client.defaults["HTTP_HOST"] = "127.0.0.1"
         BusinessSettings.load()
+        self.create_delivery_destinations()
+
+    def create_delivery_destinations(self):
+        destinations = [
+            {
+                "name": "Nairobi County",
+                "county_aliases": "Nairobi\nNairobi County",
+                "is_county_wide": True,
+                "fee": "0.00",
+            },
+            {
+                "name": "Kiambu, Ruiru & Thika",
+                "town_aliases": "Kiambu\nKiambu Town\nRuiru\nThika",
+                "fee": "200.00",
+            },
+            {
+                "name": "Machakos, Athi River & Kitengela",
+                "town_aliases": "Machakos\nAthi River\nKitengela",
+                "fee": "250.00",
+            },
+            {
+                "name": "Nakuru & Naivasha",
+                "town_aliases": "Nakuru\nNaivasha",
+                "fee": "350.00",
+            },
+            {
+                "name": "Nyeri",
+                "town_aliases": "Nyeri",
+                "fee": "350.00",
+            },
+            {
+                "name": "Kisumu & Eldoret",
+                "town_aliases": "Kisumu\nEldoret",
+                "fee": "450.00",
+            },
+            {
+                "name": "Mombasa",
+                "town_aliases": "Mombasa",
+                "fee": "500.00",
+            },
+            {
+                "name": "Other towns",
+                "is_fallback": True,
+                "fee": "500.00",
+            },
+        ]
+
+        for item in destinations:
+            fee = Decimal(item.pop("fee"))
+            DeliveryDestination.objects.create(
+                min_fee=Decimal("0.00"),
+                max_fee=fee,
+                customer_fee=fee,
+                **item,
+            )
 
     # ---- factories
     def make_product(self, name="Rose Cream", sku="RC1", retail="1000", wholesale="800", min_ws=6, stock=20, cat="Skincare", **kw):
@@ -44,6 +102,7 @@ class Base(TestCase):
         s = self.client.session
         s["staff_login_at"] = time.time()
         s["staff_last_activity"] = time.time()
+        s["active_staff_workspace"] = "kyt"
         s.save()
 
     CHECKOUT = {"name": "Amina Wanjiku", "phone": "0712345678", "email": "amina@example.com", "delivery_method": "delivery",

@@ -1,4 +1,4 @@
-
+﻿
 import os
 import time
 
@@ -11,11 +11,23 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.core.tasks import send_email_task
-from apps.core.utils import audit, client_ip, hit_limit, ratelimit
+from apps.core.utils import (
+    audit,
+    client_ip,
+    hit_limit,
+    ratelimit,
+    normalize_phone,
+)
 
-from .forms import LoginForm, OTPForm, RegisterForm
+from apps.salon.access import (
+    get_active_salon,
+    get_salon_membership,
+    is_authorized_super_admin,
+)
+from apps.salon.models import SalonAdminCredential
+
+from .forms import LoginForm, OTPForm, RegisterForm, StaffIdentityForm
 from .models import StaffOTP, StaffOTPRateLimitExceeded
-
 from .workspaces import (
     workspace_for_request,
     user_allowed_in_workspace,
@@ -24,15 +36,6 @@ from .workspaces import (
     has_kyt_workspace_access,
     is_salon_only_staff,
 )
-
-from apps.salon.access import (
-    get_active_salon,
-    get_salon_membership,
-    is_authorized_super_admin,
-)
-
-from apps.salon.models import SalonAdminCredential
-
 
 User = get_user_model()
 BACKEND = "apps.accounts.backends.EmailOrPhoneBackend"
@@ -246,13 +249,131 @@ def _send_otp(user, resend_count=0):
     return otp
 
 
-@ratelimit("staff-router", limit=10, window=300)
+def _find_active_staff_identity(identifier):
+    """
+    Find an active staff account using its registered email or phone.
+
+    The account must have valid KyT access or an active FLO Salon
+    membership. Customer-only and unauthorized accounts are rejected.
+    """
+    identifier = (identifier or "").strip()
+
+    if not identifier:
+        return None
+
+    if "@" in identifier:
+        user = User.objects.filter(
+            email__iexact=identifier,
+            is_active=True,
+            is_staff_member=True,
+        ).first()
+    else:
+        normalized_phone = normalize_phone(identifier)
+
+        if not normalized_phone:
+            return None
+
+        user = User.objects.filter(
+            phone=normalized_phone,
+            is_active=True,
+            is_staff_member=True,
+        ).first()
+
+    if not user or not user_allowed_in_workspace(user, "staff"):
+        return None
+
+    if has_kyt_workspace_access(user):
+        return user
+
+    salon = get_active_salon()
+    membership = (
+        get_salon_membership(user, salon)
+        if salon else None
+    )
+
+    if membership and membership.is_active:
+        return user
+
+    return None
+
+
 def staff_workspace_router(request):
     """
-    Send everyone to the single shared staff login page.
+    Send staff members to identity verification before password login.
     """
-    return redirect("accounts:staff_login")
+    return redirect("accounts:staff_identity")
 
+
+@ratelimit("staff-identity", limit=10, window=300)
+def staff_identity(request):
+    """
+    Verify that the visitor has an active KyT or FLO Salon staff account
+    before allowing access to the password login page.
+    """
+    if workspace_for_request(request) != "staff":
+        return HttpResponseForbidden(
+            "Staff verification is available only through the shared staff workspace."
+        )
+
+    if request.user.is_authenticated and user_allowed_in_workspace(
+        request.user, "staff"
+    ):
+        active_workspace = request.session.get("active_staff_workspace")
+
+        if active_workspace == "salon":
+            return redirect("salon:dashboard")
+
+        if active_workspace == "kyt":
+            return redirect("dashboard:home")
+
+    form = StaffIdentityForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        identifier = form.cleaned_data["identifier"]
+
+        if hit_limit("staff-identity-id", identifier.lower(), 6, 900):
+            form.add_error(
+                "identifier",
+                "Too many attempts. Please wait 15 minutes before trying again.",
+            )
+        else:
+            user = _find_active_staff_identity(identifier)
+
+            if user is None:
+                form.add_error(
+                    "identifier",
+                    "Staff account not found. The email address or phone "
+                    "number is not registered to an active staff account. "
+                    "Please check your details or contact your administrator.",
+                )
+                audit(request, "staff.identity_not_found", who=identifier)
+            else:
+                normalized_identifier = (
+                    identifier.lower()
+                    if "@" in identifier
+                    else normalize_phone(identifier)
+                )
+
+                request.session["verified_staff_identity"] = {
+                    "user_id": user.pk,
+                    "identifier": normalized_identifier,
+                    "at": time.time(),
+                }
+
+                audit(
+                    request,
+                    "staff.identity_verified",
+                    user,
+                    user=user,
+                )
+
+                return redirect("accounts:staff_login")
+
+    return render(
+        request,
+        "accounts/staff_identity.html",
+        {"form": form},
+    )
 
 
 @ratelimit("staff-login", limit=10, window=300)
@@ -265,226 +386,163 @@ def staff_login(request):
             "Staff login is available only through the shared staff workspace."
         )
 
-    # Allow an authenticated user to submit credentials again
-    # when switching between KyT and FLO Salon workspaces.
-    form = LoginForm(request.POST or None)
+    if (
+        request.user.is_authenticated
+        and user_allowed_in_workspace(request.user, workspace)
+    ):
+        active_workspace = request.session.get("active_staff_workspace")
+        if active_workspace == "salon":
+            return redirect("salon:dashboard")
+        if active_workspace == "kyt":
+            return redirect("dashboard:home")
+
+    identity = request.session.get("verified_staff_identity")
+
+    if (
+        not isinstance(identity, dict)
+        or time.time() - identity.get("at", 0) > 600
+    ):
+        request.session.pop("verified_staff_identity", None)
+        messages.info(
+            request,
+            "Please verify your staff email address or phone number first.",
+        )
+        return redirect("accounts:staff_identity")
+
+    initial_identifier = identity.get("identifier", "")
+
+    form = LoginForm(
+        request.POST or None,
+        initial={"identifier": initial_identifier},
+    )
 
     if request.method == "POST" and form.is_valid():
 
         ident = form.cleaned_data["identifier"].strip().lower()
+
+        verified_user = _find_active_staff_identity(ident)
+
+        if (
+            verified_user is None
+            or str(verified_user.pk) != str(identity.get("user_id"))
+        ):
+            request.session.pop("verified_staff_identity", None)
+            messages.error(
+                request,
+                "Your staff identity verification has expired or does not match. "
+                "Please verify your email address or phone number again.",
+            )
+            return redirect("accounts:staff_identity")
+
         password = form.cleaned_data["password"]
 
         if hit_limit("staff-id", ident, 6, 900):
-
             messages.error(
                 request,
                 "Too many attempts. Please wait 15 minutes.",
             )
-
         else:
-
             user = None
             selected_workspace = None
 
-            # First check the existing KyT/staff password.
-            if "@" in ident:
-
-                user = authenticate(
-                    request,
-                    username=ident,
-                    password=password,
-                )
+            authenticated_user = authenticate(
+                request,
+                username=ident,
+                password=password,
+            )
 
             if (
-                user
-                and user.is_active
-                and user.is_staff_member
-                and user_allowed_in_workspace(user, workspace)
+                authenticated_user
+                and authenticated_user.is_active
+                and authenticated_user.is_staff_member
+                and user_allowed_in_workspace(authenticated_user, workspace)
             ):
+                salon = get_active_salon()
+                membership = (
+                    get_salon_membership(authenticated_user, salon)
+                    if salon else None
+                )
 
-                # Salon-only staff retain their existing password.
-                if is_salon_only_staff(user):
-                    selected_workspace = "salon"
+                independent_salon_admin = bool(
+                    membership
+                    and membership.is_active
+                    and membership.is_salon_super_admin
+                    and not is_authorized_super_admin(authenticated_user)
+                )
 
+                if not independent_salon_admin:
+                    user = authenticated_user
+                    selected_workspace = (
+                        "salon"
+                        if is_salon_only_staff(user)
+                        else "kyt"
+                    )
+
+            if user is None:
+                if "@" in ident:
+                    salon_user = User.objects.filter(
+                        email__iexact=ident,
+                        is_active=True,
+                        is_staff_member=True,
+                    ).first()
                 else:
-                    selected_workspace = "kyt"
+                    normalized_phone = normalize_phone(ident)
+                    salon_user = (
+                        User.objects.filter(
+                            phone=normalized_phone,
+                            is_active=True,
+                            is_staff_member=True,
+                        ).first()
+                        if normalized_phone else None
+                    )
 
-            else:
-
-                user = None
-
-            # If the normal password did not authenticate, check
-            # the separate FLO Salon Super Admin credential.
-            if user is None and "@" in ident:
-
-                salon_user = User.objects.filter(
-                    email__iexact=ident,
-                    is_active=True,
-                    is_staff_member=True,
-                ).first()
-
-                if salon_user:
-
+                if (
+                    salon_user
+                    and user_allowed_in_workspace(salon_user, workspace)
+                ):
                     salon = get_active_salon()
-
                     membership = (
                         get_salon_membership(salon_user, salon)
-                        if salon
-                        else None
+                        if salon else None
                     )
 
                     if (
-                        is_authorized_super_admin(salon_user)
-                        and membership
+                        membership
+                        and membership.is_active
                         and membership.is_salon_super_admin
                     ):
+                        credential = SalonAdminCredential.objects.filter(
+                            user=salon_user,
+                            is_active=True,
+                        ).first()
 
-                        credential = (
-                            SalonAdminCredential.objects.filter(
-                                user=salon_user,
-                                is_active=True,
-                            ).first()
-                        )
-
-                        if (
-                            credential
-                            and credential.check_password(password)
-                        ):
+                        if credential and credential.check_password(password):
                             user = salon_user
                             selected_workspace = "salon"
 
-            if (
-                user is None
-                or selected_workspace not in ("kyt", "salon")
-            ):
-
-                audit(
-                    request,
-                    "staff.login_failed",
-                    who=ident,
-                )
-
-                messages.error(
-                    request,
-                    "Wrong email or password.",
-                )
-
+            if user is None or selected_workspace not in ("kyt", "salon"):
+                audit(request, "staff.login_failed", who=ident)
+                messages.error(request, "Wrong email or password.")
             else:
-
                 try:
                     _send_otp(user)
-
                 except StaffOTPRateLimitExceeded:
                     messages.error(
                         request,
                         "Too many login codes requested. Please wait 15 minutes before trying again.",
                     )
-
                 else:
                     request.session["pending_staff"] = {
                         "id": user.pk,
                         "at": time.time(),
                         "workspace": selected_workspace,
                     }
-
                     audit(
                         request,
                         "staff.password_ok_otp_sent",
                         user,
                         user=user,
                     )
-
-                    return redirect("accounts:staff_otp")
-
-    return render(
-        request,
-        "accounts/staff_login.html",
-        {"form": form},
-    )
-
-
-    workspace = workspace_for_request(request)
-
-    if workspace != "staff":
-        return HttpResponseForbidden(
-            "Staff login is available only through the shared staff workspace."
-        )
-
-    # Already authenticated staff go to their appropriate dashboard.
-    if (
-        request.user.is_authenticated
-        and user_allowed_in_workspace(request.user, workspace)
-    ):
-        return redirect(
-            staff_destination_for_user(request.user)
-        )
-
-    form = LoginForm(request.POST or None)
-
-    if request.method == "POST" and form.is_valid():
-
-        ident = form.cleaned_data["identifier"].strip().lower()
-
-        if hit_limit("staff-id", ident, 6, 900):
-
-            messages.error(
-                request,
-                "Too many attempts. Please wait 15 minutes.",
-            )
-
-        else:
-
-            user = (
-                authenticate(
-                    request,
-                    username=ident,
-                    password=form.cleaned_data["password"],
-                )
-                if "@" in ident
-                else None
-            )
-
-            if (
-                user is None
-                or not user.is_staff_member
-                or not user_allowed_in_workspace(user, workspace)
-            ):
-
-                audit(
-                    request,
-                    "staff.login_failed",
-                    who=ident,
-                )
-
-                messages.error(
-                    request,
-                    "Wrong email or password.",
-                )
-
-            else:
-
-                try:
-                    _send_otp(user)
-
-                except StaffOTPRateLimitExceeded:
-                    messages.error(
-                        request,
-                        "Too many login codes requested. Please wait 15 minutes before trying again.",
-                    )
-
-                else:
-                    request.session["pending_staff"] = {
-                        "id": user.pk,
-                        "at": time.time(),
-                    }
-
-                    audit(
-                        request,
-                        "staff.password_ok_otp_sent",
-                        user,
-                        user=user,
-                    )
-
                     return redirect("accounts:staff_otp")
 
     return render(
@@ -498,20 +556,20 @@ def staff_login(request):
 # Pending staff account validation
 # ------------------------------------------------------------------
 
-
 def _pending_user(request):
 
     pending = request.session.get("pending_staff")
 
-    if (
-        not pending
-        or time.time() - pending.get("at", 0) > 15 * 60
-    ):
+    if not isinstance(pending, dict):
+        request.session.pop("pending_staff", None)
+        return None
+
+    issued_at = pending.get("at", 0)
+    if not isinstance(issued_at, (int, float)) or time.time() - issued_at > 15 * 60:
         request.session.pop("pending_staff", None)
         return None
 
     target_workspace = pending.get("workspace")
-
     if target_workspace not in ("kyt", "salon"):
         request.session.pop("pending_staff", None)
         return None
@@ -522,32 +580,24 @@ def _pending_user(request):
         is_staff_member=True,
     ).first()
 
-    workspace = workspace_for_request(request)
+    if user is None or workspace_for_request(request) != "staff":
+        request.session.pop("pending_staff", None)
+        return None
 
-    if (
-        workspace != "staff"
-        or not user_allowed_in_workspace(user, workspace)
-    ):
+    if not user_allowed_in_workspace(user, "staff"):
         request.session.pop("pending_staff", None)
         return None
 
     if target_workspace == "kyt":
-
         if not has_kyt_workspace_access(user):
             request.session.pop("pending_staff", None)
             return None
 
-    elif target_workspace == "salon":
-
+    else:
         salon = get_active_salon()
+        membership = get_salon_membership(user, salon) if salon else None
 
-        membership = (
-            get_salon_membership(user, salon)
-            if salon
-            else None
-        )
-
-        if not membership:
+        if not membership or not membership.is_active:
             request.session.pop("pending_staff", None)
             return None
 
@@ -555,33 +605,9 @@ def _pending_user(request):
             if not membership.is_salon_super_admin:
                 request.session.pop("pending_staff", None)
                 return None
-
-    return user
-
-
-    pending = request.session.get("pending_staff")
-
-    if (
-        not pending
-        or time.time() - pending["at"] > 15 * 60
-    ):
-        request.session.pop("pending_staff", None)
-        return None
-
-    user = User.objects.filter(
-        pk=pending["id"],
-        is_active=True,
-        is_staff_member=True,
-    ).first()
-
-    workspace = workspace_for_request(request)
-
-    if (
-        workspace != "staff"
-        or not user_allowed_in_workspace(user, workspace)
-    ):
-        request.session.pop("pending_staff", None)
-        return None
+        elif has_kyt_workspace_access(user):
+            request.session.pop("pending_staff", None)
+            return None
 
     return user
 
@@ -589,7 +615,6 @@ def _pending_user(request):
 # ------------------------------------------------------------------
 # Staff OTP verification
 # ------------------------------------------------------------------
-
 
 @ratelimit("staff-otp", limit=20, window=300)
 def staff_otp(request):
@@ -604,9 +629,6 @@ def staff_otp(request):
         )
 
         return redirect("accounts:staff_login")
-
-    pending = request.session.get("pending_staff", {})
-    target_workspace = pending.get("workspace")
 
     form = OTPForm(request.POST or None)
 
@@ -625,17 +647,21 @@ def staff_otp(request):
 
         if result == "ok":
 
-            # End any previously authenticated workspace session.
-            logout(request)
+            pending = request.session.get("pending_staff", {})
+            target_workspace = pending.get("workspace")
 
-            # Authenticate the user after successful OTP verification.
+            if target_workspace not in ("kyt", "salon"):
+                request.session.pop("pending_staff", None)
+                return redirect("accounts:staff_login")
+
+            request.session.pop("pending_staff", None)
+
             login(
                 request,
                 user,
                 backend=BACKEND,
             )
 
-            # Lock this authenticated session to the selected workspace.
             request.session["active_staff_workspace"] = target_workspace
 
             now = time.time()
@@ -694,106 +720,10 @@ def staff_otp(request):
     )
 
 
-    user = _pending_user(request)
-
-    if user is None:
-
-        messages.warning(
-            request,
-            "Please enter your email and password first.",
-        )
-
-        return redirect("accounts:staff_login")
-
-    form = OTPForm(request.POST or None)
-
-    if request.method == "POST" and form.is_valid():
-
-        otp = StaffOTP.objects.filter(
-            user=user,
-            used=False,
-        ).order_by("-created_at").first()
-
-        result = (
-            otp.verify(form.cleaned_data["code"])
-            if otp
-            else "expired"
-        )
-
-        if result == "ok":
-
-            request.session.pop(
-                "pending_staff",
-                None,
-            )
-
-            login(
-                request,
-                user,
-                backend=BACKEND,
-            )
-
-            now = time.time()
-
-            request.session["staff_login_at"] = now
-            request.session["staff_last_activity"] = now
-
-            audit(
-                request,
-                "staff.login",
-                user,
-            )
-
-            # Direct staff to the correct temporary-password page.
-            if user.must_change_password:
-
-                messages.warning(
-                    request,
-                    "Please set your own password now.",
-                )
-
-                return redirect(
-                    staff_password_destination(user)
-                )
-
-            # Direct staff to their appropriate dashboard.
-            return redirect(
-                staff_destination_for_user(user)
-            )
-
-        audit(
-            request,
-            "staff.otp_failed",
-            user,
-            user=user,
-            result=result,
-        )
-
-        messages.error(
-            request,
-            {
-                "wrong": "That code is not correct.",
-                "expired": "That code has expired. Request a new one.",
-                "locked": "Too many wrong attempts. Request a new code.",
-                "used": "That code was already used. Request a new one.",
-            }[result],
-        )
-
-    return render(
-        request,
-        "accounts/staff_otp.html",
-        {
-            "form": form,
-            "email": user.email,
-        },
-    )
-
-
 # ------------------------------------------------------------------
 # Staff OTP resend
 # ------------------------------------------------------------------
 
-@ratelimit("staff-otp-resend", limit=5, window=900)
 @require_POST
 def staff_otp_resend(request):
 
@@ -831,13 +761,11 @@ def staff_otp_resend(request):
             user,
             resend_count=count,
         )
-
     except StaffOTPRateLimitExceeded:
         messages.error(
             request,
-            "Too many login codes requested. Please wait 15 minutes before requesting another.",
+            "Too many login codes requested. Please wait 15 minutes before trying again.",
         )
-
         return redirect("accounts:staff_otp")
 
     messages.info(

@@ -68,6 +68,24 @@ class RegisterForm(BootstrapMixin, forms.Form):
         return data
 
 
+class StaffIdentityForm(BootstrapMixin, forms.Form):
+    identifier = forms.CharField(
+        max_length=254,
+        label="Email address or phone number",
+        widget=forms.TextInput(attrs={
+            "placeholder": "Enter your registered email or phone number",
+            "autocomplete": "username",
+        }),
+    )
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self._style()
+
+    def clean_identifier(self):
+        return self.cleaned_data["identifier"].strip()
+
+
 class LoginForm(BootstrapMixin, forms.Form):
     identifier = forms.CharField(label="Email or phone number")
     password = forms.CharField(widget=forms.PasswordInput)

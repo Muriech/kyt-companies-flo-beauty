@@ -1,5 +1,5 @@
+import os
 from decimal import Decimal
-from unittest import mock
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils import timezone
@@ -8,7 +8,7 @@ from apps.catalog.models import Product, Variant
 from apps.catalog.pricing import unit_price
 from apps.inventory.models import StockMovement
 from apps.orders import delivery
-from apps.orders.models import Coupon, DeliveryRate, Order
+from apps.orders.models import Coupon, Order
 from apps.orders.services import expire_unpaid_orders, transition
 
 from .helpers import Base
@@ -85,35 +85,60 @@ class CatalogCartTests(Base):
 
 
 class DeliveryTests(Base):
-    def test_nairobi_and_collection_free(self):
-        self.assertEqual(delivery.quote("delivery", "Nairobi")["fee"], 0)
-        self.assertEqual(delivery.quote("collection")["fee"], 0)
+    def test_nairobi_and_collection_are_free(self):
+        self.assertEqual(
+            delivery.quote("delivery", "Nairobi", "Nairobi")["fee"],
+            Decimal("0.00"),
+        )
+        self.assertEqual(delivery.quote("collection")["fee"], Decimal("0.00"))
 
-    def test_outside_nairobi_uses_road_distance_and_configured_rates(self):
-        DeliveryRate.objects.create(min_km=0, max_km=50, fee=Decimal("300"))
-        DeliveryRate.objects.create(min_km=50, max_km=200, fee=Decimal("700"))
-        with mock.patch.object(delivery, "road_distance_km", return_value=Decimal("34.5")):
-            q = delivery.quote("delivery", "Kiambu", "Thika", "", "Main St")
-        self.assertEqual((q["fee"], q["distance_km"]), (Decimal("300.00"), Decimal("34.5")))
-        with mock.patch.object(delivery, "road_distance_km", return_value=Decimal("120")):
-            self.assertEqual(delivery.quote("delivery", "Nakuru", "Nakuru", "", "x")["fee"], Decimal("700.00"))
+    def test_configured_destination_tariffs_and_fallback(self):
+        cases = [
+            ("Kiambu", "Thika", Decimal("200.00")),
+            ("Nakuru", "Nakuru", Decimal("350.00")),
+            ("Mombasa", "Mombasa", Decimal("500.00")),
+            ("Kajiado", "Loitokitok", Decimal("500.00")),
+        ]
+        for county, town, expected_fee in cases:
+            with self.subTest(county=county, town=town):
+                result = delivery.quote("delivery", county, town)
+                self.assertEqual(result["fee"], expected_fee)
+                self.assertIsNone(result["distance_km"])
 
-    def test_no_rate_or_no_maps_key_never_invents_a_price(self):
-        with mock.patch.object(delivery, "road_distance_km", return_value=Decimal("500")):
-            with self.assertRaises(delivery.DeliveryError):
-                delivery.quote("delivery", "Mombasa", "Mombasa", "", "x")
-        with self.settings(GOOGLE_MAPS_API_KEY=""):
-            with self.assertRaises(delivery.DeliveryError):
-                delivery.quote("delivery", "Mombasa", "Mombasa", "", "x")
+    def test_suspended_destination_does_not_fall_through_to_fallback(self):
+        from apps.orders.models import DeliveryDestination
 
-    def test_routes_api_call_uses_driving_distance(self):
-        resp = mock.Mock(status_code=200)
-        resp.json.return_value = {"routes": [{"distanceMeters": 42300}]}
-        resp.raise_for_status = lambda: None
-        with self.settings(GOOGLE_MAPS_API_KEY="k"), mock.patch("apps.orders.delivery.requests.post", return_value=resp) as post:
-            km = delivery.road_distance_km("Kiambu", "Thika", "", "Main")
-        self.assertEqual(km, Decimal("42.3"))
-        self.assertEqual(post.call_args.kwargs["json"]["travelMode"], "DRIVE")
+        destination = DeliveryDestination.objects.get(
+            name="Kiambu, Ruiru & Thika"
+        )
+        destination.is_suspended = True
+        destination.save()
+
+        with self.assertRaises(delivery.DeliveryError):
+            delivery.quote("delivery", "Kiambu", "Thika")
+
+    def test_global_suspension_blocks_delivery_but_not_collection(self):
+        from apps.core.models import BusinessSettings
+
+        settings_obj = BusinessSettings.load()
+        settings_obj.delivery_suspended = True
+        settings_obj.save()
+
+        with self.assertRaises(delivery.DeliveryError):
+            delivery.quote("delivery", "Nairobi", "Nairobi")
+
+        self.assertEqual(
+            delivery.quote("collection")["fee"],
+            Decimal("0.00"),
+        )
+
+    def test_unmatched_destination_without_fallback_is_rejected(self):
+        from apps.orders.models import DeliveryDestination
+
+        DeliveryDestination.objects.filter(is_fallback=True).delete()
+
+        with self.assertRaises(delivery.DeliveryError):
+            delivery.quote("delivery", "Kajiado", "Loitokitok")
 
 
 class CheckoutOrderTests(Base):
@@ -177,7 +202,7 @@ class CheckoutOrderTests(Base):
         p, v = self.make_product()
         self.add_to_cart(v)
         self.place_order()
-        self.client.post("/account/register/", {"full_name": "Amina", "phone": "0712345678", "email": "amina@example.com", "password": "Str0ngPass!", "confirm_password": "Str0ngPass!"})
+        self.client.post("/account/register/", {"full_name": "Amina", "phone": "0712345678", "email": "amina@example.com", "password": "Nairobi!River2026", "confirm_password": "Nairobi!River2026"})
         self.assertIsNotNone(Order.objects.get().user)
 
     def test_collection_order_free_delivery(self):
@@ -187,19 +212,23 @@ class CheckoutOrderTests(Base):
         o = Order.objects.get()
         self.assertEqual((o.delivery_fee, o.is_collection), (0, True))
 
-    def test_outside_nairobi_charges_configured_fee_and_blocks_when_unpriced(self):
+    def test_outside_nairobi_uses_configured_destination_fee(self):
         p, v = self.make_product()
         self.add_to_cart(v)
-        data = {**self.CHECKOUT, "county": "Kiambu", "town": "Thika", "address": "Main St"}
+        data = {
+            **self.CHECKOUT,
+            "county": "Kiambu",
+            "town": "Thika",
+            "address": "Main St",
+        }
         self.client.post("/checkout/", data)
-        with mock.patch.object(delivery, "road_distance_km", return_value=Decimal("40")):
-            r = self.client.post("/checkout/review/")          # no rate configured yet
-        self.assertEqual(Order.objects.count(), 0)
-        DeliveryRate.objects.create(min_km=0, max_km=100, fee=Decimal("450"))
-        with mock.patch.object(delivery, "road_distance_km", return_value=Decimal("40")):
-            self.client.post("/checkout/review/")
-        o = Order.objects.get()
-        self.assertEqual((o.delivery_fee, o.total, o.delivery_distance_km), (Decimal("450"), Decimal("1450"), Decimal("40.0")))
+        self.client.post("/checkout/review/")
+
+        order = Order.objects.get()
+        self.assertEqual(order.delivery_destination, "Kiambu, Ruiru & Thika")
+        self.assertEqual(order.delivery_fee, Decimal("200.00"))
+        self.assertEqual(order.total, Decimal("1200.00"))
+        self.assertIsNone(order.delivery_distance_km)
 
     def test_totals_with_coupon_and_tax(self):
         from apps.core.models import BusinessSettings
@@ -243,6 +272,16 @@ class CheckoutOrderTests(Base):
 class FulfilmentTests(Base):
     def setUp(self):
         super().setUp()
+        previous_admin_email = os.environ.get("FLO_ADMIN_EMAIL")
+        os.environ["FLO_ADMIN_EMAIL"] = "boss@example.com"
+
+        def restore_admin_email():
+            if previous_admin_email is None:
+                os.environ.pop("FLO_ADMIN_EMAIL", None)
+            else:
+                os.environ["FLO_ADMIN_EMAIL"] = previous_admin_email
+
+        self.addCleanup(restore_admin_email)
         self.p, self.v = self.make_product(stock=10)
         self.add_to_cart(self.v, 2)
         self.place_order({**self.CHECKOUT, "payment_method": "mpesa"})

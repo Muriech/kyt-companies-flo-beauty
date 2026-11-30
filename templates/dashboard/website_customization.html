@@ -263,11 +263,11 @@
         <h2 class="h5 mb-1">7. Newsletter, WhatsApp and footer</h2>
 
         <p class="text-muted small">
-            Control newsletter content, social links and the floating WhatsApp button.
+            Customize your copyright text, price notice, newsletter, social links and WhatsApp button.
         </p>
 
         {% for field in form %}
-        {% if field.name == "show_newsletter" or field.name == "newsletter_heading" or field.name == "newsletter_text"         or field.name == "newsletter_button_text" or field.name == "show_whatsapp_button" or field.name ==         "show_social_links" %}
+        {% if field.name == "show_newsletter" or field.name == "newsletter_heading" or field.name == "newsletter_text" or field.name == "newsletter_button_text" or field.name == "footer_copyright_text" or field.name == "footer_notice" or field.name == "show_whatsapp_button" or field.name == "show_social_links" %}
         <div class="mb-3">
             <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}

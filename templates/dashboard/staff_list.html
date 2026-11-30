@@ -1,6 +1,15 @@
 {% extends "dashboard/base.html" %}{% load flo %}{% block title %}Staff{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3"><h1 class="h4">Staff</h1>{% if user_perms|has_perm:"users.create" %}<a class="btn btn-rose" href="{% url 'dashboard:staff_create' %}"><i class="bi bi-person-plus"></i> Add staff member</a>{% endif %}</div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h4 mb-0">Staff</h1>
+    <div class="d-flex gap-2">
+        {% if user.is_super_admin %}
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:staff_recycle_bin' %}">
+                <i class="bi bi-trash3"></i> Recycle Bin
+            </a>
+        {% endif %}{% if user_perms|has_perm:"users.create" %}<a class="btn btn-rose" href="{% url 'dashboard:staff_create' %}"><i class="bi bi-person-plus"></i> Add staff member</a>{% endif %}
+    </div>
+</div>
 <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Status</th></tr></thead><tbody>{% for s in staff %}<tr><td><a href="{% url 'dashboard:staff_edit' s.pk %}">{{ s.full_name }}</a>{% if s.is_super_admin %} <span class="badge bg-dark">Super Admin</span>{% endif %}</td><td>{{ s.email }}</td><td>{% for r in s.roles.all %}<span class="badge bg-info text-dark">{{ r.name }}</span> {% endfor %}</td><td>{% if s.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Suspended</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 
 {% endblock %}

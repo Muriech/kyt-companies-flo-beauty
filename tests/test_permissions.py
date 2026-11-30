@@ -1,9 +1,22 @@
+﻿import os
+
 from apps.accounts.models import Permission, Role
 
 from .helpers import Base
 
 
 class PermissionTests(Base):
+    def setUp(self):
+        super().setUp()
+        self._previous_admin_email = os.environ.get("FLO_ADMIN_EMAIL")
+        os.environ["FLO_ADMIN_EMAIL"] = "boss@example.com"
+
+    def tearDown(self):
+        if self._previous_admin_email is None:
+            os.environ.pop("FLO_ADMIN_EMAIL", None)
+        else:
+            os.environ["FLO_ADMIN_EMAIL"] = self._previous_admin_email
+        super().tearDown()
     def test_admin_without_permission_is_blocked_everywhere(self):
         admin = self.make_staff("a@example.com", perms=["customers.create"])
         self.login_staff(admin)
@@ -69,8 +82,9 @@ class PermissionTests(Base):
         a.refresh_from_db()
         self.assertFalse(a.is_active)
         self.client.logout()
-        r = self.client.post("/staff/login/", {"identifier": "a@example.com", "password": "Str0ngPass!"})
-        self.assertContains(r, "Wrong email or password")
+        r = self.client.post("/staff/identify/", {"identifier": "a@example.com"})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Staff account not found")
 
     def test_staff_created_by_super_admin_gets_role_and_temp_password(self):
         boss = self.make_staff("boss@example.com", super_admin=True)
@@ -101,3 +115,172 @@ class PermissionTests(Base):
         entry.action = "x"
         with self.assertRaises(PermissionError):
             entry.save()
+
+
+    def test_super_admin_can_archive_and_restore_staff(self):
+        from apps.core.models import AuditLog
+
+        boss = self.make_staff("boss@example.com", super_admin=True)
+        member = self.make_staff("archive@example.com")
+        self.login_staff(boss)
+
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/delete/"
+        )
+        self.assertEqual(response.status_code, 302)
+
+        member.refresh_from_db()
+        self.assertFalse(member.is_active)
+        self.assertIsNotNone(member.archived_at)
+        self.assertEqual(member.archived_by_id, boss.pk)
+        self.assertTrue(
+            AuditLog.objects.filter(action="staff.archived").exists()
+        )
+
+        response = self.client.get("/dashboard/staff/recycle-bin/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "archive@example.com")
+
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/restore/"
+        )
+        self.assertEqual(response.status_code, 302)
+
+        member.refresh_from_db()
+        self.assertTrue(member.is_active)
+        self.assertIsNone(member.archived_at)
+        self.assertIsNone(member.archived_by_id)
+        self.assertTrue(
+            AuditLog.objects.filter(action="staff.restored").exists()
+        )
+
+    def test_archived_staff_cannot_start_staff_login(self):
+        boss = self.make_staff("boss@example.com", super_admin=True)
+        member = self.make_staff("archived@example.com")
+        self.login_staff(boss)
+
+        self.client.post(
+            f"/dashboard/staff/{member.pk}/delete/"
+        )
+
+        self.client.logout()
+        response = self.client.post(
+            "/staff/identify/",
+            {"identifier": "archived@example.com"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Staff account not found")
+
+    def test_restore_preserves_previously_suspended_status(self):
+        boss = self.make_staff("boss@example.com", super_admin=True)
+        member = self.make_staff("suspended@example.com")
+        member.is_active = False
+        member.save(update_fields=["is_active"])
+
+        self.login_staff(boss)
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/delete/"
+        )
+        self.assertEqual(response.status_code, 302)
+
+        member.refresh_from_db()
+        self.assertFalse(member.was_active_before_archive)
+
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/restore/"
+        )
+        self.assertEqual(response.status_code, 302)
+
+        member.refresh_from_db()
+        self.assertFalse(member.is_active)
+        self.assertIsNone(member.archived_at)
+
+    def test_non_super_admin_cannot_archive_or_view_recycle_bin(self):
+        admin = self.make_staff(
+            "ordinary@example.com",
+            perms=["users.view"],
+        )
+        member = self.make_staff("protected@example.com")
+        self.login_staff(admin)
+
+        response = self.client.get("/dashboard/staff/recycle-bin/")
+        self.assertEqual(response.status_code, 403)
+
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/delete/"
+        )
+        self.assertEqual(response.status_code, 403)
+
+        member.refresh_from_db()
+        self.assertIsNone(member.archived_at)
+        self.assertTrue(member.is_active)
+
+    def test_super_admin_cannot_archive_self_or_another_super_admin(self):
+        boss = self.make_staff("boss@example.com", super_admin=True)
+        another_boss = self.make_staff(
+            "anotherboss@example.com",
+            super_admin=True,
+        )
+        self.login_staff(boss)
+
+        response = self.client.post(
+            f"/dashboard/staff/{boss.pk}/delete/"
+        )
+        self.assertEqual(response.status_code, 403)
+
+        response = self.client.post(
+            f"/dashboard/staff/{another_boss.pk}/delete/"
+        )
+        self.assertEqual(response.status_code, 403)
+
+        boss.refresh_from_db()
+        another_boss.refresh_from_db()
+        self.assertIsNone(boss.archived_at)
+        self.assertIsNone(another_boss.archived_at)
+        self.assertTrue(boss.is_active)
+        self.assertTrue(another_boss.is_active)
+
+    def test_archived_staff_cannot_be_edited(self):
+        boss = self.make_staff("boss@example.com", super_admin=True)
+        member = self.make_staff("edit-archived@example.com")
+        original_name = member.full_name
+
+        self.login_staff(boss)
+        self.client.post(
+            f"/dashboard/staff/{member.pk}/delete/"
+        )
+
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/",
+            {
+                "full_name": "Changed Name",
+                "email": "changed@example.com",
+                "phone": "0712345678",
+            },
+        )
+
+        self.assertEqual(response.status_code, 404)
+        member.refresh_from_db()
+        self.assertEqual(member.full_name, original_name)
+        self.assertEqual(member.email, "edit-archived@example.com")
+        self.assertIsNotNone(member.archived_at)
+
+    def test_archived_staff_password_cannot_be_reset(self):
+        boss = self.make_staff("boss@example.com", super_admin=True)
+        member = self.make_staff("password-archived@example.com")
+        original_password = member.password
+
+        self.login_staff(boss)
+        self.client.post(
+            f"/dashboard/staff/{member.pk}/delete/"
+        )
+
+        response = self.client.post(
+            f"/dashboard/staff/{member.pk}/password/",
+            {"password": "NewPassw0rd!x"},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        member.refresh_from_db()
+        self.assertEqual(member.password, original_password)
+        self.assertIsNotNone(member.archived_at)

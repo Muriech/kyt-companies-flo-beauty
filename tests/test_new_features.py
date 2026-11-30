@@ -1,3 +1,4 @@
+import os
 import io
 from datetime import timedelta
 from decimal import Decimal
@@ -26,6 +27,16 @@ def png():
 class AmbassadorTests(Base):
     def setUp(self):
         super().setUp()
+        previous_admin_email = os.environ.get("FLO_ADMIN_EMAIL")
+        os.environ["FLO_ADMIN_EMAIL"] = "boss@example.com"
+
+        def restore_admin_email():
+            if previous_admin_email is None:
+                os.environ.pop("FLO_ADMIN_EMAIL", None)
+            else:
+                os.environ["FLO_ADMIN_EMAIL"] = previous_admin_email
+
+        self.addCleanup(restore_admin_email)
         self.amb_user = self.make_customer("stylist@example.com", "0700000001", name="Stylist Sam")
         self.amb = Ambassador.objects.create(user=self.amb_user, slug="sam", display_name="Sam", status="approved", commission_percent=Decimal("10"))
         self.boss = self.make_staff("boss@example.com", super_admin=True)
@@ -137,6 +148,20 @@ class AmbassadorTests(Base):
 
 
 class ShopFeatureTests(Base):
+    def setUp(self):
+        super().setUp()
+        previous_admin_email = os.environ.get("FLO_ADMIN_EMAIL")
+        os.environ["FLO_ADMIN_EMAIL"] = "boss@example.com"
+
+        def restore_admin_email():
+            if previous_admin_email is None:
+                os.environ.pop("FLO_ADMIN_EMAIL", None)
+            else:
+                os.environ["FLO_ADMIN_EMAIL"] = previous_admin_email
+
+        self.addCleanup(restore_admin_email)
+        self.boss = self.make_staff("boss@example.com", super_admin=True)
+
     def test_wishlist_toggle_and_privacy(self):
         p, v = self.make_product()
         self.assertEqual(self.client.post(f"/wishlist/toggle/{p.pk}/").status_code, 302)   # guests are sent to log in
@@ -171,13 +196,15 @@ class ShopFeatureTests(Base):
 
     def test_gallery_upload_and_display(self):
         p, v = self.make_product()
-        boss = self.make_staff(super_admin=True); self.login_staff(boss)
+        self.login_staff(self.boss)
         r = self.client.post(f"/dashboard/products/{p.pk}/photos/", {"images": [SimpleUploadedFile("a.png", png(), content_type="image/png"),
                                                                                    SimpleUploadedFile("bad.png", b"junk", content_type="image/png")]})
         self.assertEqual(p.gallery.count(), 1)
         self.client.logout()
-        self.assertContains(self.client.get(p.get_absolute_url()), p.gallery.get().image.url)
-        self.login_staff(boss)
+        gallery_image = p.gallery.get()
+        expected_image_url = gallery_image.optimized_image.url if gallery_image.optimized_image else gallery_image.image.url
+        self.assertContains(self.client.get(p.get_absolute_url()), expected_image_url)
+        self.login_staff(self.boss)
         self.client.post(f"/dashboard/products/{p.pk}/photos/{p.gallery.get().pk}/delete/")
         self.assertEqual(p.gallery.count(), 0)
 
@@ -228,11 +255,11 @@ class ShopFeatureTests(Base):
         s.refresh_from_db(); self.assertFalse(s.is_active)
         packer = self.make_staff("p@example.com", roles=["Packing Staff"]); self.login_staff(packer)
         self.assertEqual(self.client.get("/dashboard/subscribers/?csv=1").status_code, 403)
-        self.login_staff(self.make_staff("b@example.com", super_admin=True))
+        self.login_staff(self.boss)
         self.assertEqual(self.client.get("/dashboard/subscribers/?csv=1")["Content-Type"], "text/csv")
 
     def test_dashboard_banner_article_pages_and_nav(self):
-        boss = self.make_staff(super_admin=True); self.login_staff(boss)
+        self.login_staff(self.boss)
         for u in ["/dashboard/banners/", "/dashboard/banners/new/", "/dashboard/articles/", "/dashboard/articles/new/", "/dashboard/ambassadors/", "/dashboard/subscribers/", "/dashboard/brands/new/"]:
             self.assertEqual(self.client.get(u).status_code, 200, u)
         html = self.client.get("/dashboard/").content.decode()

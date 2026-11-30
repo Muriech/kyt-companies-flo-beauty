@@ -57,3 +57,7 @@ tony/
 # Additional backup filename patterns
 *-backup*
 *.staff-backup
+
+# Local test output files
+test-results.txt
+test_failures_review.txt

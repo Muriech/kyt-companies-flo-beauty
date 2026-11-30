@@ -1,4 +1,4 @@
-﻿{% load static flo %}
+{% load static flo %}
 <!doctype html>
 <html lang="en">
 
@@ -88,7 +88,7 @@
       }
     }
   </style>
-\n
+
   <style>
     .kyt-salon-action {
       display: inline-flex;
@@ -133,7 +133,8 @@
      KYT COMPANIES - LUXURY ANIMATED TOP BAR
      ===================================================== -->
 
-  <div class="kyt-salon-announcement no-print">
+
+    <div class="kyt-salon-announcement no-print">
     <strong><i class="bi bi-stars me-1"></i> BEAUTY LOVERS, THERE'S MORE!</strong>
     Discover the FLO SALON experience.
     <a href="{{ flo_salon_url }}/" target="_blank" rel="noopener">
@@ -141,62 +142,7 @@
     </a>
   </div>
 
-  <div class="kyt-topbar no-print">
-
-    <div class="container kyt-topbar-inner">
-
-      <!-- Location -->
-      <span class="kyt-location">
-        <i class="bi bi-geo-alt"></i>
-      </span>
-
-      <!-- Animated Welcome Area -->
-      <div class="kyt-mini-welcome">
-
-        <!-- First Female Model -->
-        <img
-          src="https://images.openai.com/static-rsc-4/F_7qf9rUDzLfzMzTvuTcCgTmliFmNKNBxyhOiuChmFWomnxwb9ViZnOvSw0znlZ4WNWDNMlaZMZI3PLePXsSZ_QVS9h4rxrPZMRt1sejO3tEYyXT1gcg5iUFvVGMMxlFh0IiU9kL-QQpevaHVGYiNzzVmbwRHJMKCbUq_Fdmoss?purpose=inline"
-          class="kyt-mini-model kyt-mini-left" alt="KyT beauty fashion model">
-
-        <!-- Main Welcome Message -->
-        <span class="kyt-mini-text">
-          YOUR BEAUTY. <strong>YOUR RULES.</strong>
-        </span>
-
-        <!-- Luxury Tagline -->
-        <span class="kyt-mini-slogan">
-          Luxury, glamour and confidence.
-        </span>
-
-        <!-- Second Female Model -->
-        <img
-          src="https://images.openai.com/static-rsc-4/DnNFg6fR2vx7bOzIcxos5mObFccRr22HkmmlcvieF_60EtMM_gH6h0BoTmHBljHMggmvgZPeOBGY0Ue9bzLlue0zhmDpt4etFoXq8KSoy4jMLR-lr0HTxBQBRMjwh8dn4cXNEQIUqX9AmIS83fBgf9x8QNgTlow8obYyKjiv6x0?purpose=inline"
-          class="kyt-mini-model kyt-mini-right" alt="Elegant KyT beauty fashion model">
-
-      </div>
-
-      <!-- Contact Information -->
-      <div class="kyt-topbar-contact">
-
-        {% if site.phone %}
-        <i class="bi bi-telephone"></i>
-        <a href="tel:{{ site.phone }}">{{ site.phone }}</a>
-        {% endif %}
-
-        {% if site.whatsapp_link %}
-        &middot;
-        <a href="{{ site.whatsapp_link }}" target="_blank" rel="noopener">
-          <i class="bi bi-whatsapp"></i> WhatsApp
-        </a>
-        {% endif %}
-
-      </div>
-
-    </div>
-  </div>
-
-
-  <!-- =====================================================
+<!-- =====================================================
      MAIN NAVIGATION
      ===================================================== -->
 
@@ -506,8 +452,8 @@
       <hr class="border-light opacity-25">
 
       <p class="small mb-0">
-        &copy; {% now "Y" %} {{ site.business_name }}.
-        All prices in {{ site.currency }}.
+        &copy; {% now "Y" %} {{ site.footer_copyright_text }}.
+        {{ site.footer_notice }}
       </p>
 
     </div>

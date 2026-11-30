@@ -195,6 +195,7 @@ class WebsiteCustomizationForm(BS, forms.ModelForm):
             # Newsletter and footer
             "show_newsletter", "newsletter_heading",
             "newsletter_text", "newsletter_button_text",
+            "footer_copyright_text", "footer_notice",
             "show_whatsapp_button", "show_social_links",
         ]
         widgets = {

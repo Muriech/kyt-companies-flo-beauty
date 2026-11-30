@@ -1,0 +1,67 @@
+{% extends "site/base.html" %}
+{% block title %}Verify Staff Identity{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-4 shadow-sm p-4 mx-auto my-4"
+     style="max-width: 480px;">
+
+    <div class="text-center mb-4">
+        <div class="mb-3">
+            <i class="bi bi-shield-lock"
+               style="font-size: 2.5rem; color: #b83280;"></i>
+        </div>
+
+        <h1 class="h4 section-title">Staff Identity Verification</h1>
+
+        <p class="text-muted small">
+            Enter the email address or phone number registered
+            to your KyT COMPANIES or FLO Salon staff account.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}"
+                 role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.identifier.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>Staff account not found</strong>
+                <div class="small mt-1">
+                    {{ form.identifier.errors }}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="mb-3">
+            <label for="{{ form.identifier.id_for_label }}"
+                   class="form-label">
+                Email address or phone number
+            </label>
+
+            {{ form.identifier }}
+
+            {% if form.identifier.help_text %}
+                <div class="form-text">
+                    {{ form.identifier.help_text }}
+                </div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-rose w-100">
+            Continue
+        </button>
+    </form>
+
+    <p class="text-muted text-center small mt-3 mb-0">
+        Your staff account will be verified before password login.
+    </p>
+</div>
+{% endblock %}

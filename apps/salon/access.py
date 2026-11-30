@@ -8,6 +8,8 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse
 
+from apps.accounts.workspaces import staff_session_matches_workspace
+
 from .models import SalonMembership, SalonProfile
 
 
@@ -59,9 +61,6 @@ def is_authorized_super_admin(user):
     Checks the authorized KyT COMPANIES Super Admin.
 
     This account has platform-wide access, including FLO Salon.
-
-    If FLO_ADMIN_EMAIL is configured, only that Super Admin
-    email receives this automatic authority.
     """
 
     if (
@@ -92,9 +91,6 @@ def is_salon_super_admin(user, salon=None):
     Checks independent FLO Salon Super Admin authority.
 
     This does NOT grant access to KyT COMPANIES operations.
-
-    Authority comes from an active SalonMembership whose
-    is_salon_super_admin field is True.
     """
 
     if (
@@ -120,8 +116,6 @@ def is_salon_super_admin(user, salon=None):
 
 def has_salon_permission(user, code, salon=None):
     """
-    Checks whether a user can perform a specific FLO Salon action.
-
     Access hierarchy:
     1. Authorized KyT Super Admin
     2. FLO Salon Super Admin
@@ -136,7 +130,6 @@ def has_salon_permission(user, code, salon=None):
     ):
         return False
 
-    # KyT Super Admin has complete platform access.
     if is_authorized_super_admin(user):
         return True
 
@@ -145,17 +138,33 @@ def has_salon_permission(user, code, salon=None):
     if not membership:
         return False
 
-    # FLO Salon Super Admin has complete salon access only.
     if membership.is_salon_super_admin:
         return True
 
-    # Ordinary Salon staff must have an assigned role.
     if not membership.role_id:
         return False
 
     return membership.role.permissions.filter(
         code=code
     ).exists()
+
+
+# ============================================================
+# SALON WORKSPACE SESSION CHECK
+# ============================================================
+
+def _require_salon_workspace(request):
+    """
+    Salon pages must only be accessed through a Salon session.
+    """
+
+    if not staff_session_matches_workspace(request, "salon"):
+        return HttpResponseForbidden(
+            "Access denied. Please sign in using the "
+            "FLO Salon workspace."
+        )
+
+    return None
 
 
 # ============================================================
@@ -166,12 +175,13 @@ def salon_required(perm=None, any_of=None):
     """
     Protects FLO Salon dashboard and operational pages.
 
-    Ordinary staff need an active membership and an assigned role.
-    FLO Salon Super Admin does not need an ordinary role.
-    Authorized KyT Super Admin can access the salon workspace.
+    Ordinary staff need an active membership and assigned role.
+    FLO Salon Super Admin has full Salon access.
+    KyT Super Admin can access Salon using a Salon session.
     """
 
     def decorator(view):
+
         @wraps(view)
         def wrapper(request, *args, **kwargs):
 
@@ -183,6 +193,11 @@ def salon_required(perm=None, any_of=None):
                 or not user.is_staff_member
             ):
                 return redirect("accounts:staff_login")
+
+            workspace_error = _require_salon_workspace(request)
+
+            if workspace_error:
+                return workspace_error
 
             salon = get_active_salon()
 
@@ -202,14 +217,12 @@ def salon_required(perm=None, any_of=None):
                 and membership.is_salon_super_admin
             )
 
-            # Users must have an authorized route into FLO Salon.
             if not membership and not authorized_super_admin:
                 return HttpResponseForbidden(
                     "This account does not have an active "
                     "FLO Salon membership."
                 )
 
-            # Ordinary members must have an assigned role.
             if (
                 membership
                 and not membership.role_id
@@ -224,7 +237,6 @@ def salon_required(perm=None, any_of=None):
             request.salon = salon
             request.salon_membership = membership
 
-            # Enforce password change before accessing the workspace.
             salon_password_url = reverse(
                 "salon:change_password"
             )
@@ -240,13 +252,11 @@ def salon_required(perm=None, any_of=None):
                 )
                 return redirect("salon:change_password")
 
-            # Check individual permission.
             if perm and not has_salon_permission(
                 user, perm, salon
             ):
                 raise PermissionDenied
 
-            # Check whether at least one permission is available.
             if any_of and not any(
                 has_salon_permission(user, code, salon)
                 for code in any_of
@@ -272,12 +282,8 @@ def salon_super_admin_required(view):
     - Authorized KyT COMPANIES Super Admin
     - FLO Salon Super Admin
 
-    Important:
-    Only the authorized KyT Super Admin should be allowed
-    to appoint or remove FLO Salon Super Admin authority.
-
-    That restriction must also be enforced in the specific
-    appointment/revocation views.
+    Only KyT Super Admin may appoint or remove Salon
+    Super Admin authority through kyt_super_admin_required.
     """
 
     @wraps(view)
@@ -291,6 +297,11 @@ def salon_super_admin_required(view):
             or not user.is_staff_member
         ):
             return redirect("accounts:staff_login")
+
+        workspace_error = _require_salon_workspace(request)
+
+        if workspace_error:
+            return workspace_error
 
         salon = get_active_salon()
 
@@ -316,7 +327,6 @@ def salon_super_admin_required(view):
         request.salon = salon
         request.salon_membership = membership
 
-        # Enforce temporary password changes here as well.
         salon_password_url = reverse(
             "salon:change_password"
         )
@@ -336,21 +346,23 @@ def salon_super_admin_required(view):
 
     return wrapper
 
+
 # ============================================================
 # KYT COMPANIES SUPER ADMIN ONLY
 # ============================================================
 
 def kyt_super_admin_required(view):
     """
-    Restrict sensitive FLO Salon administration actions
+    Restrict sensitive Salon administration actions
     to the authorized KyT COMPANIES Super Admin.
 
-    FLO Salon Super Admins cannot use this decorator
-    to appoint or remove other Salon Super Admins.
+    FLO Salon Super Admin cannot appoint or remove
+    another Salon Super Admin.
     """
 
     @wraps(view)
     def wrapper(request, *args, **kwargs):
+
         user = request.user
 
         if (
@@ -359,6 +371,11 @@ def kyt_super_admin_required(view):
             or not user.is_staff_member
         ):
             return redirect("accounts:staff_login")
+
+        workspace_error = _require_salon_workspace(request)
+
+        if workspace_error:
+            return workspace_error
 
         if not is_authorized_super_admin(user):
             return HttpResponseForbidden(
@@ -379,68 +396,10 @@ def kyt_super_admin_required(view):
             user, salon
         )
 
-        salon_password_url = reverse("salon:change_password")
-
-        if (
-            user.must_change_password
-            and request.path != salon_password_url
-        ):
-            messages.warning(
-                request,
-                "Please change your temporary password "
-                "before continuing."
-            )
-            return redirect("salon:change_password")
-
-        return view(request, *args, **kwargs)
-
-    return wrapper
-
-# ============================================================
-# KYT COMPANIES SUPER ADMIN ONLY
-# ============================================================
-
-def kyt_super_admin_required(view):
-    """
-    Restrict sensitive FLO Salon administration actions
-    to the authorized KyT COMPANIES Super Admin.
-
-    FLO Salon Super Admins cannot use this decorator
-    to appoint or remove other Salon Super Admins.
-    """
-
-    @wraps(view)
-    def wrapper(request, *args, **kwargs):
-        user = request.user
-
-        if (
-            not user.is_authenticated
-            or not user.is_active
-            or not user.is_staff_member
-        ):
-            return redirect("accounts:staff_login")
-
-        if not is_authorized_super_admin(user):
-            return HttpResponseForbidden(
-                "Access denied. Only the authorized "
-                "KyT COMPANIES Super Admin can perform "
-                "this action."
-            )
-
-        salon = get_active_salon()
-
-        if salon is None:
-            return HttpResponseForbidden(
-                "FLO Salon has not been configured yet."
-            )
-
-        request.salon = salon
-        request.salon_membership = get_salon_membership(
-            user, salon
+        salon_password_url = reverse(
+            "salon:change_password"
         )
 
-        salon_password_url = reverse("salon:change_password")
-
         if (
             user.must_change_password
             and request.path != salon_password_url
@@ -455,4 +414,3 @@ def kyt_super_admin_required(view):
         return view(request, *args, **kwargs)
 
     return wrapper
-

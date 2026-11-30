@@ -1,0 +1,92 @@
+{% extends "dashboard/base.html" %}
+{% load flo %}
+
+{% block title %}Staff Recycle Bin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h4 mb-1">Staff Recycle Bin</h1>
+        <p class="text-muted small mb-0">
+            Archived staff accounts are safely kept here until a Super Admin restores them. Permanent deletion is not currently available.
+        </p>
+    </div>
+    <a href="{% url 'dashboard:staff_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to staff
+    </a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input
+            type="search"
+            name="q"
+            value="{{ q }}"
+            class="form-control"
+            placeholder="Search archived staff by name or email"
+        >
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive bg-white rounded-3 shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Staff member</th>
+                <th>Contact</th>
+                <th>Previous status</th>
+                <th>Archived by</th>
+                <th>Date archived</th>
+                <th class="text-end">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in staff %}
+                <tr>
+                    <td>
+                        <strong>{{ s.full_name }}</strong>
+                        <div class="small text-muted">{{ s.email }}</div>
+                    </td>
+                    <td>{{ s.phone|default:"?" }}</td>
+                    <td>
+                        {% if s.was_active_before_archive %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Suspended</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.archived_by %}
+                            {{ s.archived_by.full_name|default:s.archived_by.email }}
+                        {% else %}
+                            ?
+                        {% endif %}
+                    </td>
+                    <td>{{ s.archived_at|date:"j M Y, H:i" }}</td>
+                    <td class="text-end">
+                        <form
+                            method="post"
+                            action="{% url 'dashboard:staff_restore' s.pk %}"
+                            onsubmit="return confirm('Restore {{ s.full_name|escapejs }} and return the account to its previous status?');"
+                        >
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-arrow-counterclockwise"></i> Restore
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No archived staff accounts found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

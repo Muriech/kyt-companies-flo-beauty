@@ -170,7 +170,7 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
 STAFF_SESSION_MAX_SECONDS = 60 * 60       # absolute limit: 60 minutes
-STAFF_IDLE_TIMEOUT_SECONDS = 10 * 30      # inactivity limit: 29 minutes
+STAFF_IDLE_TIMEOUT_SECONDS = 29 * 60       # inactivity limit: 29 minutes
 STAFF_IDLE_WARNING_SECONDS = 2 * 60       # warn 2 minutes before idle logout
 PASSWORD_RESET_TIMEOUT = 3600  # customer reset links last 1 hour
 OTP_EXPIRY_SECONDS = 5 * 60
@@ -178,7 +178,7 @@ OTP_MAX_ATTEMPTS = 4
 OTP_MAX_RESENDS = 3
 
 OTP_ISSUE_WINDOW_SECONDS = 15 * 60
-OTP_MAX_ISSUES = 3
+OTP_MAX_ISSUES = 4
 
 # ---- Email -----------------------------------------------------------------
 if env("EMAIL_HOST"):
@@ -225,5 +225,3 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
 }
 TESTING = "test" in sys.argv
-
-

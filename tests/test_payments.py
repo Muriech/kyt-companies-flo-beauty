@@ -130,13 +130,19 @@ class PaymentTests(Base):
         self.assertEqual((self.order.payment_status, self.order.status, self.order.amount_paid), ("unpaid", "new", Decimal("500.00")))
         self.assertEqual(self.order.balance, Decimal("1500.00"))
 
-    def test_pay_endpoint_and_phone_validation(self):
-        r = self.client.post(f"/payments/pay/{self.order.number}/", {"phone": "123"}, follow=True)
-        self.assertContains(r, "valid Safaricom number")
-        r = self.client.post(f"/payments/pay/{self.order.number}/", {"phone": "0712345678"}, follow=True)
-        self.assertContains(r, "Check your phone")
-        r = self.client.post(f"/payments/pay/{self.order.number}/", {"phone": "0712345678"}, follow=True)
-        self.assertContains(r, "just sent")  # no spamming prompts
+    def test_manual_payment_submission_and_phone_validation(self):
+        data = {"amount": "2000", "phone": "123", "reference": "INVALID123"}
+        r = self.client.post(f"/payments/pay/{self.order.number}/", data, follow=True)
+        self.assertContains(r, "valid Kenyan mobile number")
+
+        data["phone"] = "0712345678"
+        data["reference"] = "QWE123"
+        r = self.client.post(f"/payments/pay/{self.order.number}/", data, follow=True)
+        self.assertContains(r, "Your M-Pesa payment details have been submitted")
+        self.assertContains(r, "pending until the shop verifies it")
+
+        r = self.client.post(f"/payments/pay/{self.order.number}/", data, follow=True)
+        self.assertContains(r, "previous payment submission is awaiting verification")
 
     def test_stranger_cannot_pay_or_poll_someone_elses_order(self):
         from django.test import Client
@@ -178,6 +184,7 @@ class PaymentTests(Base):
         with override_settings(MPESA={**MP, "CONSUMER_KEY": ""}):
             self.assertFalse(mpesa.configured())
             r = self.client.get(f"/payments/pay/{self.order.number}/")
-            self.assertContains(r, "not available right now")
+            self.assertContains(r, "Send Money")
+            self.assertContains(r, "0716 342 344")
             with self.assertRaises(mpesa.MpesaNotConfigured):
                 mpesa._cfg()

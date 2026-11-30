@@ -23,6 +23,7 @@ urlpatterns = [
     path("account/reset/done/", auth_views.PasswordResetCompleteView.as_view(
         template_name="accounts/password_reset_complete.html"), name="password_reset_complete"),
     path("staff/workspace/", views.staff_workspace_router, name="staff_router"),
+    path("staff/identify/", views.staff_identity, name="staff_identity"),
     path("staff/login/", views.staff_login, name="staff_login"),
     path("staff/verify/", views.staff_otp, name="staff_otp"),
     path("staff/verify/resend/", views.staff_otp_resend, name="staff_otp_resend"),

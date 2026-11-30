@@ -10,7 +10,6 @@ from django.db import transaction
 from apps.salon.access import (
     get_active_salon,
     get_salon_membership,
-    is_authorized_super_admin,
 )
 from apps.salon.models import SalonAdminCredential
 
@@ -22,7 +21,7 @@ class Command(BaseCommand):
     help = "Set the independent FLO Salon Super Admin password securely."
 
     def handle(self, *args, **options):
-        email = input("Your Super Admin email: ").strip().lower()
+        email = input("Your FLO Salon Super Admin email: ").strip().lower()
 
         if not email:
             raise CommandError("An email address is required.")
@@ -43,11 +42,6 @@ class Command(BaseCommand):
         if not salon:
             raise CommandError("No active FLO Salon was found.")
 
-        if not is_authorized_super_admin(user):
-            raise CommandError(
-                "This account is not an authorized KyT Super Admin."
-            )
-
         membership = get_salon_membership(user, salon)
 
         if not membership or not membership.is_salon_super_admin:
@@ -57,8 +51,8 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                "Account eligibility verified. "
-                "You may set the Salon password."
+                "FLO Salon Super Admin verified. "
+                "You may set the independent Salon password."
             )
         )
 
@@ -82,8 +76,8 @@ class Command(BaseCommand):
             if user.check_password(password):
                 self.stdout.write(
                     self.style.ERROR(
-                        "The FLO Salon password must differ from your "
-                        "existing KyT password."
+                        "The FLO Salon password must differ from "
+                        "your existing KyT account password."
                     )
                 )
                 continue
