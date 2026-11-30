@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 
@@ -7,32 +7,24 @@ __pycache__/
 *.pyo
 *.pyd
 *.pyc
-
 venv/
 .venv/
 env/
-
 staticfiles/
 media/
 *.log
-
 *.sqlite3
 *.db
-
 backups/
 security_backup_*/
 *.bak
-
 .vscode/
 .idea/
-
 .DS_Store
 Thumbs.db
 desktop.ini
-
 tony/
 *.backup
-
 *.backup*
 *.bak*
 *.security_backup*
@@ -43,10 +35,10 @@ tony/
 *.damaged
 *.incomplete-*
 **/backup/
-
 *-backup*
 *.staff-backup
-
 # Local test output files
 test-results.txt
 test_failures_review.txt
+kyt_brand_image_preview.jpg
+.env.example
