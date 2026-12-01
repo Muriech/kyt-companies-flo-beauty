@@ -196,7 +196,7 @@
                 {% endif %}
 
                 {% if can_reset %}
-                    <form method="post" action="{% url 'dashboard:staff_reset_password' member.pk %}" class="bg-white rounded-3 shadow-sm p-3 mb-3">
+                  <form method="post" action="{% url 'dashboard:staff_reset_password' member.pk %}" class="bg-white rounded-3 shadow-sm p-3 mb-3 password-visibility-form">
                         {% csrf_token %}
                         <h2 class="h6 mb-3">Reset password</h2>
                         {% include "site/_form.html" with form=pw_form %}
@@ -220,5 +220,44 @@
 
     </div>
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".password-visibility-form input[type='password']").forEach(function (field) {
 
+        const wrapper = document.createElement("div");
+        wrapper.style.position = "relative";
+
+        field.parentNode.insertBefore(wrapper, field);
+        wrapper.appendChild(field);
+
+        field.style.paddingRight = "48px";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = '<i class="bi bi-eye"></i>';
+        button.className = "btn border-0 position-absolute top-50 end-0 translate-middle-y me-2";
+        button.style.color = "#54216f";
+        button.setAttribute("aria-label", "Show password");
+
+        wrapper.appendChild(button);
+
+        button.addEventListener("click", function () {
+            const show = field.type === "password";
+
+            field.type = show ? "text" : "password";
+
+            button.innerHTML = show
+                ? '<i class="bi bi-eye-slash"></i>'
+                : '<i class="bi bi-eye"></i>';
+
+            button.setAttribute(
+                "aria-label",
+                show ? "Hide password" : "Show password"
+            );
+
+            field.focus();
+        });
+    });
+});
+</script>
 {% endblock %}

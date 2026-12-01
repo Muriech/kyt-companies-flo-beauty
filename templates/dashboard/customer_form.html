@@ -2,7 +2,100 @@
 {% block content %}
 <h1 class="h4 mb-3">{% if customer %}{{ customer.full_name }}{% else %}Add customer{% endif %}</h1>
 <div class="row g-3"><div class="col-lg-6"><form method="post" class="bg-white rounded-3 p-3">{% csrf_token %}{% include "site/_form.html" %}{% if not customer or can_edit %}<button class="btn btn-rose">Save</button>{% endif %}</form></div>
-{% if customer %}<div class="col-lg-6">{% if can_reset %}<form method="post" action="{% url 'dashboard:customer_reset_password' customer.pk %}" class="bg-white rounded-3 p-3 mb-3">{% csrf_token %}<h2 class="h6">Reset password</h2>{% include "site/_form.html" with form=pw_form %}<button class="btn btn-outline-danger btn-sm">Set new password</button></form>{% endif %}
+{% if customer %}<div class="col-lg-6">{% if can_reset %}<form method="post" action="{% url 'dashboard:customer_reset_password' customer.pk %}" class="bg-white rounded-3 p-3 mb-3 password-visibility-form">{% csrf_token %}<h2 class="h6">Reset password</h2>{% include "site/_form.html" with form=pw_form %}<button class="btn btn-outline-danger btn-sm">Set new password</button></form>{% endif %}
 {% if orders %}<div class="bg-white rounded-3 p-3"><h2 class="h6">Recent orders</h2>{% for o in orders %}<div><a href="{% url 'dashboard:order_detail' o.number %}">{{ o.number }}</a> · {{ o.total|kes }} · {{ o.get_status_display }}</div>{% endfor %}</div>{% endif %}</div>{% endif %}</div>
+
+<style>
+.password-visibility-form .password-toggle-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-visibility-form .password-toggle-wrapper input {
+    padding-right: 75px !important;
+}
+
+.password-visibility-form .password-toggle-button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #54216f;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.password-visibility-form .password-toggle-button:hover {
+    background: #f3eaf7;
+}
+
+.password-visibility-form .password-toggle-button:focus-visible {
+    outline: 2px solid #8b45a8;
+    outline-offset: 2px;
+}
+</style>
+
+<script>
+(function () {
+    function initializePasswordToggles() {
+        document.querySelectorAll(
+            ".password-visibility-form input[type='password']"
+        ).forEach(function (passwordField) {
+
+            if (passwordField.dataset.toggleInitialized === "true") {
+                return;
+            }
+
+            passwordField.dataset.toggleInitialized = "true";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "password-toggle-wrapper";
+
+            passwordField.parentNode.insertBefore(wrapper, passwordField);
+            wrapper.appendChild(passwordField);
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "password-toggle-button";
+            button.textContent = "Show";
+            button.setAttribute("aria-label", "Show password");
+            button.setAttribute("aria-pressed", "false");
+
+            button.addEventListener("click", function () {
+                const isHidden = passwordField.type === "password";
+
+                passwordField.type = isHidden ? "text" : "password";
+                button.textContent = isHidden ? "Hide" : "Show";
+
+                button.setAttribute(
+                    "aria-label",
+                    isHidden ? "Hide password" : "Show password"
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    isHidden ? "true" : "false"
+                );
+
+                passwordField.focus();
+            });
+
+            wrapper.appendChild(button);
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializePasswordToggles
+        );
+    } else {
+        initializePasswordToggles();
+    }
+})();
+</script>
 
 {% endblock %}

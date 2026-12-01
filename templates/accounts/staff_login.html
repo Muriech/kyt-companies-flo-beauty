@@ -1,4 +1,108 @@
-{% extends "site/base.html" %}{% block title %}Staff login{% endblock %}
-{% block content %}<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:460px"><h1 class="h4 section-title"><i class="bi bi-shield-lock"></i> Staff login</h1>
-<p class="small text-muted">Step 1 of 2. We will email you a 6-digit code next.</p>
-<form method="post" novalidate>{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose w-100">Continue</button></form></div>{% endblock %}
+
+{% extends "site/base.html" %}
+
+{% block title %}Staff login{% endblock %}
+
+{% block content %}
+
+<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:460px">
+
+    <h1 class="h4 section-title">
+        <i class="bi bi-shield-lock"></i> Staff login
+    </h1>
+
+    <p class="small text-muted">
+        Step 1 of 2. We will email you a 6-digit code next.
+    </p>
+
+    <form method="post" novalidate id="staffLoginForm">
+        {% csrf_token %}
+
+        {% include "site/_form.html" %}
+
+        <button class="btn btn-rose w-100" type="submit">
+            Continue
+        </button>
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("staffLoginForm");
+
+    if (!form) return;
+
+    const passwordField = form.querySelector(
+        'input[type="password"]'
+    );
+
+    if (!passwordField) return;
+
+    // Create password wrapper
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    wrapper.style.width = "100%";
+
+    passwordField.parentNode.insertBefore(
+        wrapper,
+        passwordField
+    );
+
+    wrapper.appendChild(passwordField);
+
+    // Make room for the eye button
+    passwordField.classList.add("pe-5");
+
+    // Create visibility button
+    const toggleButton = document.createElement("button");
+
+    toggleButton.type = "button";
+    toggleButton.className =
+        "btn border-0 bg-transparent position-absolute top-50 end-0 translate-middle-y me-2 p-2";
+
+    toggleButton.setAttribute("aria-label", "Show password");
+    toggleButton.setAttribute("aria-pressed", "false");
+    toggleButton.setAttribute("title", "Show password");
+
+    const icon = document.createElement("i");
+    icon.className = "bi bi-eye";
+    icon.style.fontSize = "1.2rem";
+
+    toggleButton.appendChild(icon);
+    wrapper.appendChild(toggleButton);
+
+    // Toggle password visibility
+    toggleButton.addEventListener("click", function () {
+
+        const isHidden = passwordField.type === "password";
+
+        passwordField.type = isHidden ? "text" : "password";
+
+        icon.className = isHidden
+            ? "bi bi-eye-slash"
+            : "bi bi-eye";
+
+        toggleButton.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+
+        toggleButton.setAttribute(
+            "title",
+            isHidden ? "Hide password" : "Show password"
+        );
+
+        toggleButton.setAttribute(
+            "aria-pressed",
+            isHidden ? "true" : "false"
+        );
+
+        passwordField.focus();
+    });
+
+});
+</script>
+
+{% endblock %}

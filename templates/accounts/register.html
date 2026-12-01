@@ -1,4 +1,72 @@
-{% extends "site/base.html" %}{% block title %}Create account · {{ site.business_name }}{% endblock %}
-{% block content %}<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:520px"><h1 class="h4 section-title">Create your account</h1>
-<form method="post" novalidate>{% csrf_token %}{% include "site/_form.html" %}<button class="btn btn-rose w-100">Create account</button></form>
-<p class="small text-center mt-3 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p></div>{% endblock %}
+
+{% extends "site/base.html" %}
+
+{% block title %}Create account · {{ site.business_name }}{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-4 p-4 mx-auto" style="max-width:520px">
+    <h1 class="h4 section-title">Create your account</h1>
+
+    <form method="post" novalidate id="customerRegisterForm">
+        {% csrf_token %}
+
+        {% include "site/_form.html" %}
+
+        <button type="submit" class="btn btn-rose w-100">
+            Create account
+        </button>
+    </form>
+
+    <p class="small text-center mt-3 mb-0">
+        Already have an account?
+        <a href="{% url 'accounts:login' %}">Log in</a>
+    </p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const registerForm = document.getElementById("customerRegisterForm");
+
+    if (!registerForm) return;
+
+    const passwordFields = registerForm.querySelectorAll(
+        'input[type="password"]'
+    );
+
+    passwordFields.forEach(function (passwordField) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "position-relative";
+
+        passwordField.parentNode.insertBefore(wrapper, passwordField);
+        wrapper.appendChild(passwordField);
+
+        const toggleButton = document.createElement("button");
+        toggleButton.type = "button";
+        toggleButton.className =
+            "btn btn-sm btn-outline-secondary position-absolute";
+        toggleButton.style.right = "8px";
+        toggleButton.style.top = "50%";
+        toggleButton.style.transform = "translateY(-50%)";
+        toggleButton.style.zIndex = "5";
+        toggleButton.textContent = "Show";
+        toggleButton.setAttribute("aria-label", "Show password");
+
+        passwordField.style.paddingRight = "75px";
+
+        toggleButton.addEventListener("click", function () {
+            const isHidden = passwordField.type === "password";
+
+            passwordField.type = isHidden ? "text" : "password";
+            toggleButton.textContent = isHidden ? "Hide" : "Show";
+
+            toggleButton.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+        });
+
+        wrapper.appendChild(toggleButton);
+    });
+});
+</script>
+{% endblock %}
