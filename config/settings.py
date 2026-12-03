@@ -31,6 +31,8 @@ def env_bool(name, default=False):
 
 
 DEBUG = env_bool("DEBUG", False)
+TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", "")
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", "")
 SECRET_KEY = env("SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:

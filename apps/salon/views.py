@@ -15,6 +15,7 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.core.activity import touch_activity_session
 from apps.core.utils import audit
 
 from .access import (
@@ -202,6 +203,7 @@ def session_status(request):
 @salon_required()
 def session_keepalive(request):
     request.session["staff_last_activity"] = time.time()
+    touch_activity_session(request)
 
     return JsonResponse({
         "ok": True,

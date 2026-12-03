@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.catalog.models import Variant
+from apps.core.activity import touch_activity_session
 from apps.core.utils import audit
 from apps.customers.models import Address
 from apps.orders.models import Order
@@ -155,6 +156,7 @@ def session_status(request):
 @staff_required()
 def session_keepalive(request):
     request.session["staff_last_activity"] = time.time()
+    touch_activity_session(request)
     return JsonResponse({"ok": True})
 
 

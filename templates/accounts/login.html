@@ -13,7 +13,20 @@
 
         {% include "site/_form.html" %}
 
-        <button type="submit" class="btn btn-rose w-100">
+        {% if turnstile_site_key %}
+            <div class="my-3">
+                <div class="cf-turnstile"
+                     data-sitekey="{{ turnstile_site_key }}"
+                     data-theme="light"></div>
+            </div>
+        {% else %}
+            <p class="small text-danger">
+                Security verification is temporarily unavailable.
+                Please try again later.
+            </p>
+        {% endif %}
+
+        <button type="submit" class="btn btn-rose w-100"{% if not turnstile_site_key %} disabled{% endif %}>
             Log in
         </button>
     </form>
@@ -28,6 +41,10 @@
         Create account
     </a>
 </div>
+
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {

@@ -1,5 +1,8 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.test import override_settings
 
 from apps.customers.models import Address
 
@@ -78,7 +81,13 @@ class CustomerAccountTests(Base):
             "+254112345678",
         )
 
-    def test_login_by_email_and_by_phone(self):
+    @override_settings(
+        TURNSTILE_SITE_KEY="test-site-key",
+        TURNSTILE_SECRET_KEY="test-secret",
+    )
+    @patch("apps.accounts.views.requests.post")
+    def test_login_by_email_and_by_phone(self, mock_post):
+        mock_post.return_value.json.return_value = {"success": True}
         self.make_customer()
 
         identifiers = [
@@ -96,11 +105,18 @@ class CustomerAccountTests(Base):
                 {
                     "identifier": ident,
                     "password": "Str0ngPass!",
+                    "cf-turnstile-response": "mock-valid-token",
                 },
             )
             self.assertRedirects(r, "/account/", msg_prefix=ident)
 
-    def test_wrong_password_and_staff_cannot_use_customer_login(self):
+    @override_settings(
+        TURNSTILE_SITE_KEY="test-site-key",
+        TURNSTILE_SECRET_KEY="test-secret",
+    )
+    @patch("apps.accounts.views.requests.post")
+    def test_wrong_password_and_staff_cannot_use_customer_login(self, mock_post):
+        mock_post.return_value.json.return_value = {"success": True}
         self.make_customer()
 
         r = self.client.post(
@@ -108,6 +124,7 @@ class CustomerAccountTests(Base):
             {
                 "identifier": "amina@example.com",
                 "password": "bad",
+                "cf-turnstile-response": "mock-valid-token",
             },
         )
         self.assertContains(r, "Wrong email/phone or password")
@@ -119,10 +136,57 @@ class CustomerAccountTests(Base):
             {
                 "identifier": "staff@example.com",
                 "password": "Str0ngPass!",
+                "cf-turnstile-response": "mock-valid-token",
             },
         )
         self.assertContains(r, "Staff accounts sign in")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    @override_settings(
+        TURNSTILE_SITE_KEY="test-site-key",
+        TURNSTILE_SECRET_KEY="test-secret",
+    )
+    def test_customer_login_rejects_missing_turnstile_token(self):
+        self.make_customer()
+
+        r = self.client.post(
+            "/account/login/",
+            {
+                "identifier": "amina@example.com",
+                "password": "Str0ngPass!",
+            },
+        )
+
+        self.assertContains(
+            r,
+            "Please complete the security check and try again.",
+        )
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    @override_settings(
+        TURNSTILE_SITE_KEY="test-site-key",
+        TURNSTILE_SECRET_KEY="test-secret",
+    )
+    @patch("apps.accounts.views.requests.post")
+    def test_customer_login_rejects_invalid_turnstile_token(self, mock_post):
+        mock_post.return_value.json.return_value = {"success": False}
+        self.make_customer()
+
+        r = self.client.post(
+            "/account/login/",
+            {
+                "identifier": "amina@example.com",
+                "password": "Str0ngPass!",
+                "cf-turnstile-response": "invalid-test-token",
+            },
+        )
+
+        self.assertContains(
+            r,
+            "Please complete the security check and try again.",
+        )
+        self.assertNotIn("_auth_user_id", self.client.session)
+        mock_post.assert_called_once()
 
     def test_logout(self):
         self.client.force_login(self.make_customer())

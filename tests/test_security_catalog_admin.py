@@ -1,5 +1,6 @@
 import io
 import threading
+from unittest.mock import patch
 from decimal import Decimal
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -41,9 +42,10 @@ class SecurityTests(Base):
 
     def test_per_account_lockout_even_from_different_ips(self):
         self.make_customer()
-        for i in range(8):
-            Client(REMOTE_ADDR=f"10.0.0.{i}", HTTP_HOST="127.0.0.1").post("/account/login/", {"identifier": "amina@example.com", "password": "bad"})
-        r = Client(REMOTE_ADDR="10.0.0.99", HTTP_HOST="127.0.0.1").post("/account/login/", {"identifier": "amina@example.com", "password": "Str0ngPass!"})
+        with patch("apps.accounts.views._verify_customer_login_turnstile", return_value=True):
+            for i in range(8):
+                Client(REMOTE_ADDR=f"10.0.0.{i}", HTTP_HOST="127.0.0.1").post("/account/login/", {"identifier": "amina@example.com", "password": "bad"})
+            r = Client(REMOTE_ADDR="10.0.0.99", HTTP_HOST="127.0.0.1").post("/account/login/", {"identifier": "amina@example.com", "password": "Str0ngPass!"})
         self.assertContains(r, "Too many attempts")
 
     def test_xss_escaped(self):
@@ -52,7 +54,8 @@ class SecurityTests(Base):
 
     def test_open_redirect_blocked(self):
         self.make_customer()
-        r = self.client.post("/account/login/", {"identifier": "amina@example.com", "password": "Str0ngPass!", "next": "https://evil.example/"})
+        with patch("apps.accounts.views._verify_customer_login_turnstile", return_value=True):
+            r = self.client.post("/account/login/", {"identifier": "amina@example.com", "password": "Str0ngPass!", "next": "https://evil.example/"})
         self.assertRedirects(r, "/account/")
 
     def test_api_like_endpoints_require_auth(self):

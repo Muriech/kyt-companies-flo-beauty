@@ -1,6 +1,8 @@
-﻿
+
 import os
 import time
+
+import requests
 
 from django.conf import settings
 from django.contrib import messages
@@ -10,6 +12,10 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.core.activity import (
+    start_activity_session,
+    end_activity_session,
+)
 from apps.core.tasks import send_email_task
 from apps.core.utils import (
     audit,
@@ -131,6 +137,28 @@ def register(request):
 # Customer login
 # ------------------------------------------------------------------
 
+def _verify_customer_login_turnstile(request):
+    token = request.POST.get("cf-turnstile-response", "").strip()
+
+    if not settings.TURNSTILE_SITE_KEY or not settings.TURNSTILE_SECRET_KEY or not token:
+        return False
+
+    try:
+        response = requests.post(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data={
+                "secret": settings.TURNSTILE_SECRET_KEY,
+                "response": token,
+            },
+            timeout=5,
+        )
+        response.raise_for_status()
+        result = response.json()
+        return result.get("success") is True
+    except (requests.RequestException, ValueError):
+        return False
+
+
 @ratelimit("login", limit=15, window=300)
 def customer_login(request):
 
@@ -144,7 +172,17 @@ def customer_login(request):
 
     form = LoginForm(request.POST or None)
 
-    if request.method == "POST" and form.is_valid():
+    if (
+        request.method == "POST"
+        and form.is_valid()
+        and not _verify_customer_login_turnstile(request)
+    ):
+        messages.error(
+            request,
+            "Please complete the security check and try again.",
+        )
+
+    elif request.method == "POST" and form.is_valid():
 
         ident = form.cleaned_data["identifier"].strip().lower()
 
@@ -169,6 +207,9 @@ def customer_login(request):
                     request,
                     "customer.login_failed",
                     who=ident,
+                    workspace="customer",
+                    login_stage="password",
+                    outcome="failed",
                 )
 
                 messages.error(
@@ -188,8 +229,17 @@ def customer_login(request):
                 login(request, user, backend=BACKEND)
 
                 claim_guest_orders(request, user)
+                start_activity_session(request, user, "customer")
 
-                audit(request, "customer.login", user)
+                audit(
+                    request,
+                    "customer.login",
+                    user,
+                    user=user,
+                    workspace="customer",
+                    login_stage="password",
+                    outcome="accepted",
+                )
 
                 return redirect(
                     _safe_next(request, "customers:account")
@@ -201,6 +251,7 @@ def customer_login(request):
         {
             "form": form,
             "next": request.GET.get("next", ""),
+            "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
         },
     )
 
@@ -213,7 +264,15 @@ def customer_login(request):
 def customer_logout(request):
 
     if request.user.is_authenticated:
-        audit(request, "logout")
+        end_activity_session(request)
+        audit(
+            request,
+            "logout",
+            user=request.user,
+            workspace="customer",
+            event_source="customer_logout",
+            outcome="success",
+        )
 
     logout(request)
 
@@ -521,7 +580,14 @@ def staff_login(request):
                             selected_workspace = "salon"
 
             if user is None or selected_workspace not in ("kyt", "salon"):
-                audit(request, "staff.login_failed", who=ident)
+                audit(
+                    request,
+                    "staff.login_failed",
+                    who=ident,
+                    workspace="unknown",
+                    login_stage="password",
+                    outcome="failed",
+                )
                 messages.error(request, "Wrong email or password.")
             else:
                 try:
@@ -542,6 +608,9 @@ def staff_login(request):
                         "staff.password_ok_otp_sent",
                         user,
                         user=user,
+                        workspace=selected_workspace,
+                        login_stage="password",
+                        outcome="accepted",
                     )
                     return redirect("accounts:staff_otp")
 
@@ -668,11 +737,16 @@ def staff_otp(request):
 
             request.session["staff_login_at"] = now
             request.session["staff_last_activity"] = now
+            start_activity_session(request, user, target_workspace)
 
             audit(
                 request,
                 "staff.login",
                 user,
+                user=user,
+                workspace=target_workspace,
+                login_stage="otp",
+                outcome="accepted",
             )
 
             if user.must_change_password:
@@ -698,6 +772,9 @@ def staff_otp(request):
             user,
             user=user,
             result=result,
+            workspace=request.session.get("pending_staff", {}).get("workspace", "unknown"),
+            login_stage="otp",
+            outcome="failed",
         )
 
         messages.error(
@@ -784,7 +861,15 @@ def staff_otp_resend(request):
 def staff_logout(request):
 
     if request.user.is_authenticated:
-        audit(request, "logout")
+        end_activity_session(request)
+        audit(
+            request,
+            "logout",
+            user=request.user,
+            workspace=request.session.get("active_staff_workspace", "unknown"),
+            event_source="staff_logout",
+            outcome="success",
+        )
 
     logout(request)
 

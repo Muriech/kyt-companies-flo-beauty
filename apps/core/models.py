@@ -423,3 +423,58 @@ class Subscriber(models.Model):
 
         self.email = self.email.strip().lower()
         super().save(*a, **kw)
+class ActiveSession(models.Model):
+    """Tracks authenticated sessions for activity monitoring."""
+
+    class Workspace(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        KYT = "kyt", "KyT COMPANIES"
+        SALON = "salon", "FLO Salon"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="activity_sessions",
+    )
+
+    workspace = models.CharField(
+        max_length=20,
+        choices=Workspace.choices,
+        db_index=True,
+    )
+
+    session_key_hash = models.CharField(
+        max_length=64,
+        unique=True,
+    )
+
+    ip_address = models.GenericIPAddressField(
+        null=True,
+        blank=True,
+    )
+
+    user_agent = models.CharField(max_length=1000, blank=True)
+
+    login_at = models.DateTimeField(default=timezone.now, db_index=True)
+    last_seen = models.DateTimeField(default=timezone.now, db_index=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    logged_out_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+
+    class Meta:
+        ordering = ["-last_seen"]
+        indexes = [
+            models.Index(
+                fields=["workspace", "is_active", "last_seen"],
+                name="activity_ws_active_seen_idx",
+            ),
+            models.Index(
+                fields=["user", "workspace"],
+                name="activity_user_ws_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.workspace} session - {self.user_id or 'Unknown user'}"
